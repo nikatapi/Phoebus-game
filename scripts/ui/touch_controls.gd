@@ -1,56 +1,116 @@
 extends CanvasLayer
 ## On-screen buttons, visible only on touchscreens. Each button fires a
 ## regular input action, so gameplay code never knows about touch.
-## Layout: left/right on the left thumb; jump, attack, power on the right;
-## small swap button above power.
+##
+## Gilded pixel-art medallions (tools/sprites/ui.py) with an icon for what
+## the button does and a small label underneath. The power button shows the
+## equipped zodiac glyph, its power name and a cooldown ring; the swap button
+## only appears once two signs are unlocked.
 
-const BASE := Vector2(640, 360) # viewport size from project settings
+const UI := "res://assets/ui/"
+const LABEL_INK := Color("efe3c6")
+const LABEL_OUTLINE := Color("1a1012")
 
+# action, icon, center, radius, label, icon scale
 const LAYOUT := [
-	# [action, label, center, radius]
-	["move_left", "<", Vector2(56, 300), 34.0],
-	["move_right", ">", Vector2(140, 300), 34.0],
-	["jump", "J", Vector2(584, 296), 38.0],
-	["attack", "A", Vector2(500, 316), 28.0],
-	["power", "P", Vector2(520, 236), 28.0],
-	["swap_power", "S", Vector2(590, 200), 18.0],
+	["move_left", "left", Vector2(52, 306), 26, "", 2],
+	["move_right", "right", Vector2(124, 306), 26, "", 2],
+	["jump", "jump", Vector2(586, 298), 32, "JUMP", 2],
+	["attack", "attack", Vector2(508, 316), 26, "HEAD-BUTT", 2],
+	["power", "star", Vector2(530, 242), 26, "POWER", 2],
+	["swap_power", "swap", Vector2(600, 190), 17, "SWAP", 1],
 ]
+
+var _buttons := {} # action -> {btn, icon, label, art}
+var _player: Node
 
 func _ready() -> void:
 	layer = 10
 	for b in LAYOUT:
-		add_child(_make_button(b[0], b[1], b[2], b[3]))
+		_make_button(b[0], b[1], b[2], b[3], b[4], b[5])
+	GameState.loadout_changed.connect(_refresh_power)
+	_refresh_power()
 
-func _make_button(action: String, label: String, center: Vector2, radius: float) -> TouchScreenButton:
+func _process(_delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
+	if _player and _player.has_method("power_ready_ratio"):
+		var art: _ButtonArt = _buttons["power"]["art"]
+		art.set_cooldown(_player.call("power_ready_ratio"))
+
+func _make_button(action: String, icon_name: String, center: Vector2, radius: int, text: String, icon_scale: int) -> void:
+	var frame: Texture2D = load(UI + "btn_%d.png" % radius)
+	var frame_pressed: Texture2D = load(UI + "btn_%d_pressed.png" % radius)
 	var btn := TouchScreenButton.new()
+	btn.texture_normal = frame
+	btn.texture_pressed = frame_pressed
 	btn.action = action
-	btn.position = center
+	btn.position = center - frame.get_size() / 2.0
 	btn.passby_press = action.begins_with("move_") # slide thumb between left/right
 	btn.visibility_mode = TouchScreenButton.VISIBILITY_TOUCHSCREEN_ONLY
 	var circle := CircleShape2D.new()
 	circle.radius = radius * 1.25 # hit area larger than the drawn button
 	btn.shape = circle
 	btn.shape_centered = true
+
 	var art := _ButtonArt.new()
+	art.position = frame.get_size() / 2.0
 	art.radius = radius
-	art.label = label
+	art.text = text
+	art.icon = load(UI + "icon_%s.png" % icon_name)
+	art.icon_scale = icon_scale
 	btn.add_child(art)
 	btn.pressed.connect(art.set_pressed.bind(true))
 	btn.released.connect(art.set_pressed.bind(false))
-	return btn
+	add_child(btn)
+	_buttons[action] = {"btn": btn, "art": art}
+
+func _refresh_power() -> void:
+	var sign_id := GameState.active_sign()
+	var art: _ButtonArt = _buttons["power"]["art"]
+	if sign_id == "":
+		art.icon = load(UI + "icon_star.png")
+		art.text = "NO POWER"
+		art.dim = true
+	else:
+		var glyph := UI + "icon_%s.png" % sign_id
+		art.icon = load(glyph) if ResourceLoader.exists(glyph) else load(UI + "icon_star.png")
+		art.text = String(Zodiac.SIGNS[sign_id]["power"]).to_upper()
+		art.dim = false
+	art.queue_redraw()
+	(_buttons["swap_power"]["btn"] as TouchScreenButton).visible = GameState.unlocked_signs.size() >= 2
 
 class _ButtonArt extends Node2D:
-	var radius := 30.0
-	var label := ""
+	var radius := 26
+	var text := ""
+	var icon: Texture2D
+	var icon_scale := 2
+	var dim := false
 	var _pressed := false
+	var _cooldown := 1.0
 
 	func set_pressed(v: bool) -> void:
 		_pressed = v
 		queue_redraw()
 
+	func set_cooldown(v: float) -> void:
+		if absf(v - _cooldown) > 0.02:
+			_cooldown = v
+			queue_redraw()
+
 	func _draw() -> void:
-		var a := 0.55 if _pressed else 0.28
-		draw_circle(Vector2.ZERO, radius, Color(1, 1, 1, a))
-		draw_arc(Vector2.ZERO, radius, 0, TAU, 32, Color(1, 1, 1, 0.6), 2.0)
-		draw_string(ThemeDB.fallback_font, Vector2(-radius, 6), label,
-			HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, 18, Color(1, 1, 1, 0.9))
+		if icon:
+			var sz := icon.get_size() * icon_scale
+			var pos := (-sz / 2.0).round() + Vector2(0, 1 if _pressed else 0)
+			var tint := Color(1, 1, 1, 0.35) if dim else Color.WHITE
+			draw_texture_rect(icon, Rect2(pos, sz), false, tint)
+		if not dim and _cooldown < 1.0: # recharge ring over the gold rim
+			draw_arc(Vector2.ZERO, radius - 2.5, -PI / 2, -PI / 2 + TAU * _cooldown, 32,
+				Color(0.25, 0.56, 0.84, 0.95), 2.0)
+		if text != "":
+			var font := ThemeDB.fallback_font
+			var size := 8
+			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			var at := Vector2(-w / 2.0, radius + 9).round()
+			draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, LABEL_OUTLINE)
+			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, LABEL_INK)

@@ -1,6 +1,6 @@
 extends Node
 ## Dev-only screenshot runner used by CI. Does nothing unless user args ask:
-##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path
+##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,leo]
 ## Teleports Feebus to each x, waits for the camera and animations to settle,
 ## saves shot_<i>.png, then quits.
 
@@ -13,6 +13,9 @@ func _ready() -> void:
 				xs.append(float(part))
 		elif a.begins_with("--shot-dir="):
 			dir = a.substr(11)
+		elif a.begins_with("--unlock="): # preview UI states, e.g. --unlock=aries,leo
+			for id in a.substr(9).split(","):
+				GameState.unlock_sign(id)
 	if not xs.is_empty():
 		_run(xs, dir)
 
