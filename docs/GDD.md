@@ -101,6 +101,14 @@ Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured an
 
 Touch hit areas are 25% larger than the drawn buttons.
 
+## Title screen
+
+"Feebus Carderinius", subtitle "A tale of broken glasses and tons of retro games". Feebus stands on the left in a victory pose, a cartridge held high in his raised wing. Behind him stands a giant broken drinking glass, its rim bitten away and a star crack leaking water into a puddle, shards on the ground. Plague Motes drift across the scene at two depths. An abandoned drum kit lies on the right: a bass drum with a torn head, a knocked-over tom, a fallen cymbal, sticks on the ground. The backdrop is the Drowned Crypt's moonlit graveyard, scrolling slowly.
+
+The logo uses Jacquard (pixel blackletter, SIL Open Font License, `assets/fonts/`) in gold with a crimson shadow. Jacquard is for large text only: below 24 px, and in all capitals, it stops being readable.
+
+Buttons sit on the ground strip at the bottom: **Continue** and **New Game** when a save has progress (New Game asks before erasing), otherwise one **Start**. Touch, keys and pads all work; the Android back button quits.
+
 ## 9. Art direction (Locked: gothic pixel art)
 
 Reference: the owner's mockup (ruined cathedral, dead trees, crimson dusk, ornate gilded HUD).

@@ -27,6 +27,9 @@ const LAYERS := [ # file, horizontal factor, vertical factor
 ## subfolder such as crypt/ (tools/sprites/crypt_theme.py).
 var folder := "res://assets/backdrop/"
 var sky_top := SKY_TOP
+## With no camera (title screen), scroll on its own at this many px/s.
+var auto_scroll := 0.0
+var _auto_x := 0.0
 const MAX_DROP := 24.0
 
 var _fill: ColorRect
@@ -68,11 +71,16 @@ func _layout() -> void:
 			holder.add_child(s)
 	_sun.position = Vector2(round(size.x * SUN_AT.x), SUN_AT.y + _art_dy)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_2d()
-	if cam == null:
+	var c := Vector2.ZERO
+	if cam:
+		c = cam.get_screen_center_position()
+	elif auto_scroll != 0.0:
+		_auto_x += auto_scroll * delta
+		c = Vector2(_auto_x, 0.0)
+	else:
 		return
-	var c := cam.get_screen_center_position()
 	if _base_y == INF:
 		_base_y = c.y
 	for p in _layers:

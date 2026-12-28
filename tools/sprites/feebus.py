@@ -16,6 +16,8 @@ PAL = {
     "C": hexc("cdb88e"), "c": hexc("a8925f"),
     "K": hexc("c08550"), "k": hexc("8a5a33"),
     "W": hexc("fff1d6"),  # impact flash
+    # trophy cartridge in the title pose
+    "q": hexc("4a4450"), "Q": hexc("6a6470"), "r": hexc("c0302a"), "y": hexc("ffd25a"),
 }
 
 HEAD = parse("""
@@ -190,6 +192,56 @@ def frame(legs="stand", head=HEAD, head_dx=0, head_dy=0, body_dy=0, wing="fold",
             f.px[y][x] = "W"
     return f
 
+# --- Title pose: wide stance, far wing raised holding a cartridge aloft ------
+WING_RAISE = parse("""
+qqqqqqq.......
+qQQQQQq.......
+qryyyrq.......
+qrrrrrq.......
+qqqqqqq.......
+.qq.qq........
+..LF..........
+..LFF.........
+..LFF.........
+..LFFf........
+...LFf........
+...LFFf.......
+...LFFf.......
+....LFFf......
+....LFFf......
+.....LFFf.....
+.....LFFff....
+......LFFff...
+......LFFfff..
+.......LFFfff.
+........FFfff.
+.........Ffff.
+""")
+LEGS_WIDE = parse("""
+.K.......K..
+.K.......K..
+.K.......K..
+Kkk.....Kkk.
+""")
+POSE_W, POSE_H = 40, 48
+
+def pose_frame(k):
+    f = Frame(POSE_W, POSE_H)
+    ox, oy = 4, 8
+    by = BODY_Y + oy - (1 if k else 0)
+    f.stamp(TAIL, BODY_X - 4 + ox, by + 5)
+    f.stamp(WING_RAISE, BODY_X - 3 + ox, by - 21)
+    f.stamp(LEGS_WIDE, BODY_X + 2 + ox, FEET_Y + oy - 1)
+    f.stamp(BODY, BODY_X + ox, by)
+    f.stamp(WING_FOLD, BODY_X + 3 + ox, by + 2)
+    f.stamp(HEAD, HEAD_X + ox + 1, HEAD_Y + oy - 1 - (1 if k else 0))
+    f.outline("o")
+    if k:  # glint on the cartridge
+        for x, y in ((BODY_X - 3 + ox + 6, by - 22), (BODY_X - 3 + ox + 7, by - 23), (BODY_X - 3 + ox + 8, by - 22), (BODY_X - 3 + ox + 7, by - 21)):
+            if 0 <= y < POSE_H:
+                f.px[y][x] = "W"
+    return f
+
 ANIMS = [  # name, frames, fps, loop  (row order = sheet row order)
     ("idle", [frame(), frame(head_dy=1, wing_dy=1)], 3, True),
     ("run", [frame("run0", head_dy=0), frame("run1", head_dy=-1, body_dy=-1),
@@ -205,6 +257,8 @@ if __name__ == "__main__":
     root = os.path.join(os.path.dirname(__file__), "..", "..")
     im = sheet([a[1] for a in ANIMS], CELL_W, CELL_H, PAL)
     im.save(os.path.join(root, "assets", "sprites", "feebus.png"))
+    pose = sheet([[pose_frame(0), pose_frame(1)]], POSE_W, POSE_H, PAL)
+    pose.save(os.path.join(root, "assets", "sprites", "feebus_pose.png"))
     if len(sys.argv) > 1:
         preview(im, 6).save(sys.argv[1])
     print("sheet", im.size, "anims", [(a[0], len(a[1])) for a in ANIMS])

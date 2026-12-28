@@ -91,6 +91,31 @@ func _scene_is(path: String) -> bool:
 	return s != null and s.scene_file_path == path
 
 func _selftest() -> void:
+	for i in 10:
+		await get_tree().process_frame
+	_check(_scene_is(TITLE), "game boots to the title screen")
+	GameState.reset_progress()
+	await _change_scene(TITLE)
+	var title := get_tree().current_scene
+	var labels: Array = []
+	for b in title.get("_buttons"):
+		labels.append(b.text)
+	_check(labels == ["Start"], "fresh save shows only Start (got %s)" % [labels])
+	title.call("start_new")
+	await get_tree().create_timer(0.6).timeout
+	for i in 4:
+		await get_tree().process_frame
+	_check(_scene_is(NEST), "Start goes to the Nest")
+	GameState.collect("cd", "selftest_title_cd")
+	await _change_scene(TITLE)
+	title = get_tree().current_scene
+	labels.clear()
+	for b in title.get("_buttons"):
+		labels.append(b.text)
+	_check(labels == ["Continue", "New Game"], "a save with progress shows Continue and New Game")
+	title.call("_ask_new_game")
+	await get_tree().process_frame
+	_check(title.get("_confirm") != null, "New Game asks before erasing the save")
 	GameState.reset_progress()
 	await _change_scene(NAVE)
 	var level := get_tree().current_scene
@@ -146,6 +171,7 @@ const NEST := "res://scenes/levels/nest.tscn"
 const NAVE := "res://scenes/levels/test_level.tscn"
 const LAVA := "res://scenes/microgames/lava_blaster.tscn"
 const CRYPT := "res://scenes/levels/drowned_crypt.tscn"
+const TITLE := "res://scenes/title.tscn"
 
 ## Nest hub: console menu, launching a cartridge, returning, and doors.
 func _press(action: String) -> void:

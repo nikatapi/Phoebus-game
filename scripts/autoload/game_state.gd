@@ -23,6 +23,11 @@ var entry := ""
 func _ready() -> void:
 	load_game()
 
+## True once the player has anything worth continuing.
+func has_progress() -> bool:
+	return not (cartridges.is_empty() and cds.is_empty() and controllers.is_empty()
+		and unlocked_signs.is_empty() and microgame_best.is_empty())
+
 # --- Scene routing -----------------------------------------------------------
 
 func go_to(scene_path: String, entry_tag := "") -> void:
