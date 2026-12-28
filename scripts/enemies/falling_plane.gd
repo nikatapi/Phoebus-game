@@ -10,8 +10,10 @@ extends Node2D
 const SHEET := preload("res://assets/stage/plane.png")
 const CELL := Vector2i(40, 22)
 const WARN := 0.9
-const FALL := 0.75
-const START := Vector2(200, -300)   # dive start relative to the impact point (x mirrored by dir)
+const FALL := 0.85
+## Dive start relative to the impact point (x mirrored by dir). Low enough
+## that the whole dive is on screen: the camera shows ~140 px above the floor.
+const START := Vector2(150, -190)
 const HIT_R := 16.0
 const BLAST_R := 26.0
 const BLAST_TIME := 0.18

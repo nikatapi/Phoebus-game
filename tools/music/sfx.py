@@ -83,11 +83,11 @@ def lasso():
     return out
 
 def plane_whistle():
-    """A falling whistle, high to low over the plane's 0.75 s dive."""
-    n = int(0.75 * SR); t = np.arange(n) / SR
-    f = 1500 * (1 - 0.6 * t / 0.75) * (1 + 0.01 * np.sin(2 * np.pi * 9 * t))
+    """A falling whistle, high to low over the plane's 0.85 s dive."""
+    n = int(0.85 * SR); t = np.arange(n) / SR
+    f = 1500 * (1 - 0.6 * t / 0.85) * (1 + 0.01 * np.sin(2 * np.pi * 9 * t))
     w = np.sin(2 * np.pi * np.cumsum(f) / SR)
-    return w * np.clip(t / 0.1, 0, 1) * (0.6 + 0.4 * t / 0.75)
+    return w * np.clip(t / 0.1, 0, 1) * (0.6 + 0.4 * t / 0.85)
 
 def plane_crash():
     n = int(0.7 * SR); t = np.arange(n) / SR

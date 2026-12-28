@@ -86,7 +86,7 @@ Each world has its own enemy family: reptiles in the fire world, broken glasswar
 
 | Hazard | Level | Behaviour |
 |---|---|---|
-| Falling plane | Concert Stage | Target mark 0.9 s, diagonal dive 0.75 s, blast; 1 feather; dodge or take cover |
+| Falling plane | Concert Stage | Target mark 0.9 s, diagonal dive 0.85 s, blast; 1 feather; dodge or take cover |
 
 ## 7. Collectibles
 
