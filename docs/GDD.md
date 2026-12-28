@@ -17,7 +17,7 @@ A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird wit
 - **Level-based**, chosen from a world map. Levels run 3 to 6 minutes.
 - **Zodiac powers are permanent unlocks.** The player equips **two** at a time and swaps the active one with a button. Loadouts change at the Nest.
 - Earlier levels contain sign-gated secrets (cracked walls for Aries, weak floors for Taurus, hook points for Scorpio, etc.). Revisiting with the right loadout is the main replay loop.
-- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door to the Burning Nave. Every level has doors back to the Nest.
+- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door per world, each under a hanging banner with that world's emblem (flame on crimson for the Burning Nave, a drop over waves on deep blue for the Drowned Crypt). A new world's door gets a new banner in `nest.py`. Every level has doors back to the Nest.
 - **Interacting** uses no extra button. Standing at a door or the console shows a prompt bubble, and the head-butt button turns into a context button ("PLAY", "ENTER") with a pulsing ring. Keys and pads use the attack button the same way.
 
 ## 4. Character

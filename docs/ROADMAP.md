@@ -36,6 +36,7 @@
 - [x] Cartridge console + menu (owned cartridges playable, others show where they are hidden)
 - [x] First microgame "Lava Blaster": 60 s, drag to steer, autofire, 3 lives, best score saved
 - [x] Drowned Crypt level: moonlit palette (crypt_theme.py), deep water hazard, Shattered Tumbler and Plague Mote enemies, Nest door, Ram Dash backtrack controller
+- [x] World banners above the Nest doors
 - [ ] Gate the Drowned Crypt door until the fire world is finished
 - [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch

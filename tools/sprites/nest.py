@@ -159,6 +159,39 @@ def door():
     d.ellipse((22, 29, 27, 34), outline=hx("8a8a8a"))
     return im
 
+def banner(kind):
+    """Hanging banner above a door, 24x36: iron rod, cloth with a swallowtail
+    hem and gold trim, and the emblem of the world the door leads to:
+    a flame for the Burning Nave, a falling drop over waves for the Drowned Crypt."""
+    W, H = 24, 36
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); p = im.load(); o = hx("1a1012")
+    cloth, shade, light = {"nave": (hx("7a141c"), hx("50101a"), hx("9a2028")),
+                           "crypt": (hx("1c3a5a"), hx("10243c"), hx("2e5a80"))}[kind]
+    top, bot, notch = 4, H - 2, 6
+    d.polygon([(2, top), (W - 3, top), (W - 3, bot), (W // 2, bot - notch), (2, bot)], fill=cloth, outline=o)
+    d.line((3, top + 1, 3, bot - 1), fill=light); d.line((W - 4, top + 1, W - 4, bot - 1), fill=shade)
+    d.line((5, top + 3, W - 6, top + 3), fill=GOLD_D)                          # gold trim band
+    d.line((5, bot - 8, W // 2, bot - 8 - notch // 2 + 3), fill=GOLD_D)
+    d.line((W // 2, bot - 8 - notch // 2 + 3, W - 6, bot - 8), fill=GOLD_D)
+    d.rectangle((0, 1, W - 1, 3), fill=hx("2a2228"), outline=o)                # iron rod
+    for x in (0, W - 2):
+        d.rectangle((x, 0, x + 1, 4), fill=hx("5a5258"))                        # finials
+    cx, cy = W // 2 - 1, 15
+    if kind == "nave":
+        d.polygon([(cx, cy - 7), (cx + 4, cy - 1), (cx + 5, cy + 3), (cx + 2, cy + 6), (cx - 3, cy + 6),
+                   (cx - 5, cy + 3), (cx - 4, cy - 2), (cx - 2, cy - 4), (cx - 1, cy - 1)], fill=hx("ff8a1c"))
+        d.polygon([(cx, cy - 2), (cx + 2, cy + 2), (cx + 2, cy + 5), (cx - 2, cy + 5), (cx - 2, cy + 2)], fill=hx("ffd25a"))
+        p[cx, cy + 4] = hx("fff0b0")
+    else:
+        d.polygon([(cx, cy - 7), (cx + 3, cy - 2), (cx + 4, cy + 1), (cx + 2, cy + 4), (cx - 2, cy + 4),
+                   (cx - 4, cy + 1), (cx - 3, cy - 2)], fill=hx("86c8ee"))
+        p[cx - 1, cy - 1] = hx("f2fbff"); p[cx - 2, cy] = hx("f2fbff")
+        for i, y in enumerate((cy + 7, cy + 10)):                               # waves
+            for x in range(4, W - 4):
+                if (x + i * 2) % 4 in (0, 1):
+                    p[x, y - ((x + i * 2) % 4)] = hx("86c8ee")
+    return im
+
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "nest")
     rm = room(); rm.save(os.path.join(out, "room.png"))
@@ -166,10 +199,15 @@ if __name__ == "__main__":
     c.save(os.path.join(out, "console.png"))
     sh = shelf(); sh.save(os.path.join(out, "shelf.png"))
     dr = door(); dr.save(os.path.join(out, "door.png"))
+    for k in ("nave", "crypt"):
+        banner(k).save(os.path.join(out, f"banner_{k}.png"))
     if len(sys.argv) > 1:
         prev = rm.copy()
         prev.alpha_composite(console(0), (OX + 290 - 26, 260 - 44))
         prev.alpha_composite(sh, (OX + 380, 200))
         prev.alpha_composite(dr, (OX + 560 - 18, 260 - 56))
+        prev.alpha_composite(banner("nave"), (OX + 560 - 12, 260 - 96))
+        prev.alpha_composite(dr, (OX + 214 - 18, 260 - 56))
+        prev.alpha_composite(banner("crypt"), (OX + 214 - 12, 260 - 96))
         prev.resize((RW * 2, RH * 2), Image.NEAREST).save(sys.argv[1])
     print("nest art done")

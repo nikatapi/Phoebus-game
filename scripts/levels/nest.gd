@@ -17,7 +17,8 @@ const WIDTH := 600.0
 const CONSOLE_X := 296.0
 const SHELF_AT := Vector2(380, -60)
 const DOOR_X := 560.0       # to the Burning Nave
-const CRYPT_DOOR_X := 200.0 # to the Drowned Crypt
+const CRYPT_DOOR_X := 214.0 # to the Drowned Crypt (clear of the window above)
+const BANNER_Y := -96.0     # top of the banner hung over each door
 const SPAWNS := {"": Vector2(70, -20), "console": Vector2(CONSOLE_X - 34, -20),
 	"nave_door": Vector2(DOOR_X - 24, -20), "crypt_door": Vector2(CRYPT_DOOR_X + 24, -20)}
 
@@ -38,8 +39,8 @@ func _ready() -> void:
 	console.position = Vector2(CONSOLE_X, 0)
 	add_child(console)
 	_build_shelf()
-	_door("nave_door", DOOR_X, LEVEL_NAVE, "BURNING NAVE")
-	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT")
+	_door("nave_door", DOOR_X, LEVEL_NAVE, "BURNING NAVE", "nave")
+	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT", "crypt")
 
 	var player: Player = $Player
 	var at: Vector2 = SPAWNS.get(GameState.entry, SPAWNS[""])
@@ -59,7 +60,15 @@ func _ready() -> void:
 	if hud and hud.has_method("toast"):
 		hud.call("toast", "THE NEST", "Play your cartridges at the console")
 
-func _door(tag: String, x: float, scene: String, place: String) -> void:
+## A door plus the banner above it: the emblem of the world it leads to
+## (assets/nest/banner_<world>.png, from tools/sprites/nest.py).
+func _door(tag: String, x: float, scene: String, place: String, world: String) -> void:
+	var banner := Sprite2D.new()
+	banner.texture = load("res://assets/nest/banner_%s.png" % world)
+	banner.centered = false
+	banner.position = Vector2(x - banner.texture.get_width() / 2.0, BANNER_Y).round()
+	banner.z_index = -2
+	add_child(banner)
 	var door := Door.new()
 	door.tag = tag
 	door.target_scene = scene

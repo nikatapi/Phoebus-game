@@ -110,8 +110,8 @@ jobs:
           # The Nest: room, standing at the console (context button), cartridge menu.
           timeout 90 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --collect=cartridge:cart_lava_blaster --shots=70,290,290 --act=2 --shot-dir=$PWD/shots/nest 2>&1 | grep -E "DevTools|ERROR" || true
-          for i in 0 1 2; do mv shots/nest/shot_$i.png shots/nest_$i.png 2>/dev/null || true; done
+            ++ --collect=cartridge:cart_lava_blaster --shots=70,290,290,520 --act=2 --shot-dir=$PWD/shots/nest 2>&1 | grep -E "DevTools|ERROR" || true
+          for i in 0 1 2 3; do mv shots/nest/shot_$i.png shots/nest_$i.png 2>/dev/null || true; done
           # Drowned Crypt.
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
