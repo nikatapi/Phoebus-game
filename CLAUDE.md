@@ -17,7 +17,8 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 ## Conventions
 - Call duck-typed hooks with `obj.call("hurt", ...)` so typed code compiles.
 - Typed GDScript, tabs, `snake_case`. Tuning constants at the top of the script.
-- No external assets yet: placeholder art is drawn in `_draw()`.
+- Art direction is gothic pixel art (GDD section 9). Until real assets exist, placeholder art is drawn in `_draw()` in that palette. Real art goes under `assets/`.
+- Never commit images derived from a real person's photo without the owner's explicit OK; the repo is public.
 - Never use real game names, Funko branding, or other third-party IP. Collectible figures are "Bobblebirds".
 - New mechanics must be playable with the touch layout in GDD section 8.
 

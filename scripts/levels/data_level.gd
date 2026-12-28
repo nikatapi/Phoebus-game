@@ -2,10 +2,11 @@ extends Node2D
 ## Builds a greybox level from data so layouts can be iterated as text.
 ## Real levels will move to TileMapLayer once art exists.
 
-const TILE := Color("6d4c41")
-const TOP := Color("ff7f11")
+const TILE := Color("2b211d")   # dark earth
+const TOP := Color("8a7560")    # cobbled stone lip
+const TOP_SHADE := Color("4d4034")
 
-## Solid platforms: Rect2(x, y, width, height). Fire world palette.
+## Solid platforms: Rect2(x, y, width, height). Gothic ruins palette.
 @export var platforms: Array[Rect2] = [
 	Rect2(-200, 0, 600, 200),
 	Rect2(480, 0, 300, 200),     # after first gap
@@ -43,7 +44,8 @@ const TOP := Color("ff7f11")
 @export var spawn := Vector2(0, -20)
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color("2b1a1a"))
+	RenderingServer.set_default_clear_color(Color("3b1a1f"))
+	add_child(preload("res://scripts/levels/gothic_backdrop.gd").new())
 	for r in platforms:
 		_add_platform(r)
 	for w in cracked_walls:
@@ -85,6 +87,10 @@ func _add_platform(r: Rect2) -> void:
 	fill.size = r.size
 	fill.color = TILE
 	body.add_child(fill)
+	var shade := ColorRect.new()
+	shade.size = Vector2(r.size.x, 6)
+	shade.color = TOP_SHADE
+	body.add_child(shade)
 	var top := ColorRect.new()
 	top.size = Vector2(r.size.x, 3)
 	top.color = TOP

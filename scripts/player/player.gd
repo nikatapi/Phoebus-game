@@ -174,7 +174,7 @@ func _peck() -> void:
 	_peck_cooldown = PECK_COOLDOWN
 	_peck_time = PECK_TIME
 	queue_redraw()
-	_hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -10), PECK_RANGE,
+	_hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -16), PECK_RANGE,
 		MASK_ENEMY | MASK_ENEMY_SHOT, 1)
 
 func _hit_in_front(offset: Vector2, size: Vector2, mask: int, damage: int) -> void:
@@ -197,6 +197,12 @@ func _query(offset: Vector2, size: Vector2, mask: int, areas: bool) -> Array[Obj
 		if c != null and c not in out:
 			out.append(c)
 	return out
+
+## 0..1 readiness of the active power, for the HUD bar.
+func power_ready_ratio() -> float:
+	if GameState.active_sign() == "":
+		return 0.0
+	return 1.0 - clampf(_dash_cooldown / DASH_COOLDOWN, 0.0, 1.0)
 
 func is_dashing() -> bool:
 	return _dash_time > 0.0
@@ -250,27 +256,41 @@ func _reset_to_checkpoint() -> void:
 func respawn() -> void:
 	_reset_to_checkpoint()
 
-# --- Placeholder art: a goldfinch drawn with primitives ---------------------
+# --- Placeholder art: bird body with a bearded human head -----------------
+# Proportions follow the concept art: the head is large (about 40% of the
+# height) so the face reads on a phone. Real sprite sheets replace this.
 
 func _draw() -> void:
 	var f := float(facing)
-	var body := Color("c9a77c")
-	var red := Color("d62828")
-	var black := Color("111111")
-	var yellow := Color("ffd60a")
-	var white := Color("f5f5f5")
-	draw_circle(Vector2(-1 * f, -6), 7.0, body)                      # body
-	draw_rect(Rect2(-6 * f - (8 if f < 0 else 0), -9, 8, 3), black)  # wing
-	draw_rect(Rect2(-6 * f - (8 if f < 0 else 0), -6, 8, 2), yellow) # wing bar
+	var feather := Color("8b7a55")
+	var feather_dark := Color("5e5034")
+	var breast := Color("c8b48a")
+	var skin := Color("d4a07f")
+	var hair := Color("5a4a40")
+	var hair_grey := Color("8f857b")
+	var beard := Color("3e322b")
+	var leg := Color("b07a4a")
+	# legs
+	draw_line(Vector2(-2, -3), Vector2(-3, 0), leg, 1.0)
+	draw_line(Vector2(2, -3), Vector2(3, 0), leg, 1.0)
+	# body and tail
+	draw_circle(Vector2(0, -9), 7.5, feather)
+	draw_circle(Vector2(1.5 * f, -8), 5.0, breast)
+	draw_colored_polygon(PackedVector2Array([Vector2(-5 * f, -10), Vector2(-14 * f, -4), Vector2(-6 * f, -5)]), feather_dark)
+	# wing (folded, or spread while gliding)
 	if _gliding:
-		draw_rect(Rect2(-12, -11, 24, 2), yellow)                     # spread wings
-	draw_circle(Vector2(4 * f, -12), 5.0, white)                     # head
-	draw_rect(Rect2(1 * f - (6 if f < 0 else 0), -17, 6, 3), black)  # cap
-	draw_circle(Vector2(6 * f, -11), 2.5, red)                       # red face
-	draw_circle(Vector2(4 * f, -13), 1.0, black)                     # eye
-	var beak_tip := 18.0 if _peck_time > 0.0 else 12.0              # beak lunges on peck
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(8 * f, -12), Vector2(beak_tip * f, -11), Vector2(8 * f, -10)]), Color("e8d8c0"))
-	if _peck_time > 0.0:
+		draw_colored_polygon(PackedVector2Array([Vector2(-2, -13), Vector2(-18, -18), Vector2(-14, -11)]), feather_dark)
+		draw_colored_polygon(PackedVector2Array([Vector2(2, -13), Vector2(18, -18), Vector2(14, -11)]), feather_dark)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(-1 * f, -14), Vector2(-9 * f, -11), Vector2(-3 * f, -5)]), feather_dark)
+	# head: hair, face, beard
+	var h := Vector2(2 * f, -21)
+	draw_circle(h + Vector2(-1 * f, -2), 6.5, hair)
+	draw_circle(h + Vector2(-3 * f, -4), 2.0, hair_grey)
+	draw_circle(h + Vector2(1 * f, 0.5), 4.8, skin)
+	draw_colored_polygon(PackedVector2Array([h + Vector2(-4, 1), h + Vector2(4, 1), h + Vector2(3, 6),
+		h + Vector2(0, 7.5), h + Vector2(-3, 6)]), beard)
+	draw_rect(Rect2(h + Vector2(2.2 * f - 0.5, -1), Vector2(1, 1)), Color.BLACK) # eye
+	if _peck_time > 0.0: # head-butt flash replaces the beak lunge
 		var start := -1.2 if f > 0 else PI - 1.2
-		draw_arc(Vector2((beak_tip + 4) * f, -11), 5.0, start, start + 2.4, 8, Color(1, 1, 1, 0.8), 1.5)
+		draw_arc(h + Vector2(9 * f, 0), 6.0, start, start + 2.4, 8, Color(1, 0.9, 0.7, 0.85), 1.5)

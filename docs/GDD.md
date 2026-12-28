@@ -4,7 +4,7 @@ Version 0.1, November 2026. Living document; decisions marked **Locked** need a 
 
 ## 1. Pitch
 
-A 2D action platformer for Android. Feebus, a goldfinch (καρδερίνα) with a collector's itch, explores four elemental worlds gathering lost video game cartridges and Bobblebird figures. Zodiac shrines grant him powers that open new paths, and old levels hide secrets that only later powers can reach.
+A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird with a bearded human head and a collector's itch, explores four elemental worlds gathering lost video game cartridges and Bobblebird figures. Zodiac shrines grant him powers that open new paths, and old levels hide secrets that only later powers can reach.
 
 ## 2. Pillars
 
@@ -21,7 +21,9 @@ A 2D action platformer for Android. Feebus, a goldfinch (καρδερίνα) wit
 
 ## 4. Character
 
-**Feebus**: goldfinch. Red face, black and white head, tan body, yellow wing bars. Readable at 32x32. Personality: earnest, slightly obsessive collector.
+**Feebus**: a small olive-brown songbird with a large bearded human head (grey-streaked hair, full beard), after the owner's concept art. The head is about 40% of his height so the face reads on a phone. Personality: earnest, slightly obsessive collector, deadpan about the grim world around him.
+
+Likeness: at sprite scale (head ~16 px) a photo-derived face stops being recognisable, so the sprite head is hand-drawn caricature (hair shape, beard, brow). The likeness lives in the HUD portrait (36 px) and in dialogue/cutscene portraits (96 px+).
 
 Base moveset (no signs needed):
 
@@ -60,14 +62,14 @@ Four worlds, one element each, three signs per world. The world's own signs are 
 
 ## 6. Health and enemies (Locked: hearts + checkpoints)
 
-- Feebus has **3 hearts**. A hit costs one, knocks him back, and gives 1s of invulnerability. Ram Dash is invulnerable.
+- Feebus has **3 hit points**, shown as feathers and a health bar. A hit costs one, knocks him back, and gives 1s of invulnerability. Ram Dash is invulnerable.
 - **Checkpoint perches** set the respawn point and refill hearts. Falling in a pit costs one heart and returns to the last perch. At zero hearts he respawns at the perch with full hearts; defeated enemies stay defeated.
 - Every enemy telegraphs before it attacks, because touch players react slower.
 
 | Enemy | World | Behaviour | HP |
 |---|---|---|---|
-| Ember Slug | Fire | Patrols, turns at walls and ledges | 1 |
-| Kiln Crab | Fire | Stationary; faces Feebus in range, glows, fires a slow ember | 2 |
+| Ember Slug (to become: Cinder Grub) | Fire | Patrols, turns at walls and ledges | 1 |
+| Kiln Crab (to become: Censer Gargoyle) | Fire | Stationary; faces Feebus in range, glows, fires a slow ember | 2 |
 
 ## 7. Collectibles
 
@@ -87,7 +89,29 @@ Four worlds, one element each, three signs per world. The world's own signs are 
 
 Touch hit areas are 25% larger than the drawn buttons.
 
-## 9. Tech
+## 9. Art direction (Locked: gothic pixel art)
+
+Reference: the owner's mockup (ruined cathedral, dead trees, crimson dusk, ornate gilded HUD).
+
+- **Palette:** blood-red to bruised-purple skies, desaturated browns and stone, gold reserved for UI and collectibles so pickups pop.
+- **Layers:** 3 to 4 parallax background layers (far cathedral, ruins, dead trees), a playfield of cobbled stone and earth, occasional foreground silhouettes.
+- **Sprites:** Feebus about 40 px tall, enemies 24 to 64 px, bosses larger. 8 to 12 frame run cycles, readable silhouettes first.
+- **HUD:** gilded portrait frame top-left, red health bar plus feathers as hit points, blue bar for zodiac power readiness, gilded collectible counter top-right.
+- **Tone:** the collecting stays, played deadpan against the grim setting. Cartridges and Bobblebirds are rare bright objects in a ruined world, which makes them feel precious.
+- **Gore:** sparks and dark red ichor, no dismemberment, to stay within a PEGI 12 / Teen rating.
+
+Worlds re-themed to fit (elements unchanged):
+
+| Element | World |
+|---|---|
+| Fire | The Burning Nave: a cathedral on fire, embers and molten bells |
+| Earth | The Root Catacombs: dead forest above, ossuary below |
+| Air | The Bell Spires: wind-swept towers and broken bridges |
+| Water | The Drowned Crypt: flooded vaults and reliquaries |
+
+Art pipeline: hand-made pixel art for Feebus and enemies (commission), with procedural placeholders in code until then. Backgrounds can start from licensed asset packs and be repainted.
+
+## 10. Tech
 
 - Engine: **Godot 4.3**, GDScript (typed), Mobile renderer.
 - Viewport 640x360, `canvas_items` stretch, sensor landscape.
@@ -95,12 +119,12 @@ Touch hit areas are 25% larger than the drawn buttons.
 - Input actions defined in code (`InputSetup` autoload), so touch, pad and keyboard share one path.
 - Art: pixel art, nearest filtering. Until art exists, everything is drawn with primitives in `_draw()`.
 
-## 10. Vertical slice (milestone 1)
+## 11. Vertical slice (milestone 1)
 
-Nest hub, Ember Peaks with Aries, Leo, Sagittarius, three levels, one boss, one cartridge microgame, about six Bobblebirds. Goal: prove the movement is fun on a phone before building more worlds.
+Nest hub, the Burning Nave with Aries, Leo, Sagittarius, three levels, one boss, one cartridge microgame, about six Bobblebirds. Goal: prove the movement is fun on a phone before building more worlds.
 
-## 11. Open questions
+## 12. Open questions
 
 - Monetisation: paid upfront, free with demo, or none?
-- Art direction: commission a pixel artist, or use generated/placeholder art for longer?
+- Who draws the Feebus sprite sheet: a commissioned pixel artist (recommended) or an AI-assisted pass cleaned up by hand?
 - Story beats: why are the cartridges and figures scattered?
