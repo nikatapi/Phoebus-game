@@ -17,7 +17,7 @@ A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird wit
 - **Level-based**, chosen from a world map. Levels run 3 to 6 minutes.
 - **Zodiac powers are permanent unlocks.** The player equips **two** at a time and swaps the active one with a button. Loadouts change at the Nest.
 - Earlier levels contain sign-gated secrets (cracked walls for Aries, weak floors for Taurus, hook points for Scorpio, etc.). Revisiting with the right loadout is the main replay loop.
-- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door per world, each under a hanging banner with that world's emblem (flame on crimson for the Burning Nave, a drop over waves on deep blue for the Drowned Crypt). A new world's door gets a new banner in `nest.py`. Every level has doors back to the Nest.
+- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door per world, each under a hanging banner with that world's emblem (flame on crimson for the Burning Nave, a drop over waves on deep blue for the Drowned Crypt, crossed drumsticks over stage lights on purple for the Concert Stage). A new world's door gets a new banner in `nest.py`. Every level has doors back to the Nest.
 - **Interacting** uses no extra button. Standing at a door or the console shows a prompt bubble, and the head-butt button turns into a context button ("PLAY", "ENTER") with a pulsing ring. Keys and pads use the attack button the same way.
 
 ## 4. Character
@@ -80,7 +80,13 @@ Each world has its own enemy family: reptiles in the fire world, broken glasswar
 
 **The Drowned Crypt** (first water level, built): a flooded graveyard under the moon, the Nave's ruins in a cold palette. Deep water fills every gap; falling in costs a feather and returns Feebus to the last perch. Two long crossings on stone slabs with Plague Motes floating over them, Shattered Tumblers on the ground, 8 CDs, and a controller behind a cracked wall past the exit, reachable only with the Aries Ram Dash, so it rewards coming back. Reached by its own door in the Nest; not yet gated behind finishing the fire world.
 
-Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured and given new tricks per world.
+**The Concert Stage** (built, owner direction): a night-time arena show. Lighting truss, LED screens with equalisers, a mirror ball, stands full of phone lights, amp stacks behind the deck. No enemies: **prop planes dive onto the stage**. Each one is announced by a red target mark blinking on the ground for 0.9 s (faster as it nears) before the plane dives in diagonally, trailing smoke, and explodes; plane and blast cost a feather. Planes can't be destroyed, only dodged or sheltered from: they aim at the first surface from above, so a truss overhead takes the hit. Three zones, each faster than the last (1.7 s, 1.35 s, 1.05 s between planes), aimed a little ahead of where Feebus is running. Speaker stacks to hop, orchestra pits to clear, 8 CDs, a controller behind a cracked amp wall past the exit (Ram Dash).
+
+**Finale:** a drum kit stands on a riser beside the exit door. Opening the door starts the show: spotlights swing onto Feebus, he dances, hops onto the stool and plays a short drum solo (three bars at 150 bpm: groove, snare roll, tom fill), lands a crash with confetti and a cheering crowd ("ENCORE!"), then the door takes him to the Nest. Feebus can't be hurt and input is ignored during it.
+
+| Hazard | Level | Behaviour |
+|---|---|---|
+| Falling plane | Concert Stage | Target mark 0.9 s, diagonal dive 0.75 s, blast; 1 feather; dodge or take cover |
 
 ## 7. Collectibles
 
@@ -113,6 +119,7 @@ Original chiptune-style loops, composed as notes in `tools/music/compose.py` (no
 | The Nest | A minor waltz, 92 bpm | Harpsichord arpeggios and a soft lead: home, candle-lit |
 | Burning Nave | D minor, 132 bpm | Driving bass, organ, drums: the action level |
 | Drowned Crypt | E minor, 76 bpm | Plucked arpeggios and bells through a long echo, water drips |
+| Concert Stage | E minor, 150 bpm | Overdriven palm-muted power chords, a pulse-lead hook, rock beat with crashes |
 
 Loops are 30 to 50 seconds and matched for loudness.
 
@@ -145,6 +152,8 @@ Worlds re-themed to fit (elements unchanged):
 | Earth | The Root Catacombs: dead forest above, ossuary below |
 | Air | The Bell Spires: wind-swept towers and broken bridges |
 | Water | The Drowned Crypt: flooded vaults and reliquaries |
+
+The **Concert Stage** sits outside the four elements: a neon arena (magenta, cyan and amber light on near-black) that breaks the gothic palette on purpose, as Feebus's own stage.
 
 Art pipeline: hand-made pixel art for Feebus and enemies (commission), with procedural placeholders in code until then. Backgrounds can start from licensed asset packs and be repainted.
 

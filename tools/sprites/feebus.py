@@ -251,7 +251,56 @@ ANIMS = [  # name, frames, fps, loop  (row order = sheet row order)
     ("glide", [frame("tuck", wing="glide"), frame("tuck", wing="glide", wing_dy=1)], 6, True),
     ("attack", [frame(head_dx=2, lean=1, flash=True), frame(head_dx=1)], 14, False),
     ("hurt", [frame("dangle", head=HEAD_HURT, head_dx=-2, wing="up")], 1, False),
+    # Concert Stage finale: a strutting dance, wing up on the off-beats.
+    ("dance", [frame("run0", wing="up", lean=-1), frame(head_dy=1, body_dy=1),
+               frame("run2", wing="up", lean=1, head_dx=1), frame(head_dy=1, body_dy=1)], 8, True),
 ]
+
+# --- Drummer: Feebus seated behind the kit (legs hidden by the bass drum). ---
+# Frames: 0 near stick down / far up, 1 near up / far down, 2 both up, 3 crash.
+DRUM_W, DRUM_H = 40, 40
+STICK, TIP = "C", "W"
+
+def _stick(f, x, y, dx, dy, n):
+    """A drumstick: light wood with a dark edge below, bright tip."""
+    pts = [(x + round(dx * i), y + round(dy * i)) for i in range(n)]
+    for xx, yy in pts:
+        for ex, ey in ((0, 1), (1, 1)):
+            if 0 <= xx + ex < f.w and 0 <= yy + ey < f.h and f.px[yy + ey][xx + ex] == ".":
+                f.px[yy + ey][xx + ex] = "o"
+    for i, (xx, yy) in enumerate(pts):
+        if 0 <= xx < f.w and 0 <= yy < f.h:
+            f.px[yy][xx] = TIP if i >= n - 2 else STICK
+
+def drum_frame(k):
+    f = Frame(DRUM_W, DRUM_H)
+    ox, oy = 4, 1
+    bob = 1 if k in (0, 3) else 0
+    by = BODY_Y + oy + bob
+    near_up = k in (1, 2)
+    far_up = k in (0, 2)
+    hx_, hy_ = HEAD_X + ox + 1, HEAD_Y + oy + bob - (1 if k == 2 else 0)
+    if far_up:
+        f.stamp(WING_UP, BODY_X + ox + 1, by - 9)
+    f.stamp(BODY, BODY_X + ox, by)
+    f.stamp(HEAD, hx_, hy_)
+    if near_up:
+        f.stamp(WING_UP, hx_ + 13, by - 8)       # raised in front of the chest
+    else:
+        f.stamp(WING_FOLD, BODY_X + ox + 8, by + 3)
+    f.outline("o")
+    # sticks over the outline
+    if far_up:
+        _stick(f, BODY_X + ox + 6, by - 9, 0.5, -1, 7)
+    else:
+        _stick(f, BODY_X + ox + 8, by + 7, 1, 0.4, 8)
+    if near_up:
+        _stick(f, hx_ + 18, by - 8, 0.4, -1, 7)
+    elif k == 3:
+        _stick(f, BODY_X + ox + 16, by + 4, 1, -0.7, 10)  # swung out to the crash
+    else:
+        _stick(f, BODY_X + ox + 16, by + 8, 1, 0.5, 9)
+    return f
 
 if __name__ == "__main__":
     root = os.path.join(os.path.dirname(__file__), "..", "..")
@@ -259,6 +308,8 @@ if __name__ == "__main__":
     im.save(os.path.join(root, "assets", "sprites", "feebus.png"))
     pose = sheet([[pose_frame(0), pose_frame(1)]], POSE_W, POSE_H, PAL)
     pose.save(os.path.join(root, "assets", "sprites", "feebus_pose.png"))
+    drums = sheet([[drum_frame(k) for k in range(4)]], DRUM_W, DRUM_H, PAL)
+    drums.save(os.path.join(root, "assets", "sprites", "feebus_drums.png"))
     if len(sys.argv) > 1:
         preview(im, 6).save(sys.argv[1])
     print("sheet", im.size, "anims", [(a[0], len(a[1])) for a in ANIMS])

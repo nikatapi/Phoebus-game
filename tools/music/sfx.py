@@ -4,6 +4,8 @@ Run: python3 tools/music/sfx.py    -> assets/sfx/<name>.wav (mono 32 kHz, 16-bit
 jump, flutter            Feebus leaving the ground, and his mid-air wing flap
 headbutt, headbutt_hit   the swing (whoosh) and the thunk when it connects
 lasso                    rope whirring out and cracking at full reach
+plane_whistle, plane_crash   the Concert Stage's falling planes
+drum_solo, cheer         the stage finale: a 3-bar solo ending on a crash, the crowd
 pickup_cd, pickup_cartridge, pickup_controller, pickup_zodiac
                          rising in importance: a coin-like chime up to a bell chord
 Short sounds stay WAV (Godot plays WAV with the lowest latency).
@@ -11,7 +13,7 @@ Short sounds stay WAV (Godot plays WAV with the lowest latency).
 import os, sys, wave
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
-from compose import SR, hz, midi, lowpass, highpass, bell, RNG
+from compose import SR, hz, midi, lowpass, highpass, bell, RNG, kick, snare, hat, tom, crash
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sfx")
 
@@ -80,6 +82,62 @@ def lasso():
     out = 1.4 * whirr; out[crack_at:] += crack
     return out
 
+def plane_whistle():
+    """A falling whistle, high to low over the plane's 0.75 s dive."""
+    n = int(0.75 * SR); t = np.arange(n) / SR
+    f = 1500 * (1 - 0.6 * t / 0.75) * (1 + 0.01 * np.sin(2 * np.pi * 9 * t))
+    w = np.sin(2 * np.pi * np.cumsum(f) / SR)
+    return w * np.clip(t / 0.1, 0, 1) * (0.6 + 0.4 * t / 0.75)
+
+def plane_crash():
+    n = int(0.7 * SR); t = np.arange(n) / SR
+    boom = lowpass(RNG.uniform(-1, 1, n), 0.08) * np.exp(-t / 0.18) * 4
+    thud = np.zeros(n); k = kick(); thud[:len(k)] = k
+    rattle = highpass(RNG.uniform(-1, 1, n), 0.5) * np.exp(-t / 0.06) * 0.5
+    return boom + thud + rattle
+
+# Drum solo: 150 bpm sixteenths. K kick, S snare, s ghost snare, h hat,
+# 1 2 3 toms high to floor, C crash. One string per bar; the game's
+# drummer animation runs at the same sixteenth rate (DrumFinale.STEP).
+SOLO_BPM = 150
+SOLO = ["K.h.S.hKK.h.S.hs",
+        "K.hSs.SKK.SsS.SS",
+        "SSSSSSSS11223333",
+        "C..............."]
+
+def drum_solo():
+    step = 60 / SOLO_BPM / 4
+    n = int((len(SOLO) * 16 * step + 1.0) * SR)
+    out = np.zeros(n)
+    sounds = {"K": (kick, 1.0), "S": (snare, 0.8), "s": (snare, 0.35), "h": (hat, 0.4),
+              "1": (lambda: tom(210), 0.9), "2": (lambda: tom(160), 0.9), "3": (lambda: tom(110), 1.0),
+              "C": (crash, 0.9)}
+    for b, bar in enumerate(SOLO):
+        for k, c in enumerate(bar):
+            if c == ".":
+                continue
+            fn, g = sounds[c]
+            at = int((b * 16 + k) * step * SR)
+            if b == 2 and c == "S":
+                g *= 0.4 + 0.6 * k / 8                    # crescendo snare roll
+            w = fn(); out[at:at + len(w)] += g * w[:n - at]
+            if c == "C":
+                kk = kick(); out[at:at + len(kk)] += kk
+    return out
+
+def cheer():
+    """Crowd roar: band-limited noise swelling, with whoops on top."""
+    n = int(2.2 * SR); t = np.arange(n) / SR
+    roar = highpass(lowpass(RNG.uniform(-1, 1, n), 0.18), 0.2) * np.clip(t / 0.25, 0, 1) * np.exp(-np.maximum(t - 1.2, 0) / 0.4)
+    out = roar * 2.5
+    rnd = np.random.default_rng(5)
+    for _ in range(6):
+        s = int(rnd.uniform(0.1, 1.2) * SR); m = int(0.35 * SR); tt = np.arange(m) / SR
+        f = rnd.uniform(500, 800) * (1 + 0.5 * np.sin(np.pi * tt / 0.35))
+        whoop = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.35) * 0.25
+        out[s:s + m] += whoop[:n - s]
+    return out
+
 def pickup_cd():
     return seq([note(midi("B5"), 0.08, decay=0.05), note(midi("E6"), 0.28, decay=0.11)], 0.06)
 
@@ -107,6 +165,8 @@ def pickup_zodiac():
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
     "headbutt": (headbutt, 0.40), "headbutt_hit": (headbutt_hit, 0.70), "lasso": (lasso, 0.45),
+    "plane_whistle": (plane_whistle, 0.30), "plane_crash": (plane_crash, 0.70),
+    "drum_solo": (drum_solo, 0.85), "cheer": (cheer, 0.55),
     "pickup_cd": (pickup_cd, 0.40), "pickup_cartridge": (pickup_cartridge, 0.55),
     "pickup_controller": (pickup_controller, 0.55), "pickup_zodiac": (pickup_zodiac, 0.60),
 }

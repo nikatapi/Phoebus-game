@@ -166,7 +166,8 @@ def banner(kind):
     W, H = 24, 36
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); p = im.load(); o = hx("1a1012")
     cloth, shade, light = {"nave": (hx("7a141c"), hx("50101a"), hx("9a2028")),
-                           "crypt": (hx("1c3a5a"), hx("10243c"), hx("2e5a80"))}[kind]
+                           "crypt": (hx("1c3a5a"), hx("10243c"), hx("2e5a80")),
+                           "stage": (hx("4a1a6a"), hx("2e1046"), hx("6a2a90"))}[kind]
     top, bot, notch = 4, H - 2, 6
     d.polygon([(2, top), (W - 3, top), (W - 3, bot), (W // 2, bot - notch), (2, bot)], fill=cloth, outline=o)
     d.line((3, top + 1, 3, bot - 1), fill=light); d.line((W - 4, top + 1, W - 4, bot - 1), fill=shade)
@@ -182,6 +183,16 @@ def banner(kind):
                    (cx - 5, cy + 3), (cx - 4, cy - 2), (cx - 2, cy - 4), (cx - 1, cy - 1)], fill=hx("ff8a1c"))
         d.polygon([(cx, cy - 2), (cx + 2, cy + 2), (cx + 2, cy + 5), (cx - 2, cy + 5), (cx - 2, cy + 2)], fill=hx("ffd25a"))
         p[cx, cy + 4] = hx("fff0b0")
+    elif kind == "stage":
+        # crossed drumsticks under a spark
+        for x0, x1 in ((cx - 5, cx + 5), (cx + 5, cx - 5)):
+            d.line((x0, cy - 5, x1, cy + 6), fill=hx("e8dcc0"))
+        p[cx - 5, cy - 5] = hx("fff1d6"); p[cx + 5, cy - 5] = hx("fff1d6")
+        for dx, dy in ((0, -9), (-1, -8), (1, -8), (0, -7)):
+            p[cx + dx, cy + dy] = hx("ff3cac")
+        for i, y in enumerate((cy + 8, cy + 10)):                              # stage lights
+            for x in range(5, W - 5, 4):
+                p[x + i * 2, y] = [hx("ff3cac"), hx("3cd8ff"), hx("ffb03c")][(x // 4 + i) % 3]
     else:
         d.polygon([(cx, cy - 7), (cx + 3, cy - 2), (cx + 4, cy + 1), (cx + 2, cy + 4), (cx - 2, cy + 4),
                    (cx - 4, cy + 1), (cx - 3, cy - 2)], fill=hx("86c8ee"))
@@ -199,7 +210,7 @@ if __name__ == "__main__":
     c.save(os.path.join(out, "console.png"))
     sh = shelf(); sh.save(os.path.join(out, "shelf.png"))
     dr = door(); dr.save(os.path.join(out, "door.png"))
-    for k in ("nave", "crypt"):
+    for k in ("nave", "crypt", "stage"):
         banner(k).save(os.path.join(out, f"banner_{k}.png"))
     if len(sys.argv) > 1:
         prev = rm.copy()
@@ -209,5 +220,7 @@ if __name__ == "__main__":
         prev.alpha_composite(banner("nave"), (OX + 560 - 12, 260 - 96))
         prev.alpha_composite(dr, (OX + 214 - 18, 260 - 56))
         prev.alpha_composite(banner("crypt"), (OX + 214 - 12, 260 - 96))
+        prev.alpha_composite(dr, (OX + 508 - 18, 260 - 56))
+        prev.alpha_composite(banner("stage"), (OX + 508 - 12, 260 - 96))
         prev.resize((RW * 2, RH * 2), Image.NEAREST).save(sys.argv[1])
     print("nest art done")

@@ -4,6 +4,7 @@ extends Node
 ##   --collect=kind:id,...   grant items first, e.g. cartridge:cart_lava_blaster
 ##   --act=2                 before shot 2, use whatever Feebus stands at (door, console)
 ##   --wait=3                seconds before the first shot (default 1)
+##   --act-wait=3            seconds between the --act and its shot (default 1.6)
 ##   godot --headless ++ --selftest   prints SELFTEST PASS/FAIL lines, exit 1 on failure Does nothing unless user args ask:
 ##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,leo]
 ## Teleports Feebus to each x, waits for the camera and animations to settle,
@@ -11,6 +12,7 @@ extends Node
 
 var _act := -1
 var _wait := 1.0
+var _act_wait := 1.6
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # keeps running while menus pause the tree
@@ -28,6 +30,8 @@ func _ready() -> void:
 			_act = int(a.substr(6))
 		elif a.begins_with("--wait="):
 			_wait = float(a.substr(7))
+		elif a.begins_with("--act-wait="):
+			_act_wait = float(a.substr(11))
 		if a.begins_with("--shots="):
 			for part in a.substr(8).split(","):
 				xs.append(float(part))
@@ -56,7 +60,7 @@ func _run(xs: Array[float], dir: String) -> void:
 			var obj = p.get("interactable")
 			if obj:
 				obj.call("interact", p)
-		await get_tree().create_timer(1.6).timeout
+		await get_tree().create_timer(_act_wait if i == _act else 1.6).timeout
 		var img := get_viewport().get_texture().get_image()
 		var vis := get_viewport().get_visible_rect().size
 		img.resize(int(vis.x), int(vis.y), Image.INTERPOLATE_NEAREST) # native resolution, smaller file
@@ -222,6 +226,7 @@ const NEST := "res://scenes/levels/nest.tscn"
 const NAVE := "res://scenes/levels/test_level.tscn"
 const LAVA := "res://scenes/microgames/lava_blaster.tscn"
 const CRYPT := "res://scenes/levels/drowned_crypt.tscn"
+const STAGE := "res://scenes/levels/concert_stage.tscn"
 const TITLE := "res://scenes/title.tscn"
 
 ## Nest hub: console menu, launching a cartridge, returning, and doors.
@@ -320,3 +325,69 @@ func _selftest_crypt() -> void:
 	await _physics_frames(4)
 	await get_tree().process_frame
 	_check(int(p.get("hearts")) == before - 1 and p.global_position.y < 0.0, "falling in deep water costs a feather and respawns")
+	await _selftest_stage()
+
+## Concert Stage: planes hurt, a truss shields, the finale plays the solo
+## and returns to the Nest.
+func _selftest_stage() -> void:
+	await _change_scene(NEST)
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var door := _door_tagged("stage_door")
+	if p == null or door == null:
+		_check(false, "nest has a door to the Concert Stage")
+		return
+	p.global_position = door.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	await _press("attack")
+	for i in 6:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+	_check(_scene_is(STAGE), "nest door leads to the Concert Stage")
+	_check(_music_is("stage"), "the Concert Stage plays its track")
+	p = get_tree().get_first_node_in_group("player")
+	if p == null:
+		return
+	# Planes drop while Feebus is in a zone.
+	p.global_position = Vector2(820, -1)
+	p.set("spawn_point", p.global_position)
+	await get_tree().create_timer(0.8).timeout
+	var planes := 0
+	for n in get_tree().current_scene.get_children():
+		if n.get_script() == load("res://scripts/enemies/falling_plane.gd"):
+			planes += 1
+	_check(planes > 0, "planes fall while Feebus is on stage")
+	# Away from the zones, so only the test's own plane is in play.
+	p.global_position = Vector2(150, -1)
+	p.set("spawn_point", p.global_position)
+	await _physics_frames(10)
+	var before := int(p.get("hearts"))
+	var plane: Node2D = (load("res://scripts/enemies/falling_plane.gd") as GDScript).new()
+	get_tree().current_scene.add_child(plane)
+	plane.global_position = p.global_position + Vector2(0, 1)
+	await get_tree().create_timer(2.5).timeout
+	_check(int(p.get("hearts")) == before - 1, "a plane landing on Feebus costs a feather")
+	_check(not is_instance_valid(plane), "the plane is gone after its blast")
+	# Under a truss the plane hits the truss instead (zone aims at the first surface).
+	await get_tree().create_timer(1.2).timeout # past invulnerability
+	before = int(p.get("hearts"))
+	var zone: Node2D = (load("res://scripts/levels/plane_zone.gd") as GDScript).new()
+	zone.set("x0", 330.0)
+	zone.set("x1", 370.0)
+	zone.set("interval", 0.3)
+	get_tree().current_scene.add_child(zone)
+	p.global_position = Vector2(350, -1) # under the truss at x 300..396, y -60
+	await get_tree().create_timer(2.5).timeout
+	_check(int(p.get("hearts")) == before, "a truss overhead shields Feebus from planes")
+	zone.queue_free()
+	# Finale: open the exit door, Feebus drums, ends up in the Nest.
+	var finale := _door_tagged("stage_end")
+	if finale == null:
+		_check(false, "the stage has its finale door")
+		return
+	p.global_position = finale.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	await _press("attack")
+	await get_tree().create_timer(2.8).timeout
+	_check(bool(p.get("cutscene")) and _sfx_is("drum_solo"), "the exit door starts the drum solo")
+	await get_tree().create_timer(7.5).timeout
+	_check(_scene_is(NEST), "after the solo Feebus is back in the Nest")

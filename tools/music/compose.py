@@ -3,7 +3,8 @@ rendered with a tiny synth. Run: python3 tools/music/compose.py [track ...]
 Writes assets/music/<track>.ogg (mono 32 kHz Vorbis), each a seamless loop.
 
 Tracks: title (C minor, heroic-gothic), nest (A minor waltz, harpsichord),
-nave (D minor, driving organ and drums), crypt (E minor, slow, echoing bells).
+nave (D minor, driving organ and drums), crypt (E minor, slow, echoing bells),
+stage (E minor rock: overdriven power chords, pulse lead, rock beat).
 Notation: "E5:1" = note and length in beats, "r:1" = rest, "A3+C4+E4:2" = chord.
 Needs numpy and ffmpeg with libvorbis.
 """
@@ -80,6 +81,23 @@ def bell(f, dur):
     w = np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t / 0.4) \
         + 0.18 * np.sin(2 * np.pi * 5.4 * f * t) * np.exp(-t / 0.15)
     return w * np.exp(-t / 1.1) * env(n, 0.003, 0, 1, 0.3, n)
+
+def guitar(f, dur):
+    """Overdriven guitar: two detuned saws through a soft clipper."""
+    n = int((dur + 0.05) * SR)
+    w = sum((2 * (phase(f * d, n) % 1.0) - 1) for d in (0.997, 1.003)) / 2
+    w = np.tanh(3.5 * w)
+    return lowpass(w, 0.22) * env(n, 0.003, 0.06, 0.75, 0.04, int(dur * SR))
+
+def tom(f=150, _d=0):
+    n = int(0.3 * SR); t = np.arange(n) / SR
+    fr = f * (1 + 0.6 * np.exp(-t / 0.04))
+    return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / 0.14) \
+        + 0.15 * highpass(RNG.uniform(-1, 1, n), 0.4) * np.exp(-t / 0.02)
+
+def crash(_f=0, _d=0):
+    n = int(1.6 * SR); t = np.arange(n) / SR
+    return highpass(RNG.uniform(-1, 1, n), 0.6) * (np.exp(-t / 0.5) * 0.8 + 0.4 * np.exp(-t / 0.05))
 
 def kick(_f=0, _d=0):
     n = int(0.22 * SR); t = np.arange(n) / SR
@@ -244,7 +262,30 @@ def title():
     tr.echo(0.5, 0.3, 0.18)
     return tr
 
-TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt}
+def stage():
+    """Concert Stage: palm-muted power chords, a pulse-lead hook, a rock beat."""
+    prog = "Em Em C D Em Em C B Em Em C D Am C B B".split()
+    roots = {"Em": "E2", "C": "C3", "D": "D3", "B": "B2", "Am": "A2"}
+    tr = Track(150, 4, 16)
+    chug = []
+    for c in prog:
+        r = midi(roots[c]); pc = f"{n_name(r)}+{n_name(r + 7)}+{n_name(r + 12)}"
+        chug += [f"{pc}:0.5"] * 6 + [f"{pc}:1"]
+    tr.line(" ".join(chug), guitar, 0.11)
+    tr.line(bass_line(prog, ["r", "r", "r", "r", "r", "r", "o", "r"], 0.5, octave=1), tri, 0.30)
+    tr.hits("x...x.x.", kick, 0.60, 0.5, 16, 4)
+    tr.hits("..x...x.", snare, 0.40, 0.5, 16, 4)
+    tr.hits("xsxsxsxs", hat, 0.09, 0.5, 16, 4)
+    for b in range(0, 16, 4):
+        tr.add(crash(), b * 4, 0.10)
+    tr.line("""E5:1.5 G5:0.5 A5:1 B5:1  B5:1 A5:1 G5:2  E5:1 G5:1 C6:1.5 B5:0.5  A5:2 F#5:2
+               E5:1.5 G5:0.5 A5:1 B5:1  D6:1 B5:1 G5:2  C6:1 B5:1 A5:1 G5:1  F#5:2 D#5:2
+               E5:1 E5:0.5 G5:0.5 B5:1 E6:1  D6:1 B5:1 G5:2  C6:1.5 B5:0.5 A5:1 G5:1  A5:1 B5:1 D6:2
+               C6:1 A5:1 E5:1 A5:1  E6:1 D6:1 C6:2  B5:1 A5:1 G5:1 F#5:1  D#5:2 B4:2""",
+            pulse, 0.12, duty=0.25)
+    return tr
+
+TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt, "stage": stage}
 
 def write_ogg(name, x):
     os.makedirs(OUT, exist_ok=True)

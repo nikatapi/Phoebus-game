@@ -77,6 +77,10 @@ var _invuln := 0.0
 var _hurt_lock := 0.0
 var _peck_time := 0.0
 var _peck_cooldown := 0.0
+## Set by scripted moments (the Concert Stage finale): input is ignored,
+## Feebus can't be hurt, and anim_override (if set) picks the animation.
+var cutscene := false
+var anim_override := ""
 
 ## Every few controllers collected adds a feather (hit point).
 func max_hearts() -> int:
@@ -106,6 +110,12 @@ func _physics_process(delta: float) -> void:
 	_hurt_lock = maxf(_hurt_lock - delta, 0.0)
 	if _peck_time > 0.0:
 		_peck_time -= delta
+
+	if cutscene:
+		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+		move_and_slide()
+		return
 
 	if _hurt_lock <= 0.0:
 		if Input.is_action_just_pressed("swap_power"):
@@ -292,7 +302,7 @@ func is_dashing() -> bool:
 
 ## Called by enemies on contact. Returns true if the hit landed.
 func take_damage(amount: int, from: Vector2) -> bool:
-	if _invuln > 0.0 or is_dashing() or hearts <= 0:
+	if _invuln > 0.0 or is_dashing() or hearts <= 0 or cutscene:
 		return false
 	hearts = maxi(hearts - amount, 0)
 	health_changed.emit(hearts, max_hearts())
@@ -371,6 +381,7 @@ const ANIMS := [ # name, frames, fps, loop
 	["glide", 2, 6.0, true],
 	["attack", 2, 14.0, false],
 	["hurt", 1, 1.0, false],
+	["dance", 4, 8.0, true],
 ]
 
 var _sprite: AnimatedSprite2D
@@ -402,7 +413,9 @@ func _build_sprite() -> void:
 func _update_animation() -> void:
 	_sprite.flip_h = facing < 0
 	var anim := "idle"
-	if _hurt_lock > 0.0:
+	if anim_override != "":
+		anim = anim_override
+	elif _hurt_lock > 0.0:
 		anim = "hurt"
 	elif _peck_time > 0.0 or lasso_reach > 0.0:
 		anim = "attack"

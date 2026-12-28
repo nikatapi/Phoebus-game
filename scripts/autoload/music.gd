@@ -11,6 +11,7 @@ const TRACKS := {
 	"nest": "res://assets/music/nest.ogg",
 	"nave": "res://assets/music/nave.ogg",
 	"crypt": "res://assets/music/crypt.ogg",
+	"stage": "res://assets/music/stage.ogg",
 }
 const VOLUME_DB := -6.0
 const FADE := 0.8
