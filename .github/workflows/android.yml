@@ -102,6 +102,9 @@ jobs:
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --shots=0,620,1000,1600 --shot-dir=$PWD/shots 2>&1 | grep -E "DevTools|ERROR" || true
           ls -la shots
+          # Artifacts live on a storage host some tools cannot reach; also
+          # print each shot as base64 so it can be recovered from the job log.
+          for f in shots/*.png; do echo "SHOT_BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "SHOT_END"; done
 
       - uses: actions/upload-artifact@v4
         with:

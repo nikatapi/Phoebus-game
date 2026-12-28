@@ -28,6 +28,7 @@ func _run(xs: Array[float], dir: String) -> void:
 			p.set("spawn_point", p.global_position)
 		await get_tree().create_timer(1.6).timeout
 		var img := get_viewport().get_texture().get_image()
+		img.resize(640, 360, Image.INTERPOLATE_NEAREST) # native resolution, smaller file
 		var path := "%s/shot_%d.png" % [dir, i]
 		img.save_png(path)
 		print("DevTools: saved ", path)
