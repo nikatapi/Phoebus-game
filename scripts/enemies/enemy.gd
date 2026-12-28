@@ -21,6 +21,7 @@ var _flash := 0.0
 var _stun := 0.0
 var _dead := false
 var _hurtbox: Area2D
+var _sprite: AnimatedSprite2D
 
 func _ready() -> void:
 	hp = max_hp
@@ -44,6 +45,13 @@ func _ready() -> void:
 	hshape.position = shape.position
 	_hurtbox.add_child(hshape)
 	add_child(_hurtbox)
+	_sprite = _make_sprite()
+	if _sprite:
+		add_child(_sprite)
+
+## Subclasses return their AnimatedSprite2D (art faces right).
+func _make_sprite() -> AnimatedSprite2D:
+	return null
 
 func _physics_process(delta: float) -> void:
 	if _dead:
@@ -52,6 +60,8 @@ func _physics_process(delta: float) -> void:
 		_flash -= delta
 		if _flash <= 0.0:
 			modulate = Color.WHITE
+	if _sprite:
+		_sprite.flip_h = facing < 0
 	if _stun > 0.0:
 		_stun -= delta
 		velocity.x = 0.0

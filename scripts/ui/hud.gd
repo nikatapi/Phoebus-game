@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Gothic HUD after the concept mockup:
 ## top-left gilded portrait, feathers for hit points, a red health bar and
-## a blue zodiac-power bar; top-right gilded counter for collectibles.
+## a blue zodiac-power bar; top-right gilded counter for cartridges, CDs and controllers.
 ## Portrait art loads from res://assets/ui/portrait.png when it exists.
 
 const PORTRAIT_PATH := "res://assets/ui/portrait.png"
@@ -24,7 +24,7 @@ func _ready() -> void:
 		_top_left.portrait = load(PORTRAIT_PATH)
 	add_child(_top_left)
 	_counter = _Counter.new()
-	_counter.position = Vector2(VIEW_W - 118, 8)
+	_counter.position = Vector2(VIEW_W - 160, 8)
 	add_child(_counter)
 
 	GameState.collected.connect(func(_k, _i): _refresh())
@@ -46,8 +46,7 @@ func _refresh() -> void:
 		slots.append("[%s]" % n if i == GameState.active_slot else n)
 	_top_left.sign_text = "  ".join(slots)
 	_top_left.queue_redraw()
-	_counter.cartridges = GameState.cartridges.size()
-	_counter.figures = GameState.figures.size()
+	_counter.counts = [GameState.cartridges.size(), GameState.cds.size(), GameState.controllers.size()]
 	_counter.season = Zodiac.display_name(Zodiac.current_season())
 	_counter.queue_redraw()
 
@@ -107,21 +106,27 @@ class _TopLeft extends Control:
 		draw_rect(Rect2(r.end.x, r.position.y - 2, 3, r.size.y + 4), GOLD) # end cap
 
 class _Counter extends Control:
-	var cartridges := 0
-	var figures := 0
+	const ICONS := [
+		[preload("res://assets/sprites/cartridge.png"), Vector2(20, 16)],
+		[preload("res://assets/sprites/cd.png"), Vector2(16, 16)],
+		[preload("res://assets/sprites/controller.png"), Vector2(20, 16)],
+	]
+	var counts := [0, 0, 0]
 	var season := ""
 
 	func _draw() -> void:
-		var r := Rect2(0, 0, 108, 22)
+		var r := Rect2(0, 0, 150, 22)
 		Hud.gilded_frame(self, r)
 		var font := ThemeDB.fallback_font
 		var ink := Color("e8dcc0")
-		# cartridge icon + count
-		draw_rect(Rect2(6, 6, 8, 10), Color("6b6b78"))
-		draw_rect(Rect2(7, 7, 6, 4), BLOOD)
-		draw_string(font, Vector2(17, 16), str(cartridges), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-		# bobblebird icon + count
-		draw_circle(Vector2(46, 8), 3.5, Color("d4a07f"))
-		draw_rect(Rect2(43.5, 11, 5, 5), Color("4361ee"))
-		draw_string(font, Vector2(53, 16), str(figures), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-		draw_string(font, Vector2(70, 15), season.substr(0, 3).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
+		var x := 4.0
+		for i in ICONS.size():
+			var tex: Texture2D = ICONS[i][0]
+			var cell: Vector2 = ICONS[i][1]
+			var dest := Rect2(Vector2(x, 11 - cell.y * 0.375), cell * 0.75)
+			draw_texture_rect_region(tex, dest, Rect2(Vector2.ZERO, cell))
+			draw_string(font, Vector2(x + cell.x * 0.75 + 2, 16), str(counts[i]),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
+			x += cell.x * 0.75 + 20
+		draw_string(font, Vector2(118, 15), season.substr(0, 3).to_upper(),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)

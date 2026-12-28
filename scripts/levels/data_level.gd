@@ -1,10 +1,11 @@
 extends Node2D
 ## Builds a greybox level from data so layouts can be iterated as text.
-## Real levels will move to TileMapLayer once art exists.
+## Platforms are tiled with textures from tools/sprites/tiles.py.
 
-const TILE := Color("2b211d")   # dark earth
-const TOP := Color("8a7560")    # cobbled stone lip
-const TOP_SHADE := Color("4d4034")
+const EARTH := preload("res://assets/tiles/earth.png")
+const COBBLE := preload("res://assets/tiles/cobble_top.png")
+const SLAB := preload("res://assets/tiles/slab.png")
+const BRICK := preload("res://assets/tiles/brick.png")
 
 ## Solid platforms: Rect2(x, y, width, height). Gothic ruins palette.
 @export var platforms: Array[Rect2] = [
@@ -17,22 +18,29 @@ const TOP_SHADE := Color("4d4034")
 	Rect2(1450, 0, 400, 200),
 ]
 
-## Pickups: [kind, id, position].
+## Pickups: [kind, id, position]. CDs are common, a controller is the
+## hidden reward, a cartridge unlocks a microgame.
 @export var pickups: Array = [
 	["zodiac", "aries", Vector2(620, -100)],
+	["cd", "cd_nave_01", Vector2(150, -20)],
+	["cd", "cd_nave_02", Vector2(440, -40)],
+	["cd", "cd_nave_03", Vector2(600, -95)],
+	["cd", "cd_nave_04", Vector2(820, -40)],
+	["controller", "pad_nave_01", Vector2(740, -160)],
 	["cartridge", "cart_lava_blaster", Vector2(1250, -30)],
-	["figure", "bb_ember_slug", Vector2(740, -160)],
-	["figure", "bb_kiln_crab", Vector2(1700, -40)],
+	["cd", "cd_nave_05", Vector2(1520, -20)],
+	["cd", "cd_nave_06", Vector2(1700, -40)],
 ]
 
-## Enemies: [type, position on the ground]. Types: "walker", "shooter".
+## Enemies: [type, position on the ground].
+## "serpent" patrols, "drake" spits fire, "salamander" rears up and charges.
 @export var enemies: Array = [
-	["walker", Vector2(250, 0)],
-	["walker", Vector2(650, 0)],
-	["shooter", Vector2(1020, 0)],
-	["walker", Vector2(1250, 0)],
-	["shooter", Vector2(1780, 0)],
-	["walker", Vector2(1600, 0)],
+	["serpent", Vector2(250, 0)],
+	["serpent", Vector2(650, 0)],
+	["drake", Vector2(1020, 0)],
+	["serpent", Vector2(1250, 0)],
+	["salamander", Vector2(1600, 0)],
+	["drake", Vector2(1780, 0)],
 ]
 
 ## Checkpoint perches: ground positions.
@@ -45,7 +53,7 @@ const TOP_SHADE := Color("4d4034")
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("3b1a1f"))
-	add_child(preload("res://scripts/levels/gothic_backdrop.gd").new())
+	add_child(GothicBackdrop.new())
 	for r in platforms:
 		_add_platform(r)
 	for w in cracked_walls:
@@ -58,10 +66,13 @@ func _ready() -> void:
 		add_child(cp)
 	for e in enemies:
 		var enemy: Enemy
-		if e[0] == "walker":
-			enemy = Walker.new()
-		else:
-			enemy = Shooter.new()
+		match String(e[0]):
+			"serpent": enemy = Walker.new()
+			"drake": enemy = Shooter.new()
+			"salamander": enemy = Charger.new()
+			_:
+				push_error("Unknown enemy type %s" % e[0])
+				continue
 		enemy.position = e[1]
 		add_child(enemy)
 	for p in pickups:
@@ -83,16 +94,23 @@ func _add_platform(r: Rect2) -> void:
 	shape.shape = rect
 	shape.position = r.size / 2.0
 	body.add_child(shape)
-	var fill := ColorRect.new()
-	fill.size = r.size
-	fill.color = TILE
-	body.add_child(fill)
-	var shade := ColorRect.new()
-	shade.size = Vector2(r.size.x, 6)
-	shade.color = TOP_SHADE
-	body.add_child(shade)
-	var top := ColorRect.new()
-	top.size = Vector2(r.size.x, 3)
-	top.color = TOP
-	body.add_child(top)
+	# Pick the look from the shape: thin = stone slab, narrow = brick wall,
+	# otherwise earth with a cobbled lip.
+	if r.size.y <= 16.0:
+		body.add_child(_tiled(SLAB, Vector2.ZERO, r.size))
+	elif r.size.x <= 24.0:
+		body.add_child(_tiled(BRICK, Vector2.ZERO, r.size))
+	else:
+		body.add_child(_tiled(EARTH, Vector2.ZERO, r.size))
+		body.add_child(_tiled(COBBLE, Vector2(0, -1), Vector2(r.size.x, COBBLE.get_height())))
 	add_child(body)
+
+func _tiled(tex: Texture2D, pos: Vector2, size: Vector2) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.position = pos
+	sp.region_enabled = true
+	sp.region_rect = Rect2(Vector2.ZERO, size)
+	sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	return sp

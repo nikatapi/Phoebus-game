@@ -2,6 +2,8 @@ class_name CrackedWall
 extends StaticBody2D
 ## Breakable by Aries Ram Dash (the player calls smash()).
 
+const TEX := preload("res://assets/tiles/cracked_wall.png")
+
 var size := Vector2(16, 48)
 
 func _ready() -> void:
@@ -16,7 +18,4 @@ func smash() -> void:
 	queue_free()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("8d6e63"))
-	draw_line(Vector2(4, 4), Vector2(12, 20), Color("3e2723"), 1.0)
-	draw_line(Vector2(12, 20), Vector2(5, 34), Color("3e2723"), 1.0)
-	draw_line(Vector2(5, 34), Vector2(11, 44), Color("3e2723"), 1.0)
+	draw_texture(TEX, Vector2.ZERO)

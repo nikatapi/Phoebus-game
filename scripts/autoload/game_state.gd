@@ -1,5 +1,5 @@
 extends Node
-## Persistent progress: collections, unlocked and equipped zodiac signs,
+## Persistent progress: collections (cartridges, CDs, controllers), unlocked and equipped zodiac signs,
 ## birth sign. Saved as JSON in user://.
 
 signal collected(kind: String, id: String)
@@ -13,7 +13,8 @@ var unlocked_signs: Array[String] = []
 var equipped: Array[String] = ["", ""]
 var active_slot := 0
 var cartridges: Array[String] = []
-var figures: Array[String] = []
+var cds: Array[String] = []
+var controllers: Array[String] = []
 
 func _ready() -> void:
 	load_game()
@@ -23,7 +24,8 @@ func _ready() -> void:
 func has_item(kind: String, id: String) -> bool:
 	match kind:
 		"cartridge": return id in cartridges
-		"figure": return id in figures
+		"cd": return id in cds
+		"controller": return id in controllers
 		"zodiac": return id in unlocked_signs
 	return false
 
@@ -32,7 +34,8 @@ func collect(kind: String, id: String) -> void:
 		return
 	match kind:
 		"cartridge": cartridges.append(id)
-		"figure": figures.append(id)
+		"cd": cds.append(id)
+		"controller": controllers.append(id)
 		"zodiac": unlock_sign(id)
 	collected.emit(kind, id)
 	save_game()
@@ -77,12 +80,13 @@ func is_birth_sign(id: String) -> bool:
 
 func save_game() -> void:
 	var data := {
-		"version": 1,
+		"version": 2,
 		"birth_sign": birth_sign,
 		"unlocked_signs": unlocked_signs,
 		"equipped": equipped,
 		"cartridges": cartridges,
-		"figures": figures,
+		"cds": cds,
+		"controllers": controllers,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -103,7 +107,8 @@ func load_game() -> void:
 	while equipped.size() < LOADOUT_SLOTS:
 		equipped.append("")
 	cartridges.assign(data.get("cartridges", []))
-	figures.assign(data.get("figures", []))
+	cds.assign(data.get("cds", []))
+	controllers.assign(data.get("controllers", []))
 
 func reset_progress() -> void:
 	birth_sign = ""
@@ -111,6 +116,7 @@ func reset_progress() -> void:
 	equipped.assign(["", ""])
 	active_slot = 0
 	cartridges.clear()
-	figures.clear()
+	cds.clear()
+	controllers.clear()
 	save_game()
 	loadout_changed.emit()

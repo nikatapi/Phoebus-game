@@ -4,12 +4,12 @@ Version 0.1, November 2026. Living document; decisions marked **Locked** need a 
 
 ## 1. Pitch
 
-A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird with a bearded human head and a collector's itch, explores four elemental worlds gathering lost video game cartridges and Bobblebird figures. Zodiac shrines grant him powers that open new paths, and old levels hide secrets that only later powers can reach.
+A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird with a bearded human head and a collector's itch, explores four elemental worlds gathering lost game cartridges, CDs and controllers while fighting serpents, drakes and salamanders. Zodiac shrines grant him powers that open new paths, and old levels hide secrets that only later powers can reach.
 
 ## 2. Pillars
 
 1. **Feels good under a thumb.** Every mechanic must be playable on a touchscreen without frustration. If it needs pixel precision, it gets cut or made forgiving.
-2. **Every collectible does something.** Signs change how you play, cartridges unlock playable microgames, figures fill the nest you return to.
+2. **Every collectible does something.** Signs change how you play, cartridges unlock playable microgames, CDs fill the Nest's jukebox, controllers make Feebus tougher.
 3. **Come back with new powers.** Levels are designed with locked corners the player can see but not yet reach.
 
 ## 3. Structure (Locked: hybrid)
@@ -17,7 +17,7 @@ A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird wit
 - **Level-based**, chosen from a world map. Levels run 3 to 6 minutes.
 - **Zodiac powers are permanent unlocks.** The player equips **two** at a time and swaps the active one with a button. Loadouts change at the Nest.
 - Earlier levels contain sign-gated secrets (cracked walls for Aries, weak floors for Taurus, hook points for Scorpio, etc.). Revisiting with the right loadout is the main replay loop.
-- **The Nest** is the hub: figure shelves, a cartridge console for microgames, and the loadout altar.
+- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar.
 
 ## 4. Character
 
@@ -68,14 +68,19 @@ Four worlds, one element each, three signs per world. The world's own signs are 
 
 | Enemy | World | Behaviour | HP |
 |---|---|---|---|
-| Ember Slug (to become: Cinder Grub) | Fire | Patrols, turns at walls and ledges | 1 |
-| Kiln Crab (to become: Censer Gargoyle) | Fire | Stationary; faces Feebus in range, glows, fires a slow ember | 2 |
+| Ash Serpent | Fire | Slithers on patrol, turns at walls and ledges | 1 |
+| Drake Whelp | Fire | Perched small dragon; faces Feebus in range, throat and chest glow, spits a slow fireball | 2 |
+| Ember Salamander | Fire | Patrols; when Feebus is ahead at the same height it rears up (0.45 s telegraph) then charges until a wall or ledge, then rests | 2 |
+
+Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured and given new tricks per world.
 
 ## 7. Collectibles
 
-**Cartridges** (roughly 3 per world, 12 total). Each unlocks a 1 to 3 minute microgame at the Nest console, in a distinct retro style. All titles are invented parodies (e.g. "Lava Blaster", "Pong-ish"). No real game names or art.
+**Cartridges** (about 3 per world, 12 total). Each unlocks a 1 to 3 minute microgame at the Nest console, in a distinct retro style. All titles are invented parodies (e.g. "Lava Blaster"). No real game names, console shapes copied from real hardware, or logos.
 
-**Bobblebirds** (5 to 8 per world). Big-headed vinyl figures of enemies and bosses, shown on Nest shelves. Our own brand; do not use the Funko name or copy their trade dress.
+**CDs** (common, 6 to 10 per level). Silver discs along the main path that reward exploring; every 10 unlock a soundtrack track or lore note on the Nest jukebox.
+
+**Controllers** (rare, one hidden per level). Every 3 controllers add one feather (hit point), so thorough players get tougher.
 
 ## 8. Controls
 
@@ -97,7 +102,7 @@ Reference: the owner's mockup (ruined cathedral, dead trees, crimson dusk, ornat
 - **Layers:** 3 to 4 parallax background layers (far cathedral, ruins, dead trees), a playfield of cobbled stone and earth, occasional foreground silhouettes.
 - **Sprites:** Feebus about 40 px tall, enemies 24 to 64 px, bosses larger. 8 to 12 frame run cycles, readable silhouettes first.
 - **HUD:** gilded portrait frame top-left, red health bar plus feathers as hit points, blue bar for zodiac power readiness, gilded collectible counter top-right.
-- **Tone:** the collecting stays, played deadpan against the grim setting. Cartridges and Bobblebirds are rare bright objects in a ruined world, which makes them feel precious.
+- **Tone:** the collecting stays, played deadpan against the grim setting. Cartridges, CDs and controllers are rare bright objects in a ruined world, which makes them feel precious.
 - **Gore:** sparks and dark red ichor, no dismemberment, to stay within a PEGI 12 / Teen rating.
 
 Worlds re-themed to fit (elements unchanged):
@@ -121,10 +126,10 @@ Art pipeline: hand-made pixel art for Feebus and enemies (commission), with proc
 
 ## 11. Vertical slice (milestone 1)
 
-Nest hub, the Burning Nave with Aries, Leo, Sagittarius, three levels, one boss, one cartridge microgame, about six Bobblebirds. Goal: prove the movement is fun on a phone before building more worlds.
+Nest hub, the Burning Nave with Aries, Leo, Sagittarius, three levels, one boss, one cartridge microgame, CDs and a hidden controller per level. Goal: prove the movement is fun on a phone before building more worlds.
 
 ## 12. Open questions
 
 - Monetisation: paid upfront, free with demo, or none?
 - Who draws the Feebus sprite sheet: a commissioned pixel artist (recommended) or an AI-assisted pass cleaned up by hand?
-- Story beats: why are the cartridges and figures scattered?
+- Story beats: why are the cartridges, CDs and controllers scattered?

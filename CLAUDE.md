@@ -8,8 +8,9 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 - `scripts/player/player.gd` movement and powers. Powers dispatch in `_use_power()` by sign id.
 - `scripts/levels/data_level.gd` builds greybox levels from exported arrays.
 - `scripts/objects/` collectibles and interactables. Anything a power affects exposes a method (e.g. `smash()`).
-- `scripts/enemies/` `Enemy` base (contact, stomp, hurt, stun) with `Walker`, `Shooter`, `Projectile`.
-- `tools/sprites/` pixel art as text grids (`pixelkit.py` + one script per character). Edit the grids, run `python3 tools/sprites/feebus.py <preview.png>`, inspect the preview, commit the generated PNG in `assets/sprites/` with the script.
+- `scripts/enemies/` `Enemy` base (contact, stomp, hurt, stun) with `Walker` (Ash Serpent), `Shooter` (Drake Whelp), `Charger` (Ember Salamander), `Projectile` (fireball). Enemies are reptiles: snakes, dragons, lizards.
+- `scripts/util/sheets.gd` builds AnimatedSprite2D from the generated sheets.
+- `tools/sprites/` pixel art as text grids (`pixelkit.py` + one script per character). Scripts: `feebus.py`, `enemies.py`, `items.py`, `tiles.py`. Edit, run `python3 tools/sprites/<name>.py <preview.png>`, inspect the preview, commit the generated PNGs (`assets/sprites/`, `assets/tiles/`) with the script. Cell sizes and animation rows must match the `Sheets.sprite(...)` calls in GDScript.
 - `scripts/ui/` HUD and touch controls. Touch buttons fire normal input actions; gameplay never reads touch directly.
 
 ## Physics layers
@@ -20,8 +21,8 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 - Typed GDScript, tabs, `snake_case`. Tuning constants at the top of the script.
 - Art direction is gothic pixel art (GDD section 9). Until real assets exist, placeholder art is drawn in `_draw()` in that palette. Real art goes under `assets/`.
 - Never commit images derived from a real person's photo without the owner's explicit OK; the repo is public. The owner approved their own face for `assets/ui/portrait.png` and future Feebus portraits.
-- Never use real game names, Funko branding, or other third-party IP. Collectible figures are "Bobblebirds".
+- Never use real game names, Funko branding, or other third-party IP. Collectibles are game cartridges, CDs and controllers: generic designs, no real hardware shapes or logos.
 - New mechanics must be playable with the touch layout in GDD section 8.
 
 ## Verification
-The cloud sandbox cannot run the Godot binary. Instead, `.github/workflows/android.yml` runs on every push: it imports the project, boots the main scene headless for 300 frames, fails on any script error, then exports a debug APK as the `feebus-debug-apk` artifact. After pushing, check the run with the GitHub MCP actions tools and read failed job logs.
+The cloud sandbox cannot run the Godot binary. Instead, `.github/workflows/android.yml` runs on every push: it imports the project, boots the main scene headless for 300 frames, fails on any script error, captures in-game screenshots under xvfb (`screenshots` artifact, via `scripts/autoload/dev_tools.gd`), then exports a debug APK as the `feebus-debug-apk` artifact. Look at the screenshots after visual changes. After pushing, check the run with `gh api repos/nikatapi/Phoebus-game/actions/runs?head_sha=<sha>` and read failed job logs.

@@ -13,7 +13,12 @@
 - [x] Gothic placeholder pass: parallax ruins backdrop, stone palette, bearded-head Feebus, gilded HUD (portrait, health/power bars, feathers)
 - [x] HUD portrait (36 px, from owner-approved photo)
 - [x] Feebus sprite sheet v1, generated from text pixel grids (tools/sprites/feebus.py): idle, run, jump, fall, glide, attack, hurt
-- [ ] Enemy and tile sprites with the same toolkit
+- [x] Enemy sprites: Ash Serpent, Drake Whelp, Ember Salamander (new charger enemy), fireball
+- [x] Collectibles redesigned: cartridges, CDs, controllers (sprites + save + HUD)
+- [x] Tiled platforms: earth, cobbled lip, stone slab, brick wall, cracked wall
+- [x] Backdrop silhouettes rooted on per-layer ground (no floating trees)
+- [x] CI captures in-game screenshots (xvfb) as the `screenshots` artifact
+- [ ] Controllers grant +1 feather per 3; CD jukebox at the Nest
 - [x] Peck attack, hearts, damage + knockback, checkpoints, pits cost a heart
 - [x] Two enemy types: Ember Slug (walker), Kiln Crab (shooter); stomp, peck, dash all hurt
 - [ ] Leo Roar, Sagittarius Arrow

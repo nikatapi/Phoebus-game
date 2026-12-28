@@ -1,9 +1,10 @@
 class_name Projectile
 extends Area2D
-## Enemy ember. Hurts Feebus, dies on walls, can be pecked out of the air.
+## Drake fireball. Hurts Feebus, dies on walls, can be pecked out of the air.
 ## Layer 4 (value 8) so the player's peck query can find it.
 
 const LIFETIME := 3.0
+const SHEET := preload("res://assets/sprites/fireball.png")
 
 var velocity := Vector2.ZERO
 var _age := 0.0
@@ -16,6 +17,9 @@ func _ready() -> void:
 	c.radius = 3.5
 	shape.shape = c
 	add_child(shape)
+	var s := Sheets.sprite(SHEET, Vector2i(12, 7), [["fly", 2, 12, true]], false)
+	s.flip_h = velocity.x < 0.0
+	add_child(s)
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
@@ -31,7 +35,3 @@ func _on_body_entered(body: Node) -> void:
 
 func hurt(_amount: int, _from: Vector2) -> void:
 	queue_free()
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, 4.0, Color("ff9f1c"))
-	draw_circle(Vector2.ZERO, 2.0, Color("fff3b0"))
