@@ -17,7 +17,7 @@ PAL = {
     "B": hexc("c9a25a"), "l": hexc("d8c8a8"), "m": hexc("1a1012"),
     "E": hexc("ff7a1a"), "y": hexc("ffd25a"), "h": hexc("fff0b0"),
     # Ember Salamander
-    "L": hexc("2e2a26"), "s": hexc("ff8a1c"), "k": hexc("1f1c19"),
+    "L": hexc("5e4a3a"), "s": hexc("ffa030"), "k": hexc("3a2c22"),
 }
 
 # --- Ash Serpent: body drawn along a travelling sine wave -------------------
