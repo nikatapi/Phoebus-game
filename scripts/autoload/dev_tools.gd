@@ -196,8 +196,9 @@ func _selftest() -> void:
 	var cd: Node2D = (load("res://scripts/objects/collectible.gd") as GDScript).new()
 	cd.set("kind", "cd")
 	cd.set("item_id", "selftest_lasso_cd")
-	get_tree().current_scene.add_child(cd)
-	cd.global_position = p.global_position + Vector2(55, -15)
+	var scene_root := get_tree().current_scene as Node2D
+	cd.position = scene_root.to_local(p.global_position + Vector2(55, -15)) # before _ready reads its bob height
+	scene_root.add_child(cd)
 	await _physics_frames(4)
 	await _press("lasso")
 	await _physics_frames(40)
