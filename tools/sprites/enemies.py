@@ -1,6 +1,8 @@
 """Enemy + projectile sprite sheets. Run: python3 tools/sprites/enemies.py [preview.png]
 All face right; the game flips them. Feet on the bottom pixel row.
-Ash Serpent (patrol), Drake Whelp (fire-spitter), Ember Salamander (charger).
+Ash Serpent (patrol), Drake Whelp (fire-spitter), Ember Salamander (charger),
+Shattered Tumbler (walking broken glass) and Plague Mote (floating virus),
+the Drowned Crypt enemies.
 """
 import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -18,6 +20,11 @@ PAL = {
     "E": hexc("ff7a1a"), "y": hexc("ffd25a"), "h": hexc("fff0b0"),
     # Ember Salamander
     "L": hexc("5e4a3a"), "s": hexc("ffa030"), "k": hexc("3a2c22"),
+    # Shattered Tumbler (glass is the light rim; the inside is faintly tinted)
+    "G": hexc("cfe4ee"), "g": hexc("7f9fb2"), "c": hexc("9ab4c4", 70), "H": hexc("ffffff"),
+    "a": hexc("3f86c0"), "A": hexc("86c8ee"), "q": hexc("24507e"), "n": hexc("101820"), "r": hexc("d8343c"),
+    # Plague Mote
+    "P": hexc("86b040"), "p": hexc("4c7426"), "j": hexc("2e4a18"), "R": hexc("c8303e"), "Y": hexc("e8f070"),
 }
 
 # --- Ash Serpent: body drawn along a travelling sine wave -------------------
@@ -136,6 +143,84 @@ ddEyyhhy..
 ....Ey....
 """)
 
+# --- Shattered Tumbler: a broken drinking glass on two shard legs -------------
+def tumbler(step, w=18, h=22):
+    f = Frame(w, h)
+    top, bot = 2, h - 5                      # glass spans rows top..bot
+    rim = [4, 0, 2, 5, 1, 3, 0, 4, 2, 0, 5, 1]  # jagged broken rim, per column
+    slosh = (0, 1, 0, -1)[step]
+    for y in range(top, bot + 1):
+        k = (y - top) / (bot - top)
+        half = 6 - round(k * 1.5)            # tapers toward the base
+        x0, x1 = 9 - half, 8 + half
+        for x in range(x0, x1 + 1):
+            col = x - x0
+            if y < top + rim[col % len(rim)]:
+                continue                     # broken-off bit of rim
+            if y == top + rim[col % len(rim)] and y < top + 7:
+                f.px[y][x] = "G"             # glinting broken edge
+                continue
+            wall = x in (x0, x1) or y >= bot - 1
+            surface = top + 7 + (slosh if x < 9 else -slosh)
+            if wall:
+                ch = "G" if x == x0 or y == bot else "g"
+            elif y == surface:
+                ch = "A"
+            elif y > surface:
+                ch = "q" if x >= x1 - 1 else "a"
+            else:
+                ch = "c"
+            f.px[y][x] = ch
+    for y in range(top + 3, bot - 2):        # highlight streak on the left wall
+        x0 = 9 - (6 - round((y - top) / (bot - top) * 1.5))
+        if f.px[y][x0 + 2] in ("c", "a"):
+            f.px[y][x0 + 2] = "H"
+    for y, x in ((top + 5, 13), (top + 6, 12), (top + 7, 13), (top + 8, 12), (top + 9, 13)):
+        f.px[y][x] = "G"                     # crack running down the glass
+    # angry eyes and brows, in the water so they read on the dark backdrop
+    ey = top + 10
+    for ex in (7, 11):
+        f.px[ey][ex] = "n"; f.px[ey][ex + 1] = "r"; f.px[ey + 1][ex] = "n"; f.px[ey + 1][ex + 1] = "n"
+    f.px[ey - 2][6] = "n"; f.px[ey - 1][7] = "n"; f.px[ey - 1][8] = "n"
+    f.px[ey - 1][11] = "n"; f.px[ey - 1][12] = "n"; f.px[ey - 2][13] = "n"
+    f.px[ey + 4][9] = "n"; f.px[ey + 3][10] = "n"; f.px[ey + 4][11] = "n"   # scowl
+    # shard legs, stepping
+    lift = (0, 1, 0, 1)[step]
+    for i, lx in enumerate((6, 11)):
+        up = lift if i == step % 2 else 0
+        for d in range(3 - up):
+            f.px[bot + 1 + d][lx + (d if i else -d) // 2] = "g"
+        f.px[bot + 1][lx + 1] = "G"
+    f.outline("o")
+    return f
+
+# --- Plague Mote: a floating virus with crimson-knobbed spikes ----------------
+def mote(k, w=20, h=20):
+    f = Frame(w, h)
+    cx, cy = 10, 9
+    r = 5 + (k % 2) * 0.4
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r:
+                f.px[y][x] = "j" if d > r - 1 and (x + y) % 2 else ("p" if x + y > cx + cy + 2 else "P")
+    rot = k * math.pi / 16
+    for i in range(8):
+        a = rot + i * math.pi / 4
+        for t in (r + 1, r + 2):
+            f.px[round(cy + t * math.sin(a))][round(cx + t * math.cos(a))] = "p"
+        kx, ky = round(cx + (r + 3) * math.cos(a)), round(cy + (r + 3) * math.sin(a))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            if 0 <= kx + dx < w and 0 <= ky + dy < h:
+                f.px[ky + dy][kx + dx] = "R"
+    for x, y, c in ((8, 8, "Y"), (12, 8, "Y"), (8, 9, "n"), (12, 9, "n"),   # glaring eyes
+                    (9, 12, "n"), (10, 11, "n"), (11, 12, "n"),               # frown
+                    (7, 7, "j"), (8, 7, "j"), (12, 7, "j"), (13, 7, "j")):     # brows
+        f.px[y][x] = c
+    f.px[6][8] = "Y"  # sheen
+    f.outline("o")
+    return f
+
 def grid_frames(grids, w, h):
     out = []
     for gr in grids:
@@ -155,6 +240,8 @@ def build():
                            ("fire", grid_frames([drake("fire")], 24, 22), 1, False)]),
         "salamander": (24, 10, [("run", [salamander(0), salamander(1)], 8, True),
                                 ("rear", [salamander(rear=True)], 1, False)]),
+        "tumbler": (18, 22, [("walk", [tumbler(k) for k in range(4)], 6, True)]),
+        "mote": (20, 20, [("float", [mote(k) for k in range(4)], 6, True)]),
         "fireball": (12, 7, [("fly", grid_frames([FIRE_A, FIRE_B], 12, 7), 12, True)]),
     }
 

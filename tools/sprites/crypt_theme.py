@@ -1,0 +1,71 @@
+"""Drowned Crypt palette: moonlit, waterlogged versions of the Burning Nave
+backdrop and tiles. Run after backdrop.py and tiles.py:
+    python3 tools/sprites/crypt_theme.py [preview.png]
+Each pixel keeps its brightness and is mapped onto a cold ramp (gradient
+map), so every shape, dither and rim light carries over in the new palette.
+"""
+import os, sys
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+
+def hx(s):
+    s = s.lstrip("#"); return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+
+# dark -> light stops (position 0..1, colour)
+SKY_RAMP = [(0.0, hx("060a14")), (0.25, hx("10203a")), (0.5, hx("1f4060")), (0.75, hx("4f7f98")), (1.0, hx("dceef2"))]
+STONE_RAMP = [(0.0, hx("080c10")), (0.3, hx("18262c")), (0.55, hx("2e4446")), (0.8, hx("587670")), (1.0, hx("a8c8b8"))]
+
+def lum(r, g, b):
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+
+def ramp(t, stops):
+    t = max(0.0, min(1.0, t))
+    for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+        if t <= p1:
+            f = (t - p0) / (p1 - p0)
+            return tuple(round(a + (b - a) * f) for a, b in zip(c0, c1))
+    return stops[-1][1]
+
+def remap(im, stops, gain=1.0, moss=False):
+    im = im.convert("RGBA"); p = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = p[x, y]
+            if a == 0:
+                continue
+            # warm highlights (embers, candle-lit windows) become cold moonlight
+            t = lum(r, g, b) * gain
+            c = ramp(t, stops)
+            if moss and (x * 7 + y * 13) % 11 == 0 and 0.15 < t < 0.5:
+                c = (c[0] - 6, min(255, c[1] + 18), c[2] - 4)   # flecks of moss
+            p[x, y] = (*c, a)
+    return im
+
+def moon(sun):
+    """The sun becomes a pale moon with a cool halo."""
+    return remap(sun, [(0.0, hx("1f4060")), (0.6, hx("8fb8c8")), (1.0, hx("f2fbff"))], 1.0)
+
+if __name__ == "__main__":
+    bd = os.path.join(ROOT, "assets", "backdrop")
+    out = {}
+    for n, gain in (("sky", 1.0), ("far", 1.1), ("mid", 1.0), ("near", 0.9)):
+        out[n] = remap(Image.open(os.path.join(bd, f"{n}.png")), SKY_RAMP, gain)
+        out[n].save(os.path.join(bd, "crypt", f"{n}.png"))
+    out["sun"] = moon(Image.open(os.path.join(bd, "sun.png")))
+    out["sun"].save(os.path.join(bd, "crypt", "sun.png"))
+    td = os.path.join(ROOT, "assets", "tiles")
+    for n in ("earth", "cobble_top", "slab", "brick", "cracked_wall"):
+        remap(Image.open(os.path.join(td, f"{n}.png")), STONE_RAMP, 1.15, moss=True).save(os.path.join(td, "crypt", f"{n}.png"))
+    if len(sys.argv) > 1:
+        comp = out["sky"].copy()
+        comp.alpha_composite(out["sun"], (420, 45))
+        for n in ("far", "mid", "near"):
+            comp.alpha_composite(out[n])
+        ground = Image.open(os.path.join(td, "crypt", "earth.png")); lip = Image.open(os.path.join(td, "crypt", "cobble_top.png"))
+        for x in range(0, 640, 32):
+            for y in (230, 262, 294, 326):
+                comp.alpha_composite(ground, (x, y))
+            comp.alpha_composite(lip, (x, 229))
+        comp.resize((1280, 720), Image.NEAREST).save(sys.argv[1])
+    print("crypt theme done")

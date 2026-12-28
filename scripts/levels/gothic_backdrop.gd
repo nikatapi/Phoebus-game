@@ -15,14 +15,18 @@ const ART := Vector2(640, 360)
 const FLOOR_IN_ART := 216.0  # where the world floor lands on a 360-high view
 const FLOOR_BELOW_CENTER := 36.0
 const SKY_TOP := Color("2a1420")
-const SUN := preload("res://assets/backdrop/sun.png")
 const SUN_AT := Vector2(0.73, 95.0) # x as a fraction of screen width, y in art space
-const LAYERS := [ # texture, horizontal factor, vertical factor
-	[preload("res://assets/backdrop/sky.png"), 0.02, 0.0],
-	[preload("res://assets/backdrop/far.png"), 0.06, 0.03],
-	[preload("res://assets/backdrop/mid.png"), 0.16, 0.07],
-	[preload("res://assets/backdrop/near.png"), 0.32, 0.12],
+const LAYERS := [ # file, horizontal factor, vertical factor
+	["sky", 0.02, 0.0],
+	["far", 0.06, 0.03],
+	["mid", 0.16, 0.07],
+	["near", 0.32, 0.12],
 ]
+
+## Art folder: res://assets/backdrop/ (Burning Nave dusk) or a theme
+## subfolder such as crypt/ (tools/sprites/crypt_theme.py).
+var folder := "res://assets/backdrop/"
+var sky_top := SKY_TOP
 const MAX_DROP := 24.0
 
 var _fill: ColorRect
@@ -34,7 +38,7 @@ var _art_dy := 0.0
 func _ready() -> void:
 	layer = -10
 	_fill = ColorRect.new()
-	_fill.color = SKY_TOP
+	_fill.color = sky_top
 	add_child(_fill)
 	for i in LAYERS.size():
 		var holder := Node2D.new()
@@ -42,7 +46,7 @@ func _ready() -> void:
 		_layers.append([holder, LAYERS[i][1], LAYERS[i][2]])
 		if i == 0: # sun sits in front of the sky, behind the cathedral
 			_sun = Sprite2D.new()
-			_sun.texture = SUN
+			_sun.texture = load(folder + "sun.png")
 			add_child(_sun)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
@@ -58,7 +62,7 @@ func _layout() -> void:
 			c.queue_free()
 		for k in copies:
 			var s := Sprite2D.new()
-			s.texture = LAYERS[i][0]
+			s.texture = load(folder + String(LAYERS[i][0]) + ".png")
 			s.centered = false
 			s.position = Vector2(k * ART.x, 0)
 			holder.add_child(s)

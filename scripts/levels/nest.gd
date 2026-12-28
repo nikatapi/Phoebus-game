@@ -10,13 +10,16 @@ const CART := preload("res://assets/sprites/cartridge.png")
 const PLANKS := preload("res://assets/tiles/planks.png")
 const PLANK_TOP := preload("res://assets/tiles/plank_top.png")
 const LEVEL_NAVE := "res://scenes/levels/test_level.tscn"
+const LEVEL_CRYPT := "res://scenes/levels/drowned_crypt.tscn"
 
 const ROOM_ORIGIN := Vector2(-24, -260) # top-left of room.png in world space
 const WIDTH := 600.0
 const CONSOLE_X := 296.0
 const SHELF_AT := Vector2(380, -60)
-const DOOR_X := 560.0
-const SPAWNS := {"": Vector2(70, -20), "console": Vector2(CONSOLE_X - 34, -20), "nave_door": Vector2(DOOR_X - 24, -20)}
+const DOOR_X := 560.0       # to the Burning Nave
+const CRYPT_DOOR_X := 200.0 # to the Drowned Crypt
+const SPAWNS := {"": Vector2(70, -20), "console": Vector2(CONSOLE_X - 34, -20),
+	"nave_door": Vector2(DOOR_X - 24, -20), "crypt_door": Vector2(CRYPT_DOOR_X + 24, -20)}
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("1a1012"))
@@ -35,12 +38,8 @@ func _ready() -> void:
 	console.position = Vector2(CONSOLE_X, 0)
 	add_child(console)
 	_build_shelf()
-	var door := Door.new()
-	door.tag = "nave_door"
-	door.target_scene = LEVEL_NAVE
-	door.target_entry = "nest_door"
-	door.position = Vector2(DOOR_X, 0)
-	add_child(door)
+	_door("nave_door", DOOR_X, LEVEL_NAVE, "BURNING NAVE")
+	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT")
 
 	var player: Player = $Player
 	var at: Vector2 = SPAWNS.get(GameState.entry, SPAWNS[""])
@@ -59,6 +58,15 @@ func _ready() -> void:
 	var hud := get_node_or_null("HUD")
 	if hud and hud.has_method("toast"):
 		hud.call("toast", "THE NEST", "Play your cartridges at the console")
+
+func _door(tag: String, x: float, scene: String, place: String) -> void:
+	var door := Door.new()
+	door.tag = tag
+	door.target_scene = scene
+	door.target_entry = "nest_door"
+	door.prompt = "ENTER: " + place
+	door.position = Vector2(x, 0)
+	add_child(door)
 
 func _build_shelf() -> void:
 	var shelf := Sprite2D.new()

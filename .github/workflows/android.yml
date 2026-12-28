@@ -112,6 +112,11 @@ jobs:
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --collect=cartridge:cart_lava_blaster --shots=70,290,290 --act=2 --shot-dir=$PWD/shots/nest 2>&1 | grep -E "DevTools|ERROR" || true
           for i in 0 1 2; do mv shots/nest/shot_$i.png shots/nest_$i.png 2>/dev/null || true; done
+          # Drowned Crypt.
+          timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            ++ --scene=res://scenes/levels/drowned_crypt.tscn --shots=150,450,1300,1880 --shot-dir=$PWD/shots/crypt 2>&1 | grep -E "DevTools|ERROR" || true
+          for i in 0 1 2 3; do mv shots/crypt/shot_$i.png shots/crypt_$i.png 2>/dev/null || true; done
           # Lava Blaster mid-game.
           timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \

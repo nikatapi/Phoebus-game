@@ -1,11 +1,18 @@
 extends Node2D
-## Builds a greybox level from data so layouts can be iterated as text.
+## Builds a level from data so layouts can be iterated as text.
 ## Platforms are tiled with textures from tools/sprites/tiles.py.
+## The defaults below are the Burning Nave; other levels extend this script
+## and replace the arrays and theme in _init() (see drowned_crypt.gd).
 
-const EARTH := preload("res://assets/tiles/earth.png")
-const COBBLE := preload("res://assets/tiles/cobble_top.png")
-const SLAB := preload("res://assets/tiles/slab.png")
-const BRICK := preload("res://assets/tiles/brick.png")
+## Theme: tile and backdrop folders (crypt variants come from
+## tools/sprites/crypt_theme.py), clear colour, and optional deep water.
+var level_name := "THE BURNING NAVE"
+var level_hint := "Find the cartridge, mind the drakes"
+var tile_folder := "res://assets/tiles/"
+var backdrop_folder := "res://assets/backdrop/"
+var sky_top := Color("2a1420")
+var clear_color := Color("3b1a1f")
+var water_y := 0.0 # world y of the water surface; 0 = no water
 
 ## Solid platforms: Rect2(x, y, width, height). Gothic ruins palette.
 @export var platforms: Array[Rect2] = [
@@ -57,13 +64,36 @@ const BRICK := preload("res://assets/tiles/brick.png")
 
 @export var spawn := Vector2(0, -20)
 
+var _earth: Texture2D
+var _cobble: Texture2D
+var _slab: Texture2D
+var _brick: Texture2D
+
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color("3b1a1f"))
-	add_child(GothicBackdrop.new())
+	RenderingServer.set_default_clear_color(clear_color)
+	_earth = load(tile_folder + "earth.png")
+	_cobble = load(tile_folder + "cobble_top.png")
+	_slab = load(tile_folder + "slab.png")
+	_brick = load(tile_folder + "brick.png")
+	var bd := GothicBackdrop.new()
+	bd.folder = backdrop_folder
+	bd.sky_top = sky_top
+	add_child(bd)
+	if water_y != 0.0:
+		var water := Water.new()
+		water.position = Vector2(0, water_y)
+		var x0 := INF
+		var x1 := -INF
+		for r in platforms:
+			x0 = minf(x0, r.position.x)
+			x1 = maxf(x1, r.end.x)
+		water.span = Vector2(x0 - 400.0, x1 + 400.0)
+		add_child(water)
 	for r in platforms:
 		_add_platform(r)
 	for w in cracked_walls:
 		var wall := CrackedWall.new()
+		wall.art = load(tile_folder + "cracked_wall.png")
 		wall.position = w
 		add_child(wall)
 	for cp_pos in checkpoints:
@@ -76,6 +106,8 @@ func _ready() -> void:
 			"serpent": enemy = Walker.new()
 			"drake": enemy = Shooter.new()
 			"salamander": enemy = Charger.new()
+			"glass": enemy = GlassWalker.new()
+			"virus": enemy = Floater.new()
 			_:
 				push_error("Unknown enemy type %s" % e[0])
 				continue
@@ -94,6 +126,7 @@ func _ready() -> void:
 		door.position = d[1]
 		door.target_scene = d[2]
 		door.target_entry = d[3]
+		door.prompt = "ENTER: THE NEST"
 		add_child(door)
 		if GameState.entry == d[0]:
 			at = d[1] + Vector2(24, -20) # step out beside the door
@@ -101,6 +134,9 @@ func _ready() -> void:
 	var player: Player = $Player
 	player.global_position = at
 	player.spawn_point = at
+	var hud := get_node_or_null("HUD")
+	if hud and hud.has_method("toast"):
+		hud.call("toast", level_name, level_hint)
 
 func _add_platform(r: Rect2) -> void:
 	var body := StaticBody2D.new()
@@ -114,12 +150,12 @@ func _add_platform(r: Rect2) -> void:
 	# Pick the look from the shape: thin = stone slab, narrow = brick wall,
 	# otherwise earth with a cobbled lip.
 	if r.size.y <= 16.0:
-		body.add_child(_tiled(SLAB, Vector2.ZERO, r.size))
+		body.add_child(_tiled(_slab, Vector2.ZERO, r.size))
 	elif r.size.x <= 24.0:
-		body.add_child(_tiled(BRICK, Vector2.ZERO, r.size))
+		body.add_child(_tiled(_brick, Vector2.ZERO, r.size))
 	else:
-		body.add_child(_tiled(EARTH, Vector2.ZERO, r.size))
-		body.add_child(_tiled(COBBLE, Vector2(0, -1), Vector2(r.size.x, COBBLE.get_height())))
+		body.add_child(_tiled(_earth, Vector2.ZERO, r.size))
+		body.add_child(_tiled(_cobble, Vector2(0, -1), Vector2(r.size.x, _cobble.get_height())))
 	add_child(body)
 
 func _tiled(tex: Texture2D, pos: Vector2, size: Vector2) -> Sprite2D:

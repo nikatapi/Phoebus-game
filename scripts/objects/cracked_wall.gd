@@ -5,6 +5,7 @@ extends StaticBody2D
 const TEX := preload("res://assets/tiles/cracked_wall.png")
 
 var size := Vector2(16, 48)
+var art: Texture2D = TEX # levels with a theme swap in their own tile
 
 func _ready() -> void:
 	var shape := CollisionShape2D.new()
@@ -18,4 +19,4 @@ func smash() -> void:
 	queue_free()
 
 func _draw() -> void:
-	draw_texture(TEX, Vector2.ZERO)
+	draw_texture(art, Vector2.ZERO)

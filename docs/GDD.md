@@ -72,6 +72,12 @@ Four worlds, one element each, three signs per world. The world's own signs are 
 | Ash Serpent | Fire | Slithers on patrol, turns at walls and ledges | 1 |
 | Drake Whelp | Fire | Perched small dragon; faces Feebus in range, throat and chest glow, spits a slow fireball | 2 |
 | Ember Salamander | Fire | Patrols; when Feebus is ahead at the same height it rears up (0.45 s telegraph) then charges until a wall or ledge, then rests | 2 |
+| Shattered Tumbler | Water | A broken water glass on shard legs. Slow patrol, turns at walls and ledges, bursts into shards and water when it breaks | 2 |
+| Plague Mote | Water | A floating virus. Bobs and drifts around its home point, ignores gravity, drifts toward Feebus when he is near and returns home when he leaves. Guards the water crossings | 1 |
+
+Each world has its own enemy family: reptiles in the fire world, broken glassware and viruses in the water world (owner direction).
+
+**The Drowned Crypt** (first water level, built): a flooded graveyard under the moon, the Nave's ruins in a cold palette. Deep water fills every gap; falling in costs a feather and returns Feebus to the last perch. Two long crossings on stone slabs with Plague Motes floating over them, Shattered Tumblers on the ground, 8 CDs, and a controller behind a cracked wall past the exit, reachable only with the Aries Ram Dash, so it rewards coming back. Reached by its own door in the Nest; not yet gated behind finishing the fire world.
 
 Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured and given new tricks per world.
 

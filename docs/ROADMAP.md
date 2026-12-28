@@ -35,6 +35,8 @@
 - [x] Interaction: attack button becomes a context button (PLAY, ENTER) at interactables, with a prompt bubble
 - [x] Cartridge console + menu (owned cartridges playable, others show where they are hidden)
 - [x] First microgame "Lava Blaster": 60 s, drag to steer, autofire, 3 lives, best score saved
+- [x] Drowned Crypt level: moonlit palette (crypt_theme.py), deep water hazard, Shattered Tumbler and Plague Mote enemies, Nest door, Ram Dash backtrack controller
+- [ ] Gate the Drowned Crypt door until the fire world is finished
 - [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch
 - [ ] Android export, test on a real phone, tune touch controls

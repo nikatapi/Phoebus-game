@@ -8,6 +8,8 @@ const BUBBLE_INK := Color("efe3c6")
 
 @export var verb := "USE"
 @export var icon := "play" # assets/ui/icon_<icon>.png
+## Bubble text; defaults to the verb. Doors name where they lead.
+@export var prompt := ""
 var area_size := Vector2(32, 40)
 var _bubble: _Bubble
 
@@ -23,7 +25,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_bubble = _Bubble.new()
-	_bubble.text = verb
+	_bubble.text = prompt if prompt != "" else verb
 	_bubble.position = Vector2(0, -area_size.y - 12)
 	_bubble.z_index = 20
 	_bubble.visible = false

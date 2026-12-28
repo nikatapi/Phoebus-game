@@ -256,6 +256,10 @@ func heal_full() -> void:
 	hearts = max_hearts()
 	health_changed.emit(hearts, max_hearts())
 
+## Deep water (Drowned Crypt) counts as a pit.
+func drown() -> void:
+	_fell_in_pit()
+
 func _fell_in_pit() -> void:
 	# A pit costs one heart and returns you to the last checkpoint.
 	hearts = maxi(hearts - 1, 0)

@@ -105,12 +105,14 @@ func _selftest() -> void:
 	p.set("_invuln", 1000.0)
 	for e in [["serpent", "res://scripts/enemies/walker.gd", 1],
 			["salamander", "res://scripts/enemies/charger.gd", 2],
-			["drake", "res://scripts/enemies/shooter.gd", 2]]:
+			["drake", "res://scripts/enemies/shooter.gd", 2],
+			["glass", "res://scripts/enemies/glass_walker.gd", 2],
+			["virus", "res://scripts/enemies/floater.gd", 1]]:
 		p.global_position = spot
 		p.velocity = Vector2.ZERO
 		p.set("facing", 1)
 		var enemy: Node2D = load(e[1]).new()
-		enemy.position = spot + Vector2(22, 0)
+		enemy.position = spot + Vector2(22, -4 if e[0] == "virus" else 0)
 		level.add_child(enemy)
 		await _physics_frames(3)
 		for hit in int(e[2]):
@@ -143,6 +145,7 @@ func _selftest() -> void:
 const NEST := "res://scenes/levels/nest.tscn"
 const NAVE := "res://scenes/levels/test_level.tscn"
 const LAVA := "res://scenes/microgames/lava_blaster.tscn"
+const CRYPT := "res://scenes/levels/drowned_crypt.tscn"
 
 ## Nest hub: console menu, launching a cartridge, returning, and doors.
 func _press(action: String) -> void:
@@ -186,9 +189,7 @@ func _selftest_hub() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(_scene_is(NEST), "finishing returns to the Nest")
 	p = get_tree().get_first_node_in_group("player")
-	var door: Node2D = null
-	for d in get_tree().get_nodes_in_group("door"):
-		door = d
+	var door := _door_tagged("nave_door")
 	if p == null or door == null:
 		_check(false, "nest has a door")
 		return
@@ -201,3 +202,36 @@ func _selftest_hub() -> void:
 	_check(_scene_is(NAVE), "nest door leads to the Burning Nave")
 	p = get_tree().get_first_node_in_group("player")
 	_check(p != null and absf(p.global_position.x - (-56.0)) < 30.0, "arrive beside the Nave's nest door")
+	await _selftest_crypt()
+
+func _door_tagged(tag: String) -> Node2D:
+	for d in get_tree().get_nodes_in_group("door"):
+		if d.get("tag") == tag:
+			return d
+	return null
+
+## Drowned Crypt: reachable from the Nest, deep water costs a feather.
+func _selftest_crypt() -> void:
+	await _change_scene(NEST)
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var door := _door_tagged("crypt_door")
+	if p == null or door == null:
+		_check(false, "nest has a door to the Drowned Crypt")
+		return
+	p.global_position = door.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	await _press("attack")
+	for i in 6:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+	_check(_scene_is(CRYPT), "nest door leads to the Drowned Crypt")
+	p = get_tree().get_first_node_in_group("player")
+	if p == null:
+		return
+	_check(get_tree().get_nodes_in_group("enemy").size() >= 8, "crypt has its tumblers and motes")
+	var before := int(p.get("hearts"))
+	p.set("_invuln", 1000.0) # only the water should cost a feather
+	p.global_position = Vector2(360, 40) # in the first water gap
+	await _physics_frames(4)
+	await get_tree().process_frame
+	_check(int(p.get("hearts")) == before - 1 and p.global_position.y < 0.0, "falling in deep water costs a feather and respawns")
