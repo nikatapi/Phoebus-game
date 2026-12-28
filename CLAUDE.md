@@ -9,6 +9,7 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 - `scripts/levels/data_level.gd` builds greybox levels from exported arrays.
 - `scripts/objects/` collectibles and interactables. Anything a power affects exposes a method (e.g. `smash()`).
 - `scripts/enemies/` `Enemy` base (contact, stomp, hurt, stun) with `Walker`, `Shooter`, `Projectile`.
+- `tools/sprites/` pixel art as text grids (`pixelkit.py` + one script per character). Edit the grids, run `python3 tools/sprites/feebus.py <preview.png>`, inspect the preview, commit the generated PNG in `assets/sprites/` with the script.
 - `scripts/ui/` HUD and touch controls. Touch buttons fire normal input actions; gameplay never reads touch directly.
 
 ## Physics layers
