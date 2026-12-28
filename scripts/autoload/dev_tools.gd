@@ -86,7 +86,7 @@ func _selftest() -> void:
 			p.call("_peck")
 			await _physics_frames(2)
 			await get_tree().create_timer(0.32).timeout # peck cooldown
-		_check(bool(enemy.get("_dead")) or not is_instance_valid(enemy), "head-butt kills %s" % e[0])
+		_check(not is_instance_valid(enemy) or bool(enemy.get("_dead")), "head-butt kills %s" % e[0])
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 		await _physics_frames(2)
