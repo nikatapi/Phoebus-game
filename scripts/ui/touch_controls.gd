@@ -11,14 +11,16 @@ const UI := "res://assets/ui/"
 const LABEL_INK := Color("efe3c6")
 const LABEL_OUTLINE := Color("1a1012")
 
-# action, icon, center, radius, label, icon scale
+# action, icon, anchor corner, offset from that corner of the safe area,
+# radius, label, icon scale. Anchoring keeps thumbs on the same spots on
+# any aspect ratio.
 const LAYOUT := [
-	["move_left", "left", Vector2(52, 306), 26, "", 2],
-	["move_right", "right", Vector2(124, 306), 26, "", 2],
-	["jump", "jump", Vector2(586, 298), 32, "JUMP", 2],
-	["attack", "attack", Vector2(508, 316), 26, "HEAD-BUTT", 2],
-	["power", "star", Vector2(530, 242), 26, "POWER", 2],
-	["swap_power", "swap", Vector2(600, 190), 17, "SWAP", 1],
+	["move_left", "left", "bottom_left", Vector2(52, -54), 26, "", 2],
+	["move_right", "right", "bottom_left", Vector2(124, -54), 26, "", 2],
+	["jump", "jump", "bottom_right", Vector2(-54, -62), 32, "JUMP", 2],
+	["attack", "attack", "bottom_right", Vector2(-132, -44), 26, "HEAD-BUTT", 2],
+	["power", "star", "bottom_right", Vector2(-110, -118), 26, "POWER", 2],
+	["swap_power", "swap", "bottom_right", Vector2(-40, -170), 17, "SWAP", 1],
 ]
 
 var _buttons := {} # action -> {btn, icon, label, art}
@@ -27,9 +29,18 @@ var _player: Node
 func _ready() -> void:
 	layer = 10
 	for b in LAYOUT:
-		_make_button(b[0], b[1], b[2], b[3], b[4], b[5])
+		_make_button(b[0], b[1], b[4], b[5], b[6])
+	_layout()
+	get_viewport().size_changed.connect(_layout)
 	GameState.loadout_changed.connect(_refresh_power)
 	_refresh_power()
+
+func _layout() -> void:
+	var safe := Screen.safe_rect(get_viewport())
+	for b in LAYOUT:
+		var corner := Vector2(safe.position.x, safe.end.y) if b[2] == "bottom_left" else safe.end
+		var btn: TouchScreenButton = _buttons[b[0]]["btn"]
+		btn.position = (corner + b[3] - btn.texture_normal.get_size() / 2.0).round()
 
 func _process(_delta: float) -> void:
 	if _player == null:
@@ -38,14 +49,13 @@ func _process(_delta: float) -> void:
 		var art: _ButtonArt = _buttons["power"]["art"]
 		art.set_cooldown(_player.call("power_ready_ratio"))
 
-func _make_button(action: String, icon_name: String, center: Vector2, radius: int, text: String, icon_scale: int) -> void:
+func _make_button(action: String, icon_name: String, radius: int, text: String, icon_scale: int) -> void:
 	var frame: Texture2D = load(UI + "btn_%d.png" % radius)
 	var frame_pressed: Texture2D = load(UI + "btn_%d_pressed.png" % radius)
 	var btn := TouchScreenButton.new()
 	btn.texture_normal = frame
 	btn.texture_pressed = frame_pressed
 	btn.action = action
-	btn.position = center - frame.get_size() / 2.0
 	btn.passby_press = action.begins_with("move_") # slide thumb between left/right
 	btn.visibility_mode = TouchScreenButton.VISIBILITY_TOUCHSCREEN_ONLY
 	var circle := CircleShape2D.new()

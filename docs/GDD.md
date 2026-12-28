@@ -119,7 +119,7 @@ Art pipeline: hand-made pixel art for Feebus and enemies (commission), with proc
 ## 10. Tech
 
 - Engine: **Godot 4.3**, GDScript (typed), Mobile renderer.
-- Viewport 640x360, `canvas_items` stretch, sensor landscape.
+- Viewport 640x360 minimum, `canvas_items` stretch with `expand` aspect: wider (20:9) or taller (4:3) screens see more of the world, never black bars. HUD and touch controls anchor to the screen corners inside the display safe area (notches, rounded corners). Sensor landscape.
 - Save: JSON at `user://save.json` via the `GameState` autoload.
 - Input actions defined in code (`InputSetup` autoload), so touch, pad and keyboard share one path.
 - Art: pixel art, nearest filtering. Until art exists, everything is drawn with primitives in `_draw()`.

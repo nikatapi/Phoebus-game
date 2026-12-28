@@ -67,14 +67,6 @@ def sky():
     dither_gradient(im, 0, 250, cols)
     dither_gradient(im, 250, H, [hx("d98a55"), hx("c56c48")])
     d = ImageDraw.Draw(im); p = im.load()
-    sx, sy = 470, 150
-    for r, c in ((46, hx("e09a62")), (34, hx("eab07a")), (24, hx("f2c890"))):  # halo rings, dithered
-        for y in range(sy - r, sy + r + 1):
-            for x in range(sx - r, sx + r + 1):
-                if (x - sx) ** 2 + (y - sy) ** 2 <= r * r and (x + y) % 2 == 0 and 0 <= y < H:
-                    p[x, y] = c
-    d.ellipse((sx - 16, sy - 16, sx + 16, sy + 16), fill=hx("f8dfae"))
-    d.ellipse((sx - 12, sy - 12, sx + 12, sy + 12), fill=hx("fdeec8"))
     rnd = random.Random(5)  # cloud streaks crossing the sun
     for _ in range(14):
         y = rnd.randrange(70, 210); x = rnd.randrange(0, W); L = rnd.randrange(40, 160)
@@ -84,6 +76,21 @@ def sky():
                 p[(x + i) % W, y] = c
             if 6 < i < L - 6 and rnd.random() < 0.6:
                 p[(x + i + 3) % W, y + 1] = c
+    return im
+
+def sun():
+    """Separate sprite so the sky can tile on wide screens without two suns."""
+    S = 100
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im); p = im.load()
+    sx, sy = S // 2, S // 2
+    for r, c in ((46, hx("e09a62")), (34, hx("eab07a")), (24, hx("f2c890"))):  # halo rings, dithered
+        for y in range(sy - r, sy + r + 1):
+            for x in range(sx - r, sx + r + 1):
+                if (x - sx) ** 2 + (y - sy) ** 2 <= r * r and (x + y) % 2 == 0:
+                    p[x, y] = c
+    d.ellipse((sx - 16, sy - 16, sx + 16, sy + 16), fill=hx("f8dfae"))
+    d.ellipse((sx - 12, sy - 12, sx + 12, sy + 12), fill=hx("fdeec8"))
     return im
 
 # ---------------------------------------------------------------- far: hills + cathedral
@@ -276,17 +283,19 @@ def near_layer():
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "backdrop")
     layers = {"sky": sky(), "far": far_layer(), "mid": mid_layer(), "near": near_layer()}
-    for n, im in layers.items():
+    for n, im in list(layers.items()):
         lifted = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         lifted.paste(im.crop((0, LIFT, W, H)), (0, 0))
         last = im.crop((0, H - 1, W, H))
         for y in range(H - LIFT, H):
             lifted.paste(last, (0, y))
         layers[n] = lifted
+    layers["sun"] = sun()
     for n, im in layers.items():
         im.save(os.path.join(out, f"{n}.png"))
     if len(sys.argv) > 1:
         comp = layers["sky"].copy()
+        comp.alpha_composite(layers["sun"], (470 - 50, 150 - LIFT - 50))
         for n in ("far", "mid", "near"):
             comp.alpha_composite(layers[n])
         comp.resize((W * 2, H * 2), Image.NEAREST).save(sys.argv[1])

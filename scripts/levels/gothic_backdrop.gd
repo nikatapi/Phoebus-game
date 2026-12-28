@@ -2,36 +2,67 @@ class_name GothicBackdrop
 extends CanvasLayer
 ## Pixel-art dusk backdrop (assets/backdrop, made by tools/sprites/backdrop.py).
 ##
-## Drawn in screen space at native 640x360 and scrolled by hand from the
-## camera position, so the horizon always sits where the art puts it. Layers
-## only ever shift down a little (when the camera rises), never up, so the
+## Drawn in screen space and scrolled by hand from the camera, so the horizon
+## always sits where the art puts it. Adapts to any aspect ratio:
+## - each layer is tiled with as many copies as the screen width needs;
+## - the art is shifted down on taller screens so its horizon stays just
+##   above the world floor, which the camera keeps at height/2 + 36;
+## - a sky-coloured fill covers any space above the art.
+## Layers only shift down a little when the camera rises, never up, so the
 ## ground painted at the bottom of each layer always covers the screen edge.
 
-const SIZE := Vector2(640, 360)
+const ART := Vector2(640, 360)
+const FLOOR_IN_ART := 216.0  # where the world floor lands on a 360-high view
+const FLOOR_BELOW_CENTER := 36.0
+const SKY_TOP := Color("2a1420")
+const SUN := preload("res://assets/backdrop/sun.png")
+const SUN_AT := Vector2(0.73, 95.0) # x as a fraction of screen width, y in art space
 const LAYERS := [ # texture, horizontal factor, vertical factor
-	[preload("res://assets/backdrop/sky.png"), 0.0, 0.0],
+	[preload("res://assets/backdrop/sky.png"), 0.02, 0.0],
 	[preload("res://assets/backdrop/far.png"), 0.06, 0.03],
 	[preload("res://assets/backdrop/mid.png"), 0.16, 0.07],
 	[preload("res://assets/backdrop/near.png"), 0.32, 0.12],
 ]
 const MAX_DROP := 24.0
 
-var _pairs: Array = [] # per layer: [sprite_a, sprite_b, fx, fy]
+var _fill: ColorRect
+var _sun: Sprite2D
+var _layers: Array = [] # per layer: [Node2D holder, fx, fy]
 var _base_y := INF
+var _art_dy := 0.0
 
 func _ready() -> void:
 	layer = -10
-	for l in LAYERS:
-		var a := _sprite(l[0])
-		var b := _sprite(l[0])
-		_pairs.append([a, b, l[1], l[2]])
+	_fill = ColorRect.new()
+	_fill.color = SKY_TOP
+	add_child(_fill)
+	for i in LAYERS.size():
+		var holder := Node2D.new()
+		add_child(holder)
+		_layers.append([holder, LAYERS[i][1], LAYERS[i][2]])
+		if i == 0: # sun sits in front of the sky, behind the cathedral
+			_sun = Sprite2D.new()
+			_sun.texture = SUN
+			add_child(_sun)
+	_layout()
+	get_viewport().size_changed.connect(_layout)
 
-func _sprite(tex: Texture2D) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.texture = tex
-	s.centered = false
-	add_child(s)
-	return s
+func _layout() -> void:
+	var size := Screen.visible_size(get_viewport())
+	_fill.size = size
+	_art_dy = round(size.y / 2.0 + FLOOR_BELOW_CENTER - FLOOR_IN_ART)
+	var copies := int(ceil(size.x / ART.x)) + 1
+	for i in _layers.size():
+		var holder: Node2D = _layers[i][0]
+		for c in holder.get_children():
+			c.queue_free()
+		for k in copies:
+			var s := Sprite2D.new()
+			s.texture = LAYERS[i][0]
+			s.centered = false
+			s.position = Vector2(k * ART.x, 0)
+			holder.add_child(s)
+	_sun.position = Vector2(round(size.x * SUN_AT.x), SUN_AT.y + _art_dy)
 
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_2d()
@@ -40,10 +71,9 @@ func _process(_delta: float) -> void:
 	var c := cam.get_screen_center_position()
 	if _base_y == INF:
 		_base_y = c.y
-	for p in _pairs:
-		var fx: float = p[2]
-		var fy: float = p[3]
-		var x := -fposmod(round(c.x * fx), SIZE.x)
+	for p in _layers:
+		var fx: float = p[1]
+		var fy: float = p[2]
+		var x := -fposmod(round(c.x * fx), ART.x)
 		var y := clampf(round((_base_y - c.y) * fy), 0.0, MAX_DROP)
-		(p[0] as Sprite2D).position = Vector2(x, y)
-		(p[1] as Sprite2D).position = Vector2(x + SIZE.x, y)
+		(p[0] as Node2D).position = Vector2(x, y + _art_dy)

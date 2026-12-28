@@ -101,6 +101,13 @@ jobs:
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --shots=0,620,1000,1600 --shot-dir=$PWD/shots --unlock=aries,leo 2>&1 | grep -E "DevTools|ERROR" || true
+          # Other aspect ratios: 20:9 phone and 4:3 tablet.
+          for res in 1600x720 1024x768; do
+            timeout 60 xvfb-run -a -s "-screen 0 1600x900x24" ~/godot/godot \
+              --rendering-driver opengl3 --rendering-method gl_compatibility --resolution $res \
+              ++ --shots=1000 --shot-dir=$PWD/shots/$res --unlock=aries,leo 2>&1 | grep -E "DevTools" || true
+            mv shots/$res/shot_0.png shots/shot_$res.png 2>/dev/null || true
+          done
           ls -la shots
           # Artifacts live on a storage host some tools cannot reach; also
           # print each shot as base64 so it can be recovered from the job log.

@@ -11,7 +11,6 @@ const GOLD_DARK := Color("6e5410")
 const PANEL := Color("1a1214")
 const BLOOD := Color("b3202a")
 const MANA := Color("3f8fd6")
-const VIEW_W := 640.0
 
 var _player: Player
 var _top_left: _TopLeft
@@ -24,8 +23,9 @@ func _ready() -> void:
 		_top_left.portrait = load(PORTRAIT_PATH)
 	add_child(_top_left)
 	_counter = _Counter.new()
-	_counter.position = Vector2(VIEW_W - 160, 8)
 	add_child(_counter)
+	_layout()
+	get_viewport().size_changed.connect(_layout)
 
 	GameState.collected.connect(func(_k, _i): _refresh())
 	GameState.loadout_changed.connect(_refresh)
@@ -34,6 +34,12 @@ func _ready() -> void:
 		_player.health_changed.connect(func(h, m): _top_left.set_health(h, m))
 		_top_left.set_health(_player.hearts, Player.MAX_HEARTS)
 	_refresh()
+
+## Anchor to the safe area: portrait block top-left, counter top-right.
+func _layout() -> void:
+	var safe := Screen.safe_rect(get_viewport())
+	_top_left.position = safe.position
+	_counter.position = Vector2(safe.end.x - 160, safe.position.y + 8)
 
 func _process(_delta: float) -> void:
 	if _player:

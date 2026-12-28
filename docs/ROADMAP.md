@@ -19,6 +19,7 @@
 - [x] Backdrop silhouettes rooted on per-layer ground (no floating trees)
 - [x] Backdrop repainted as pixel art: dithered dusk sky, cathedral, brick ruins, graveyard (tools/sprites/backdrop.py), scrolled in screen space
 - [x] Touch buttons: gilded medallions with action icons and labels; power shows zodiac glyph, power name and cooldown ring; swap hidden until 2 signs
+- [x] Adapts to any aspect ratio: expand stretch, safe-area anchored HUD and buttons, backdrop tiles to any width; CI screenshots at 16:9, 20:9, 4:3
 - [x] CI captures in-game screenshots (xvfb) as the `screenshots` artifact
 - [ ] Controllers grant +1 feather per 3; CD jukebox at the Nest
 - [x] Peck attack, hearts, damage + knockback, checkpoints, pits cost a heart

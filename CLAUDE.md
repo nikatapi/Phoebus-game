@@ -9,7 +9,7 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 - `scripts/levels/data_level.gd` builds greybox levels from exported arrays.
 - `scripts/objects/` collectibles and interactables. Anything a power affects exposes a method (e.g. `smash()`).
 - `scripts/enemies/` `Enemy` base (contact, stomp, hurt, stun) with `Walker` (Ash Serpent), `Shooter` (Drake Whelp), `Charger` (Ember Salamander), `Projectile` (fireball). Enemies are reptiles: snakes, dragons, lizards.
-- `scripts/util/sheets.gd` builds AnimatedSprite2D from the generated sheets.
+- `scripts/util/sheets.gd` builds AnimatedSprite2D from the generated sheets. `scripts/util/screen.gd` gives the visible and safe rects: never hard-code 640x360 for UI positions, anchor to a corner of `Screen.safe_rect()`.
 - `tools/sprites/` pixel art as text grids (`pixelkit.py` + one script per character). Scripts: `feebus.py`, `enemies.py`, `items.py`, `tiles.py`, `backdrop.py` (640x360 screen-space layers), `ui.py` (touch medallions + icons; a new zodiac glyph goes in its ICONS as `<sign_id>`). Edit, run `python3 tools/sprites/<name>.py <preview.png>`, inspect the preview, commit the generated PNGs (`assets/sprites/`, `assets/tiles/`) with the script. Cell sizes and animation rows must match the `Sheets.sprite(...)` calls in GDScript.
 - `scripts/ui/` HUD and touch controls. Touch buttons fire normal input actions; gameplay never reads touch directly.
 
