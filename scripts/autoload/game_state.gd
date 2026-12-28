@@ -28,7 +28,9 @@ func _ready() -> void:
 func go_to(scene_path: String, entry_tag := "") -> void:
 	entry = entry_tag
 	get_tree().paused = false
-	get_tree().change_scene_to_file(scene_path)
+	# Deferred: callers are often mid physics step (a door used from the
+	# player's _physics_process) or mid scene setup.
+	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 # --- Microgames ---------------------------------------------------------------
 
