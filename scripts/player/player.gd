@@ -150,10 +150,12 @@ func _vertical(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			_coyote = 0.0
 			_buffer = 0.0
+			Sfx.play("jump")
 		elif _flutters > 0:
 			velocity.y = FLUTTER_VELOCITY
 			_flutters -= 1
 			_buffer = 0.0
+			Sfx.play("flutter")
 
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= JUMP_CUT
@@ -186,13 +188,18 @@ func _peck() -> void:
 		return
 	_peck_cooldown = PECK_COOLDOWN
 	_peck_time = PECK_TIME
-	_hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -PECK_RANGE.y / 2.0), PECK_RANGE,
+	var hits := _hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -PECK_RANGE.y / 2.0), PECK_RANGE,
 		MASK_ENEMY | MASK_ENEMY_SHOT, 1)
+	Sfx.play("headbutt_hit" if hits > 0 else "headbutt")
 
-func _hit_in_front(offset: Vector2, size: Vector2, mask: int, damage: int) -> void:
+## Returns how many things were hit.
+func _hit_in_front(offset: Vector2, size: Vector2, mask: int, damage: int) -> int:
+	var hits := 0
 	for target in _query(offset, size, mask, true):
 		if target.has_method("hurt"):
 			target.call("hurt", damage, global_position)
+			hits += 1
+	return hits
 
 func _query(offset: Vector2, size: Vector2, mask: int, areas: bool) -> Array[Object]:
 	var query := PhysicsShapeQueryParameters2D.new()
@@ -237,6 +244,7 @@ func take_damage(amount: int, from: Vector2) -> bool:
 ## Called by enemies when Feebus lands on them.
 func stomp_bounce() -> void:
 	velocity.y = STOMP_BOUNCE
+	Sfx.play("headbutt_hit")
 	_flutters = max_flutters # reward: stomping refreshes the flutter
 
 func _on_collected(kind: String, _id: String) -> void:

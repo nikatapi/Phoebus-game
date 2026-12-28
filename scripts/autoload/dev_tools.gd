@@ -86,6 +86,10 @@ func _change_scene(path: String, entry := "") -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 
+func _sfx_is(sound: String) -> bool:
+	var s := get_node_or_null("/root/Sfx")
+	return s != null and s.get("last") == sound
+
 func _music_is(track: String) -> bool:
 	var m := get_node_or_null("/root/Music")
 	if m == null or m.get("current") != track:
@@ -159,6 +163,7 @@ func _selftest() -> void:
 			await _physics_frames(2)
 			await get_tree().create_timer(0.32).timeout # peck cooldown
 		_check(not is_instance_valid(enemy) or bool(enemy.get("_dead")), "head-butt kills %s" % e[0])
+		_check(_sfx_is("headbutt_hit"), "head-butt on a %s thunks" % e[0])
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 		await _physics_frames(2)
@@ -172,6 +177,17 @@ func _selftest() -> void:
 		level.add_child(c)
 		await _physics_frames(4)
 		_check(GameState.has_item(kind, "selftest_" + kind), "player collects %s" % kind)
+		_check(_sfx_is("pickup_" + kind), "%s pickup plays its sound" % kind)
+	# Jump and a head-butt at thin air.
+	p.global_position = spot + Vector2(0, -1)
+	p.velocity = Vector2.ZERO
+	await _physics_frames(8)
+	await _press("jump")
+	_check(_sfx_is("jump"), "jumping plays the jump sound")
+	await _physics_frames(30)
+	await get_tree().create_timer(0.35).timeout
+	p.call("_peck")
+	_check(_sfx_is("headbutt"), "a head-butt that misses whooshes")
 	await _selftest_hub()
 	GameState.reset_progress() # leave a clean save for the screenshot runs
 	print("SELFTEST DONE fails=%d" % _fails)

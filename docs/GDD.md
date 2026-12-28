@@ -112,7 +112,9 @@ Original chiptune-style loops, composed as notes in `tools/music/compose.py` (no
 | Burning Nave | D minor, 132 bpm | Driving bass, organ, drums: the action level |
 | Drowned Crypt | E minor, 76 bpm | Plucked arpeggios and bells through a long echo, water drips |
 
-Loops are 30 to 50 seconds and matched for loudness. Moving between scenes crossfades; rooms that share a track keep playing it. Microgames are silent for now.
+Loops are 30 to 50 seconds and matched for loudness.
+
+**Sound effects** are synthesized the same way (`tools/music/sfx.py`). Jump is a short rising chirp and the mid-air flutter two soft wing flaps; a head-butt whooshes, and thunks when it connects (stomps thunk too). Pickups rise in importance: a two-note chime for a CD, a quick major arpeggio for a cartridge, a run and swell for a controller, a bell chord with sparkles for a zodiac sign. Frequent sounds get a little random pitch so they never repeat identically. Moving between scenes crossfades; rooms that share a track keep playing it. Microgames are silent for now.
 
 ## Title screen
 

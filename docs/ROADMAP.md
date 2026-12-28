@@ -39,7 +39,8 @@
 - [x] World banners above the Nest doors
 - [x] Title screen: Feebus posing with a cartridge, giant broken glass leaking water, drifting Plague Motes, abandoned drum kit, Jacquard logo and subtitle; Continue / New Game (with confirm) or Start
 - [x] Music: original loops for the title, Nest (waltz), Burning Nave and Drowned Crypt, crossfaded by the Music autoload
-- [ ] Sound effects (jump, head-butt, pickups, hits) and microgame music
+- [x] Sound effects: jump, flutter, head-butt (whoosh / thunk on hit, also on stomps), one pickup sound per collectible kind
+- [ ] More sound effects: Feebus hurt, enemy attacks, doors, menus, Ram Dash; microgame music
 - [ ] Settings (music and sound volume, controls) on the title screen
 - [ ] Gate the Drowned Crypt door until the fire world is finished
 - [ ] Nest: loadout altar, CD jukebox, controller rack

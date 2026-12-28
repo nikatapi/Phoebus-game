@@ -49,6 +49,7 @@ func _on_body_entered(body: Node) -> void:
 	pop.text = POP_TEXT.get(kind, "+1")
 	pop.position = position
 	get_parent().add_child(pop)
+	Sfx.play("pickup_" + kind)
 	GameState.collect(kind, item_id)
 	queue_free()
 
