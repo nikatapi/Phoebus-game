@@ -142,7 +142,7 @@ func _selftest() -> void:
 	# Invulnerable, so contact knockback cannot push Feebus out of range.
 	var spot := Vector2(-150, 0)
 	p.set("_invuln", 1000.0)
-	for e in [["serpent", "res://scripts/enemies/walker.gd", 1],
+	for e in [["syringe", "res://scripts/enemies/walker.gd", 1],
 			["salamander", "res://scripts/enemies/charger.gd", 2],
 			["drake", "res://scripts/enemies/shooter.gd", 2],
 			["glass", "res://scripts/enemies/glass_walker.gd", 2],
@@ -178,6 +178,30 @@ func _selftest() -> void:
 		await _physics_frames(4)
 		_check(GameState.has_item(kind, "selftest_" + kind), "player collects %s" % kind)
 		_check(_sfx_is("pickup_" + kind), "%s pickup plays its sound" % kind)
+	# Lasso: hits an enemy three body lengths away, reels in a CD.
+	p.global_position = spot + Vector2(0, -1)
+	p.velocity = Vector2.ZERO
+	p.set("facing", 1)
+	await get_tree().create_timer(0.6).timeout # past any cooldown
+	var target: Node2D = (load("res://scripts/enemies/walker.gd") as GDScript).new()
+	get_tree().current_scene.add_child(target)
+	target.global_position = spot + Vector2(60, 0)
+	await _physics_frames(4)
+	await _press("lasso")
+	await _physics_frames(20)
+	_check(not is_instance_valid(target) or bool(target.get("_dead")), "lasso hits a syringe at range")
+	if is_instance_valid(target):
+		target.queue_free()
+	await get_tree().create_timer(0.6).timeout
+	var cd: Node2D = (load("res://scripts/objects/collectible.gd") as GDScript).new()
+	cd.set("kind", "cd")
+	cd.set("item_id", "selftest_lasso_cd")
+	get_tree().current_scene.add_child(cd)
+	cd.global_position = p.global_position + Vector2(55, -15)
+	await _physics_frames(4)
+	await _press("lasso")
+	await _physics_frames(40)
+	_check(GameState.has_item("cd", "selftest_lasso_cd"), "lasso reels in a CD")
 	# Jump and a head-butt at thin air.
 	p.global_position = spot + Vector2(0, -1)
 	p.velocity = Vector2.ZERO

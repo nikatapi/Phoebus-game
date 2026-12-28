@@ -32,8 +32,19 @@ const STOMP_BOUNCE := -260.0
 const PECK_TIME := 0.12
 const PECK_COOLDOWN := 0.28
 ## Tall enough to reach from head height down to the ground, so low
-## enemies (serpents, salamanders) are hit as well as tall ones.
+## enemies (syringes, salamanders) are hit as well as tall ones.
 const PECK_RANGE := Vector2(24, 24)
+
+## Lasso: a rope thrown straight ahead at chest height. Reaches about three
+## body lengths, stops at walls, lassoes the nearest enemy (1 damage) and
+## reels in any collectible it touches. Slower than the head-butt.
+const LASSO_RANGE := 76.0
+const LASSO_OUT := 0.13      # seconds to full reach
+const LASSO_BACK := 0.11     # seconds to reel back from full reach
+const LASSO_COOLDOWN := 0.55
+const LASSO_Y := -15.0       # rope height above the feet
+const LASSO_BAND := 14.0     # height of the strip the rope sweeps
+const LASSO_HAND := 10.0     # rope leaves the body this far in front
 
 ## Physics layers: 1 world, 2 player, 3 enemies, 4 enemy projectiles.
 const MASK_WORLD := 1
@@ -47,6 +58,10 @@ signal died
 
 var spawn_point := Vector2.ZERO
 var interactable: Interactable = null
+var lasso_reach := 0.0       # current rope length, 0 = not out (drawn by _Rope)
+var _lasso_out := false      # extending (true) or reeling back
+var _lasso_max := 0.0
+var _lasso_cooldown := 0.0
 var facing := 1
 var max_flutters := 1
 
@@ -86,6 +101,8 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
 	_peck_cooldown = maxf(_peck_cooldown - delta, 0.0)
+	_lasso_cooldown = maxf(_lasso_cooldown - delta, 0.0)
+	_update_lasso(delta)
 	_hurt_lock = maxf(_hurt_lock - delta, 0.0)
 	if _peck_time > 0.0:
 		_peck_time -= delta
@@ -95,6 +112,8 @@ func _physics_process(delta: float) -> void:
 			GameState.swap_active()
 		if Input.is_action_just_pressed("power"):
 			_use_power()
+		if Input.is_action_just_pressed("lasso"):
+			_throw_lasso()
 		if Input.is_action_just_pressed("attack"):
 			# The attack button doubles as "use" while standing at something.
 			if is_instance_valid(interactable) and is_on_floor():
@@ -191,6 +210,51 @@ func _peck() -> void:
 	var hits := _hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -PECK_RANGE.y / 2.0), PECK_RANGE,
 		MASK_ENEMY | MASK_ENEMY_SHOT, 1)
 	Sfx.play("headbutt_hit" if hits > 0 else "headbutt")
+
+func _throw_lasso() -> void:
+	if _lasso_cooldown > 0.0 or is_dashing():
+		return
+	_lasso_cooldown = LASSO_COOLDOWN
+	_lasso_out = true
+	lasso_reach = 0.0
+	# Walls stop the rope.
+	var from := global_position + Vector2(facing * LASSO_HAND, LASSO_Y)
+	var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(facing * LASSO_RANGE, 0), MASK_WORLD)
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	_lasso_max = LASSO_RANGE if hit.is_empty() else absf(hit["position"].x - from.x)
+	Sfx.play("lasso")
+
+func _update_lasso(delta: float) -> void:
+	if lasso_reach <= 0.0 and not _lasso_out:
+		return
+	if _lasso_out:
+		lasso_reach = minf(lasso_reach + LASSO_RANGE / LASSO_OUT * delta, _lasso_max)
+		var band := Vector2(lasso_reach, LASSO_BAND)
+		var center := Vector2(facing * (LASSO_HAND + lasso_reach / 2.0), LASSO_Y)
+		# The nearest enemy (or ember) along the rope is lassoed; the rope snaps back.
+		var nearest: Object = null
+		var best := INF
+		for target in _query(center, band, MASK_ENEMY | MASK_ENEMY_SHOT, true):
+			if target.has_method("hurt") and target is Node2D:
+				var d := absf((target as Node2D).global_position.x - global_position.x)
+				if d < best:
+					best = d
+					nearest = target
+		if nearest:
+			nearest.call("hurt", 1, global_position)
+			Sfx.play("headbutt_hit")
+			_lasso_out = false
+		for c in get_tree().get_nodes_in_group("collectible"):
+			var n := c as Node2D
+			var rel := n.global_position - global_position
+			if signf(rel.x) == float(facing) and absf(rel.x) <= LASSO_HAND + lasso_reach + 6.0 \
+					and absf(rel.y - LASSO_Y) <= LASSO_BAND:
+				n.call("reel_in", self)
+		if lasso_reach >= _lasso_max:
+			_lasso_out = false
+	else:
+		lasso_reach = maxf(lasso_reach - LASSO_RANGE / LASSO_BACK * delta, 0.0)
+	_rope.queue_redraw()
 
 ## Returns how many things were hit.
 func _hit_in_front(offset: Vector2, size: Vector2, mask: int, damage: int) -> int:
@@ -310,6 +374,7 @@ const ANIMS := [ # name, frames, fps, loop
 ]
 
 var _sprite: AnimatedSprite2D
+var _rope: _Rope
 
 func _build_sprite() -> void:
 	var frames := SpriteFrames.new()
@@ -330,13 +395,16 @@ func _build_sprite() -> void:
 	_sprite.offset = Vector2(-CELL.x / 2.0, -CELL.y)
 	add_child(_sprite)
 	_sprite.play("idle")
+	_rope = _Rope.new()
+	_rope.player = self
+	add_child(_rope)
 
 func _update_animation() -> void:
 	_sprite.flip_h = facing < 0
 	var anim := "idle"
 	if _hurt_lock > 0.0:
 		anim = "hurt"
-	elif _peck_time > 0.0:
+	elif _peck_time > 0.0 or lasso_reach > 0.0:
 		anim = "attack"
 	elif is_dashing():
 		anim = "run"
@@ -349,3 +417,26 @@ func _update_animation() -> void:
 	if _sprite.animation != anim:
 		_sprite.play(anim)
 	_sprite.speed_scale = 2.0 if is_dashing() else 1.0
+
+## The Lasso's rope: a pixel-stepped line from the beak to a loop at the tip,
+## sagging a little while it flies.
+class _Rope extends Node2D:
+	const ROPE := Color("c8a070")
+	const ROPE_DARK := Color("4a3020")
+	var player: Player
+
+	func _draw() -> void:
+		var reach := player.lasso_reach
+		if reach <= 0.0:
+			return
+		var f := float(player.facing)
+		var start := Vector2(f * 6.0, Player.LASSO_Y - 2.0)
+		var tip := Vector2(f * (Player.LASSO_HAND + reach), Player.LASSO_Y)
+		var steps := int(reach / 2.0) + 2
+		for i in steps + 1:
+			var k := float(i) / steps
+			var p := start.lerp(tip, k) + Vector2(0, sin(k * PI) * 3.0)
+			draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(2, 3)), ROPE_DARK)
+			draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(2, 2)), ROPE)
+		draw_arc(tip.round(), 4.0, 0.0, TAU, 12, ROPE_DARK, 3.0)
+		draw_arc(tip.round(), 4.0, 0.0, TAU, 12, ROPE, 1.0)

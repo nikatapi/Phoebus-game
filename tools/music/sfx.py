@@ -3,6 +3,7 @@ Run: python3 tools/music/sfx.py    -> assets/sfx/<name>.wav (mono 32 kHz, 16-bit
 
 jump, flutter            Feebus leaving the ground, and his mid-air wing flap
 headbutt, headbutt_hit   the swing (whoosh) and the thunk when it connects
+lasso                    rope whirring out and cracking at full reach
 pickup_cd, pickup_cartridge, pickup_controller, pickup_zodiac
                          rising in importance: a coin-like chime up to a bell chord
 Short sounds stay WAV (Godot plays WAV with the lowest latency).
@@ -68,6 +69,17 @@ def headbutt_hit():
     crunch = lowpass(RNG.uniform(-1, 1, len(t)), 0.3) * np.exp(-t / 0.03) * 0.5
     return thunk + 0.6 * click + crunch
 
+def lasso():
+    """Rope whirring out, then the crack at full reach."""
+    n = int(0.2 * SR); t = np.arange(n) / SR
+    whirr = highpass(lowpass(RNG.uniform(-1, 1, n), 0.35), 0.5) * np.sin(np.linspace(0, np.pi, n)) ** 2
+    whirr *= 1 + 0.6 * np.sin(2 * np.pi * 28 * t)          # rope spinning
+    crack_at = int(0.13 * SR)
+    m = n - crack_at; tc = np.arange(m) / SR
+    crack = highpass(RNG.uniform(-1, 1, m), 0.8) * np.exp(-tc / 0.012) * 3.0
+    out = 1.4 * whirr; out[crack_at:] += crack
+    return out
+
 def pickup_cd():
     return seq([note(midi("B5"), 0.08, decay=0.05), note(midi("E6"), 0.28, decay=0.11)], 0.06)
 
@@ -94,7 +106,7 @@ def pickup_zodiac():
 # name: (generator, loudness). Frequent sounds sit lower so they never tire.
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
-    "headbutt": (headbutt, 0.40), "headbutt_hit": (headbutt_hit, 0.70),
+    "headbutt": (headbutt, 0.40), "headbutt_hit": (headbutt_hit, 0.70), "lasso": (lasso, 0.45),
     "pickup_cd": (pickup_cd, 0.40), "pickup_cartridge": (pickup_cartridge, 0.55),
     "pickup_controller": (pickup_controller, 0.55), "pickup_zodiac": (pickup_zodiac, 0.60),
 }

@@ -14,8 +14,10 @@ const SHEETS := {
 
 var _t := 0.0
 var _base_y := 0.0
+var _reeling := false
 
 func _ready() -> void:
+	add_to_group("collectible")
 	if GameState.has_item(kind, item_id):
 		queue_free()
 		return
@@ -35,9 +37,24 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	position.y = _base_y + sin(_t * 3.0) * 2.0 # gentle bob
+	if not _reeling:
+		position.y = _base_y + sin(_t * 3.0) * 2.0 # gentle bob
 	if kind == "zodiac":
 		queue_redraw()
+
+## The Lasso snagged it: fly to Feebus and get collected on arrival.
+func reel_in(player: Node2D) -> void:
+	if _reeling:
+		return
+	_reeling = true
+	var tw := create_tween()
+	tw.tween_property(self, "global_position", player.global_position + Vector2(0, -14), 0.18) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_reeled.bind(player))
+
+func _reeled(player: Node2D) -> void:
+	if is_instance_valid(player) and monitoring:
+		_on_body_entered(player)
 
 const POP_TEXT := {"cartridge": "CARTRIDGE!", "cd": "+1 CD", "controller": "CONTROLLER!", "zodiac": "NEW POWER!"}
 

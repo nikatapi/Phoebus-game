@@ -4,7 +4,7 @@ Version 0.1, November 2026. Living document; decisions marked **Locked** need a 
 
 ## 1. Pitch
 
-A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird with a bearded human head and a collector's itch, explores four elemental worlds gathering lost game cartridges, CDs and controllers while fighting serpents, drakes and salamanders. Zodiac shrines grant him powers that open new paths, and old levels hide secrets that only later powers can reach.
+A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird with a bearded human head and a collector's itch, explores four elemental worlds gathering lost game cartridges, CDs and controllers while fighting walking syringes, drakes and salamanders. Zodiac shrines grant him powers that open new paths, and old levels hide secrets that only later powers can reach.
 
 ## 2. Pillars
 
@@ -34,7 +34,8 @@ Base moveset (no signs needed):
 | Jump | Variable height (release early to cut) |
 | Flutter | One mid-air jump. Birds can fly, so this is capped on purpose |
 | Glide | Hold jump while falling: slow descent |
-| Peck | Short melee in front; also knocks embers out of the air |
+| Head-butt | Short melee in front; also knocks embers out of the air |
+| Lasso | A rope thrown straight ahead, about three body lengths, stopped by walls. Lassoes the nearest enemy or ember (1 damage) and reels in any collectible it passes. Slower than the head-butt (0.55 s cooldown): reach for safety, the head-butt for speed |
 | Stomp | Land on an enemy to hurt it; bounces and refreshes the flutter |
 
 Forgiveness: 0.12s coyote time, 0.15s jump buffer.
@@ -69,7 +70,7 @@ Four worlds, one element each, three signs per world. The world's own signs are 
 
 | Enemy | World | Behaviour | HP |
 |---|---|---|---|
-| Ash Serpent | Fire | Slithers on patrol, turns at walls and ledges | 1 |
+| Syringe Stalker | Fire | A syringe of crimson fluid on six steel legs, needle first. Patrols, turns at walls and ledges | 1 |
 | Drake Whelp | Fire | Perched small dragon; faces Feebus in range, throat and chest glow, spits a slow fireball | 2 |
 | Ember Salamander | Fire | Patrols; when Feebus is ahead at the same height it rears up (0.45 s telegraph) then charges until a wall or ledge, then rests | 2 |
 | Shattered Tumbler | Water | A broken water glass on shard legs. Slow patrol, turns at walls and ledges, bursts into shards and water when it breaks | 2 |
@@ -95,9 +96,10 @@ Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured an
 |---|---|---|
 | Left / Right (left thumb, slide between) | Left stick / D-pad | A D / arrows |
 | Jump (largest button) | A | Space / Z |
-| Attack | X | X |
+| Head-butt | X | X |
+| Lasso | RB | F |
 | Power | B | C |
-| Swap power (small) | Y / RB | V |
+| Swap power (small) | Y / LB | V |
 
 Touch hit areas are 25% larger than the drawn buttons.
 

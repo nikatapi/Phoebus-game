@@ -1,7 +1,7 @@
 class_name GlassWalker
 extends Walker
 ## Shattered Tumbler (Drowned Crypt): a broken water glass on shard legs.
-## Patrols like the Ash Serpent but slower, takes two hits, and bursts into
+## Patrols like the Syringe Stalker but slower, takes two hits, and bursts into
 ## glass shards and a splash when it breaks.
 
 const GLASS_SHEET := preload("res://assets/sprites/tumbler.png")

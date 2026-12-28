@@ -41,12 +41,13 @@ var music := "nave" # track name in Music.TRACKS
 ]
 
 ## Enemies: [type, position on the ground].
-## "serpent" patrols, "drake" spits fire, "salamander" rears up and charges.
+## "syringe" patrols, "drake" spits fire, "salamander" rears up and charges,
+## "glass" and "virus" are the Drowned Crypt's.
 @export var enemies: Array = [
-	["serpent", Vector2(250, 0)],
-	["serpent", Vector2(650, 0)],
+	["syringe", Vector2(250, 0)],
+	["syringe", Vector2(650, 0)],
 	["drake", Vector2(1020, 0)],
-	["serpent", Vector2(1250, 0)],
+	["syringe", Vector2(1250, 0)],
 	["salamander", Vector2(1600, 0)],
 	["drake", Vector2(1780, 0)],
 ]
@@ -105,7 +106,7 @@ func _ready() -> void:
 	for e in enemies:
 		var enemy: Enemy
 		match String(e[0]):
-			"serpent": enemy = Walker.new()
+			"syringe": enemy = Walker.new()
 			"drake": enemy = Shooter.new()
 			"salamander": enemy = Charger.new()
 			"glass": enemy = GlassWalker.new()

@@ -20,6 +20,7 @@ const LAYOUT := [
 	["jump", "jump", "bottom_right", Vector2(-54, -62), 32, "JUMP", 2],
 	["attack", "attack", "bottom_right", Vector2(-132, -44), 26, "HEAD-BUTT", 2],
 	["power", "star", "bottom_right", Vector2(-110, -118), 26, "POWER", 2],
+	["lasso", "lasso", "bottom_right", Vector2(-196, -88), 26, "LASSO", 2],
 	["swap_power", "swap", "bottom_right", Vector2(-40, -170), 17, "SWAP", 1],
 ]
 

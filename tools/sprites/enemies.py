@@ -1,6 +1,6 @@
 """Enemy + projectile sprite sheets. Run: python3 tools/sprites/enemies.py [preview.png]
 All face right; the game flips them. Feet on the bottom pixel row.
-Ash Serpent (patrol), Drake Whelp (fire-spitter), Ember Salamander (charger),
+Syringe Stalker (patrol), Drake Whelp (fire-spitter), Ember Salamander (charger),
 Shattered Tumbler (walking broken glass) and Plague Mote (floating virus),
 the Drowned Crypt enemies.
 """
@@ -11,9 +11,6 @@ from PIL import Image
 
 PAL = {
     "o": hexc("1a1012"),
-    # Ash Serpent
-    "V": hexc("4f5a3c"), "v": hexc("343d27"), "U": hexc("c46a2a"), "t": hexc("c0302a"),
-    "e": hexc("ffcc33"),
     # Drake Whelp
     "D": hexc("7a2a20"), "d": hexc("4a1814"), "W": hexc("5a1f22"), "w": hexc("3a1216"),
     "B": hexc("c9a25a"), "l": hexc("d8c8a8"), "m": hexc("1a1012"),
@@ -23,35 +20,66 @@ PAL = {
     # Shattered Tumbler (glass is the light rim; the inside is faintly tinted)
     "G": hexc("cfe4ee"), "g": hexc("7f9fb2"), "c": hexc("9ab4c4", 70), "H": hexc("ffffff"),
     "a": hexc("3f86c0"), "A": hexc("86c8ee"), "q": hexc("24507e"), "n": hexc("101820"), "r": hexc("d8343c"),
+    "e": hexc("ffcc33"),   # drake eye
+    # Syringe Stalker
+    "X": hexc("b8202a"), "x": hexc("7a141c"), "K": hexc("3a3a44"), "M": hexc("6a6a78"),
+    "S": hexc("dce4ec"), "T": hexc("8a9098"), "b": hexc("a0a8b0"),   # b: legs, light steel so they read
     # Plague Mote
     "P": hexc("86b040"), "p": hexc("4c7426"), "j": hexc("2e4a18"), "R": hexc("c8303e"), "Y": hexc("e8f070"),
 }
 
-# --- Ash Serpent: body drawn along a travelling sine wave -------------------
-def serpent(phase, w=26, h=10):
+# --- Syringe Stalker: a syringe of crimson fluid scuttling on six legs ---------
+def syringe(step, w=34, h=14):
     f = Frame(w, h)
-    base = h - 3
-    length = 19
-    for i in range(length):           # i=0 tail ... head end at right
-        x = 1 + i
-        amp = 1.1 if i < length - 4 else 0.4
-        y = base + amp * math.sin(phase + i * 0.55) - (1.0 if i >= length - 3 else 0)
-        thick = 0.8 + min(i, 8) * 0.22   # taper toward the tail
-        top = int(round(y - thick))
-        for yy in range(top, int(round(y)) + 1):
-            if 0 <= yy < h:
-                f.px[yy][x] = "v" if yy == top else "V"
-        by = int(round(y)) + 1        # belly stripe
-        if 0 <= by < h and i > 2:
-            f.px[by][x] = "U"
-    # head
-    hx, hy = 1 + length, base - 3
-    for dx, dy, c in [(0, 0, "V"), (1, 0, "V"), (2, 0, "V"), (0, 1, "V"), (1, 1, "V"),
-                      (2, 1, "V"), (3, 1, "V"), (0, -1, "v"), (1, -1, "v"), (0, 2, "U"), (1, 2, "U"), (2, 2, "U")]:
-        f.px[hy + dy][hx + dx] = c
-    f.px[hy][hx + 1] = "e"
-    if int(phase * 2) % 2 == 0:       # tongue flick on alternate frames
-        f.px[hy + 1][hx + 4] = "t"; f.px[hy][hx + 5] = "t"; f.px[hy + 2][hx + 5] = "t"
+    top, bot = 2, 7                          # barrel rows
+    slosh = (0, 1, 0, -1)[step]
+    for x in range(0, 2):                    # plunger thumb press
+        for y in range(1, 9):
+            f.px[y][x] = "M" if x == 0 else "K"
+    rod = 2 + (step % 2)                     # rod pumps a little as it walks
+    for x in range(2, 7):
+        f.px[4][x] = "M"; f.px[5][x] = "K"
+    for y in range(0, 10):                   # finger flange
+        f.px[y][7] = "K"
+    f.px[0][7] = "M"; f.px[9][7] = "M"
+    f.px[3][rod + 3] = "T"                   # glint on the rod
+    for x in range(8, 26):                   # barrel
+        for y in range(top, bot + 1):
+            if y in (top, bot):
+                ch = "G" if y == top else "g"
+            elif x == 8:
+                ch = "K"                     # rubber stopper
+            elif x < 13:
+                ch = "c"                     # empty glass behind the stopper
+            else:
+                ch = "x" if y == bot - 1 else "X"
+                if y == top + 1 and (x + slosh) % 5 == 0:
+                    ch = "x"                 # surface wobble
+            f.px[y][x] = ch
+    for x in range(11, 25, 3):               # graduation ticks
+        f.px[top][x] = "g"
+    for y in range(top + 1, bot):            # barrel tip
+        f.px[y][25] = "g"
+    f.px[top + 1][14] = "H"; f.px[top + 1][15] = "H"   # reflection
+    for x in range(26, 28):                  # hub
+        f.px[4][x] = "T"; f.px[5][x] = "M"
+    for x in range(28, 34):                  # needle
+        f.px[5][x] = "S" if x < 33 else "T"
+    f.px[4][28] = "T"
+    # glaring eyes in the fluid, brows angled down toward the needle
+    for ex in (17, 21):
+        f.px[4][ex] = "Y"; f.px[5][ex] = "n"; f.px[4][ex + 1] = "n"
+    f.px[3][16] = "n"; f.px[3][20] = "n"
+    # six legs, alternating tripods
+    for i, lx in enumerate((10, 13, 16, 19, 22, 24)):
+        up = (i + step) % 2 == 0
+        reach = 1 if up else -1
+        f.px[8][lx] = "b"
+        f.px[9][lx + (reach if up else 0)] = "b"
+        if up:
+            f.px[10][lx + reach] = "b"; f.px[11][lx + reach * 2] = "b"
+        else:
+            f.px[10][lx] = "b"; f.px[11][lx - 1] = "b"; f.px[12][lx - 1] = "b"
     f.outline("o")
     return f
 
@@ -234,7 +262,7 @@ def build():
     two_pi = 2 * math.pi
     return {
         # name: (cell w, h, [(anim, [Frame], fps, loop)])
-        "serpent": (26, 10, [("slither", [serpent(two_pi * k / 4) for k in range(4)], 7, True)]),
+        "syringe": (34, 14, [("walk", [syringe(k) for k in range(4)], 9, True)]),
         "drake": (24, 22, [("idle", grid_frames([drake()], 24, 22), 1, True),
                            ("warn", grid_frames([drake("warn1"), drake("warn2")], 24, 22), 10, True),
                            ("fire", grid_frames([drake("fire")], 24, 22), 1, False)]),
