@@ -54,7 +54,7 @@ class _Bubble extends Node2D:
 	func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0
-		var bob := round(sin(_t * 4.0))
+		var bob := roundf(sin(_t * 4.0))
 		var r := Rect2(Vector2(round(-w / 2.0), -7 + bob), Vector2(round(w), 13))
 		draw_rect(r.grow(1), Color("6e5410"))
 		draw_rect(r, Color("1a1214"))
