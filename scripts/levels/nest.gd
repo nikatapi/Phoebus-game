@@ -23,6 +23,7 @@ const SPAWNS := {"": Vector2(70, -20), "console": Vector2(CONSOLE_X - 34, -20),
 	"nave_door": Vector2(DOOR_X - 24, -20), "crypt_door": Vector2(CRYPT_DOOR_X + 24, -20)}
 
 func _ready() -> void:
+	Music.play("nest")
 	RenderingServer.set_default_clear_color(Color("1a1012"))
 	var room := Sprite2D.new()
 	room.texture = ROOM

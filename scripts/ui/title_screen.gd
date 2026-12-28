@@ -42,6 +42,7 @@ var _t := 0.0
 var _leaving := false
 
 func _ready() -> void:
+	Music.play("title")
 	RenderingServer.set_default_clear_color(Color("060a14"))
 	_font = load(FONT_PATH)
 	_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE

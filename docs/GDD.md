@@ -101,6 +101,19 @@ Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured an
 
 Touch hit areas are 25% larger than the drawn buttons.
 
+## Music
+
+Original chiptune-style loops, composed as notes in `tools/music/compose.py` (no samples, no third-party music). Each area has its own mood:
+
+| Track | Key, tempo | Feel |
+|---|---|---|
+| Title | C minor, 100 bpm | Organ chords, a heroic minor-key lead, slow beat |
+| The Nest | A minor waltz, 92 bpm | Harpsichord arpeggios and a soft lead: home, candle-lit |
+| Burning Nave | D minor, 132 bpm | Driving bass, organ, drums: the action level |
+| Drowned Crypt | E minor, 76 bpm | Plucked arpeggios and bells through a long echo, water drips |
+
+Loops are 30 to 50 seconds and matched for loudness. Moving between scenes crossfades; rooms that share a track keep playing it. Microgames are silent for now.
+
 ## Title screen
 
 "Feebus Carderinius", subtitle "A tale of broken glasses and tons of retro games". Feebus stands on the left in a victory pose, a cartridge held high in his raised wing. Behind him stands a giant broken drinking glass, its rim bitten away and a star crack leaking water into a puddle, shards on the ground. Plague Motes drift across the scene at two depths. An abandoned drum kit lies on the right: a bass drum with a torn head, a knocked-over tom, a fallen cymbal, sticks on the ground. The backdrop is the Drowned Crypt's moonlit graveyard, scrolling slowly.

@@ -13,6 +13,7 @@ var backdrop_folder := "res://assets/backdrop/"
 var sky_top := Color("2a1420")
 var clear_color := Color("3b1a1f")
 var water_y := 0.0 # world y of the water surface; 0 = no water
+var music := "nave" # track name in Music.TRACKS
 
 ## Solid platforms: Rect2(x, y, width, height). Gothic ruins palette.
 @export var platforms: Array[Rect2] = [
@@ -70,6 +71,7 @@ var _slab: Texture2D
 var _brick: Texture2D
 
 func _ready() -> void:
+	Music.play(music)
 	RenderingServer.set_default_clear_color(clear_color)
 	_earth = load(tile_folder + "earth.png")
 	_cobble = load(tile_folder + "cobble_top.png")

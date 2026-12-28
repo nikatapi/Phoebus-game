@@ -86,6 +86,14 @@ func _change_scene(path: String, entry := "") -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 
+func _music_is(track: String) -> bool:
+	var m := get_node_or_null("/root/Music")
+	if m == null or m.get("current") != track:
+		return false
+	var players: Array = m.get("_players")
+	var active: AudioStreamPlayer = players[int(m.get("_active"))]
+	return active.playing and active.stream != null and (active.stream as AudioStreamOggVorbis).loop
+
 func _scene_is(path: String) -> bool:
 	var s := get_tree().current_scene
 	return s != null and s.scene_file_path == path
@@ -94,6 +102,7 @@ func _selftest() -> void:
 	for i in 10:
 		await get_tree().process_frame
 	_check(_scene_is(TITLE), "game boots to the title screen")
+	_check(_music_is("title"), "title plays its theme")
 	GameState.reset_progress()
 	await _change_scene(TITLE)
 	var title := get_tree().current_scene
@@ -106,6 +115,7 @@ func _selftest() -> void:
 	for i in 4:
 		await get_tree().process_frame
 	_check(_scene_is(NEST), "Start goes to the Nest")
+	_check(_music_is("nest"), "the Nest plays its waltz")
 	GameState.collect("cd", "selftest_title_cd")
 	await _change_scene(TITLE)
 	title = get_tree().current_scene
@@ -226,6 +236,7 @@ func _selftest_hub() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 	_check(_scene_is(NAVE), "nest door leads to the Burning Nave")
+	_check(_music_is("nave"), "the Burning Nave plays its track")
 	p = get_tree().get_first_node_in_group("player")
 	_check(p != null and absf(p.global_position.x - (-56.0)) < 30.0, "arrive beside the Nave's nest door")
 	await _selftest_crypt()
@@ -251,6 +262,7 @@ func _selftest_crypt() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
 	_check(_scene_is(CRYPT), "nest door leads to the Drowned Crypt")
+	_check(_music_is("crypt"), "the Drowned Crypt plays its track")
 	p = get_tree().get_first_node_in_group("player")
 	if p == null:
 		return

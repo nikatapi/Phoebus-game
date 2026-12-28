@@ -38,7 +38,9 @@
 - [x] Drowned Crypt level: moonlit palette (crypt_theme.py), deep water hazard, Shattered Tumbler and Plague Mote enemies, Nest door, Ram Dash backtrack controller
 - [x] World banners above the Nest doors
 - [x] Title screen: Feebus posing with a cartridge, giant broken glass leaking water, drifting Plague Motes, abandoned drum kit, Jacquard logo and subtitle; Continue / New Game (with confirm) or Start
-- [ ] Settings (sound, controls) on the title screen once audio exists
+- [x] Music: original loops for the title, Nest (waltz), Burning Nave and Drowned Crypt, crossfaded by the Music autoload
+- [ ] Sound effects (jump, head-butt, pickups, hits) and microgame music
+- [ ] Settings (music and sound volume, controls) on the title screen
 - [ ] Gate the Drowned Crypt door until the fire world is finished
 - [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch

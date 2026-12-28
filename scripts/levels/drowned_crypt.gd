@@ -14,6 +14,7 @@ func _init() -> void:
 	sky_top = Color("060a14")
 	clear_color = Color("0a1018")
 	water_y = 24.0
+	music = "crypt"
 
 	platforms = [
 		Rect2(-200, 0, 520, 200),    # start; door to the Nest at -80

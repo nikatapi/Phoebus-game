@@ -70,6 +70,7 @@ var _origin := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
+	Music.stop()
 	RenderingServer.set_default_clear_color(Color("140c10"))
 	best = int(GameState.microgame_best.get(CART_ID, 0))
 	_layout()
