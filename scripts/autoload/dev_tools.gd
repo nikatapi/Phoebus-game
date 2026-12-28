@@ -1,14 +1,33 @@
 extends Node
 ## Dev-only screenshot runner and gameplay self-test used by CI.
+##   --scene=res://...       start in this scene instead of the main scene (the Nest)
+##   --collect=kind:id,...   grant items first, e.g. cartridge:cart_lava_blaster
+##   --act=2                 before shot 2, use whatever Feebus stands at (door, console)
+##   --wait=3                seconds before the first shot (default 1)
 ##   godot --headless ++ --selftest   prints SELFTEST PASS/FAIL lines, exit 1 on failure Does nothing unless user args ask:
 ##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,leo]
 ## Teleports Feebus to each x, waits for the camera and animations to settle,
 ## saves shot_<i>.png, then quits.
 
+var _act := -1
+var _wait := 1.0
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # keeps running while menus pause the tree
 	var xs: Array[float] = []
 	var dir := "user://shots"
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--scene="):
+			GameState.go_to.call_deferred(a.substr(8), "")
+		elif a.begins_with("--collect="):
+			for kv in a.substr(10).split(","):
+				var parts := kv.split(":")
+				if parts.size() == 2:
+					GameState.collect(parts[0], parts[1])
+		elif a.begins_with("--act="):
+			_act = int(a.substr(6))
+		elif a.begins_with("--wait="):
+			_wait = float(a.substr(7))
 		if a.begins_with("--shots="):
 			for part in a.substr(8).split(","):
 				xs.append(float(part))
@@ -24,14 +43,19 @@ func _ready() -> void:
 
 func _run(xs: Array[float], dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(_wait).timeout
 	for i in xs.size():
 		# Untyped on purpose: an autoload must not reference game classes that
 		# preload textures, or a fresh --import parses them before the PNGs exist.
 		var p: Node2D = get_tree().get_first_node_in_group("player")
-		if p:
+		if p and xs[i] > -9000.0: # -9999 = leave Feebus where he is
 			p.global_position = Vector2(xs[i], -30)
 			p.set("spawn_point", p.global_position)
+		if i == _act and p:
+			await get_tree().create_timer(0.5).timeout
+			var obj = p.get("interactable")
+			if obj:
+				obj.call("interact", p)
 		await get_tree().create_timer(1.6).timeout
 		var img := get_viewport().get_texture().get_image()
 		var vis := get_viewport().get_visible_rect().size
@@ -56,8 +80,19 @@ func _physics_frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
 
+func _change_scene(path: String, entry := "") -> void:
+	GameState.go_to(path, entry)
+	for i in 6:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+
+func _scene_is(path: String) -> bool:
+	var s := get_tree().current_scene
+	return s != null and s.scene_file_path == path
+
 func _selftest() -> void:
-	await get_tree().create_timer(0.5).timeout
+	GameState.reset_progress()
+	await _change_scene(NAVE)
 	var level := get_tree().current_scene
 	var p: Node2D = get_tree().get_first_node_in_group("player")
 	if p == null:
@@ -100,5 +135,69 @@ func _selftest() -> void:
 		level.add_child(c)
 		await _physics_frames(4)
 		_check(GameState.has_item(kind, "selftest_" + kind), "player collects %s" % kind)
+	await _selftest_hub()
+	GameState.reset_progress() # leave a clean save for the screenshot runs
 	print("SELFTEST DONE fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+const NEST := "res://scenes/levels/nest.tscn"
+const NAVE := "res://scenes/levels/test_level.tscn"
+const LAVA := "res://scenes/microgames/lava_blaster.tscn"
+
+## Nest hub: console menu, launching a cartridge, returning, and doors.
+func _press(action: String) -> void:
+	Input.action_press(action)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(action)
+	await get_tree().physics_frame
+
+func _selftest_hub() -> void:
+	GameState.collect("cartridge", "cart_lava_blaster")
+	await _change_scene(NEST)
+	_check(_scene_is(NEST), "nest loads")
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var console: Node2D = get_tree().get_first_node_in_group("console")
+	if p == null or console == null:
+		_check(false, "nest has player and console")
+		return
+	p.global_position = console.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	_check(p.get("interactable") == console, "standing at the console offers PLAY")
+	await _press("attack")
+	await _physics_frames(2)
+	var menus := get_tree().get_nodes_in_group("cartridge_menu")
+	_check(menus.size() == 1 and get_tree().paused, "attack at the console opens the cartridge menu")
+	if menus.is_empty():
+		return
+	menus[0].call("launch", "cart_lava_blaster")
+	for i in 6:
+		await get_tree().process_frame
+	_check(_scene_is(LAVA) and not get_tree().paused, "menu launches Lava Blaster")
+	await get_tree().create_timer(3.0).timeout # READY then a few seconds of play
+	var game := get_tree().current_scene
+	_check(game != null and int(game.get("state")) == 1, "Lava Blaster is running")
+	game.set("score", 123)
+	game.call("_game_over")
+	_check(int(GameState.microgame_best.get("cart_lava_blaster", 0)) == 123, "microgame best score is saved")
+	game.call("finish")
+	for i in 6:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+	_check(_scene_is(NEST), "finishing returns to the Nest")
+	p = get_tree().get_first_node_in_group("player")
+	var door: Node2D = null
+	for d in get_tree().get_nodes_in_group("door"):
+		door = d
+	if p == null or door == null:
+		_check(false, "nest has a door")
+		return
+	p.global_position = door.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	await _press("attack")
+	for i in 6:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+	_check(_scene_is(NAVE), "nest door leads to the Burning Nave")
+	p = get_tree().get_first_node_in_group("player")
+	_check(p != null and absf(p.global_position.x - (-56.0)) < 30.0, "arrive beside the Nave's nest door")

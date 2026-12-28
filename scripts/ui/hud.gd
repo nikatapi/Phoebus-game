@@ -45,6 +45,9 @@ func _layout() -> void:
 	_counter.position = Vector2(safe.end.x - 160, safe.position.y + 8)
 	_toast.position = Vector2(round(safe.get_center().x), safe.position.y + 58)
 
+func toast(title: String, line: String) -> void:
+	_toast.show_message(title, line)
+
 ## Rare finds get a short message saying what they are and what they do.
 func _on_collected(kind: String, id: String) -> void:
 	_refresh()

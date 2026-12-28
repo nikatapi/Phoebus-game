@@ -1,0 +1,106 @@
+extends Node2D
+## The Nest: Feebus's tower loft and the game's hub.
+## Straw nest (start point), the cartridge console, a shelf that fills with
+## found cartridges, and the door out to the Burning Nave.
+## Room art is world-space pixel art from tools/sprites/nest.py.
+
+const ROOM := preload("res://assets/nest/room.png")
+const SHELF := preload("res://assets/nest/shelf.png")
+const CART := preload("res://assets/sprites/cartridge.png")
+const PLANKS := preload("res://assets/tiles/planks.png")
+const PLANK_TOP := preload("res://assets/tiles/plank_top.png")
+const LEVEL_NAVE := "res://scenes/levels/test_level.tscn"
+
+const ROOM_ORIGIN := Vector2(-24, -260) # top-left of room.png in world space
+const WIDTH := 600.0
+const CONSOLE_X := 296.0
+const SHELF_AT := Vector2(380, -60)
+const DOOR_X := 560.0
+const SPAWNS := {"": Vector2(70, -20), "console": Vector2(CONSOLE_X - 34, -20), "nave_door": Vector2(DOOR_X - 24, -20)}
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color("1a1012"))
+	var room := Sprite2D.new()
+	room.texture = ROOM
+	room.centered = false
+	room.position = ROOM_ORIGIN
+	room.z_index = -5
+	add_child(room)
+
+	_solid(Rect2(-24, 0, WIDTH + 48, 80), true)
+	_solid(Rect2(-64, -400, 64, 480), false)   # walls keep Feebus inside
+	_solid(Rect2(WIDTH, -400, 64, 480), false)
+
+	var console := CartridgeConsole.new()
+	console.position = Vector2(CONSOLE_X, 0)
+	add_child(console)
+	_build_shelf()
+	var door := Door.new()
+	door.tag = "nave_door"
+	door.target_scene = LEVEL_NAVE
+	door.target_entry = "nest_door"
+	door.position = Vector2(DOOR_X, 0)
+	add_child(door)
+
+	var player: Player = $Player
+	var at: Vector2 = SPAWNS.get(GameState.entry, SPAWNS[""])
+	player.global_position = at
+	player.spawn_point = SPAWNS[""]
+	if GameState.entry == "nave_door":
+		player.facing = -1
+	GameState.entry = ""
+	var cam: Camera2D = player.get_node("Camera2D")
+	cam.limit_left = int(ROOM_ORIGIN.x)
+	cam.limit_right = int(ROOM_ORIGIN.x + ROOM.get_width())
+	cam.limit_top = int(ROOM_ORIGIN.y)
+	cam.limit_bottom = 40
+	cam.reset_smoothing()
+
+	var hud := get_node_or_null("HUD")
+	if hud and hud.has_method("toast"):
+		hud.call("toast", "THE NEST", "Play your cartridges at the console")
+
+func _build_shelf() -> void:
+	var shelf := Sprite2D.new()
+	shelf.texture = SHELF
+	shelf.centered = false
+	shelf.position = SHELF_AT
+	shelf.z_index = -2
+	add_child(shelf)
+	var slot := 0
+	for c in Cartridges.LIST:
+		if GameState.has_item("cartridge", c["id"]):
+			var t := AtlasTexture.new()
+			t.atlas = CART
+			t.region = Rect2(0, 0, 20, 16) # first frame of the spin
+			var s := Sprite2D.new()
+			s.texture = t
+			s.centered = false
+			s.position = SHELF_AT + Vector2(9 + slot * 26, 8)
+			s.z_index = -1
+			add_child(s)
+		slot += 1
+
+func _solid(r: Rect2, floor_art: bool) -> void:
+	var body := StaticBody2D.new()
+	body.position = r.position
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = r.size
+	shape.shape = rect
+	shape.position = r.size / 2.0
+	body.add_child(shape)
+	if floor_art:
+		body.add_child(_tiled(PLANKS, Vector2(0, 0), r.size))
+		body.add_child(_tiled(PLANK_TOP, Vector2(0, -1), Vector2(r.size.x, PLANK_TOP.get_height())))
+	add_child(body)
+
+func _tiled(tex: Texture2D, pos: Vector2, size: Vector2) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.position = pos
+	sp.region_enabled = true
+	sp.region_rect = Rect2(Vector2.ZERO, size)
+	sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	return sp

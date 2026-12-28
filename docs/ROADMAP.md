@@ -25,14 +25,17 @@
 - [x] Fix: head-butt hitbox reaches the ground, so serpents and salamanders can be hit
 - [x] Controllers grant +1 feather per 3
 - [x] CI gameplay self-test: head-butt kills each enemy type, every collectible kind is picked up
-- [ ] CD jukebox and cartridge console at the Nest
+- [ ] CD jukebox at the Nest
 - [x] Peck attack, hearts, damage + knockback, checkpoints, pits cost a heart
 - [x] Two enemy types: Ember Slug (walker), Kiln Crab (shooter); stomp, peck, dash all hurt
 - [ ] Leo Roar, Sagittarius Arrow
 - [ ] TileMapLayer levels replacing greybox data
 - [ ] Ember Peaks: 3 levels + boss
-- [ ] Nest hub: shelves, loadout altar, console
-- [ ] First microgame ("Lava Blaster")
+- [x] Nest hub: tower loft room (pixel art), straw nest start point, cartridge shelf, door to the Burning Nave and back. Game now boots into the Nest
+- [x] Interaction: attack button becomes a context button (PLAY, ENTER) at interactables, with a prompt bubble
+- [x] Cartridge console + menu (owned cartridges playable, others show where they are hidden)
+- [x] First microgame "Lava Blaster": 60 s, drag to steer, autofire, 3 lives, best score saved
+- [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch
 - [ ] Android export, test on a real phone, tune touch controls
 

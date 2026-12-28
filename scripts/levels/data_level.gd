@@ -49,6 +49,12 @@ const BRICK := preload("res://assets/tiles/brick.png")
 ## Breakable walls: top-left positions.
 @export var cracked_walls: Array[Vector2] = [Vector2(1100, -48)]
 
+## Doors: [tag, ground position, target scene, target door tag].
+@export var doors: Array = [
+	["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "nave_door"],
+	["nave_end", Vector2(1820, 0), "res://scenes/levels/nest.tscn", "nave_door"],
+]
+
 @export var spawn := Vector2(0, -20)
 
 func _ready() -> void:
@@ -81,9 +87,20 @@ func _ready() -> void:
 		c.item_id = p[1]
 		c.position = p[2]
 		add_child(c)
+	var at := spawn
+	for d in doors:
+		var door := Door.new()
+		door.tag = d[0]
+		door.position = d[1]
+		door.target_scene = d[2]
+		door.target_entry = d[3]
+		add_child(door)
+		if GameState.entry == d[0]:
+			at = d[1] + Vector2(24, -20) # step out beside the door
+	GameState.entry = ""
 	var player: Player = $Player
-	player.global_position = spawn
-	player.spawn_point = spawn
+	player.global_position = at
+	player.spawn_point = at
 
 func _add_platform(r: Rect2) -> void:
 	var body := StaticBody2D.new()

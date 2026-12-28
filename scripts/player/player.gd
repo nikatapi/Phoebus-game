@@ -41,9 +41,12 @@ const MASK_ENEMY := 4
 const MASK_ENEMY_SHOT := 8
 
 signal health_changed(hearts: int, max_hearts: int)
+## Emitted with the Interactable in reach, or null when there is none.
+signal interactable_changed(obj: Interactable)
 signal died
 
 var spawn_point := Vector2.ZERO
+var interactable: Interactable = null
 var facing := 1
 var max_flutters := 1
 
@@ -93,7 +96,12 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("power"):
 			_use_power()
 		if Input.is_action_just_pressed("attack"):
-			_peck()
+			# The attack button doubles as "use" while standing at something.
+			if is_instance_valid(interactable) and is_on_floor():
+				velocity.x = 0.0
+				interactable.interact(self)
+			else:
+				_peck()
 
 	if _dash_time > 0.0:
 		_dash_time -= delta
@@ -234,6 +242,15 @@ func stomp_bounce() -> void:
 func _on_collected(kind: String, _id: String) -> void:
 	if kind == "controller" and GameState.controllers.size() % CONTROLLERS_PER_FEATHER == 0:
 		heal_full() # new feather arrives filled
+
+func set_interactable(obj: Interactable) -> void:
+	interactable = obj
+	interactable_changed.emit(obj)
+
+func clear_interactable(obj: Interactable) -> void:
+	if interactable == obj:
+		interactable = null
+		interactable_changed.emit(null)
 
 func heal_full() -> void:
 	hearts = max_hearts()

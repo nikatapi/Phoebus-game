@@ -45,6 +45,8 @@ func _layout() -> void:
 func _process(_delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
+		if _player and _player.has_signal("interactable_changed"):
+			_player.connect("interactable_changed", _on_interactable_changed)
 	if _player and _player.has_method("power_ready_ratio"):
 		var art: _ButtonArt = _buttons["power"]["art"]
 		art.set_cooldown(_player.call("power_ready_ratio"))
@@ -75,6 +77,20 @@ func _make_button(action: String, icon_name: String, radius: int, text: String, 
 	add_child(btn)
 	_buttons[action] = {"btn": btn, "art": art}
 
+## While Feebus stands at a door or the console, the head-butt button
+## becomes a context button showing what it will do.
+func _on_interactable_changed(obj: Node) -> void:
+	var art: _ButtonArt = _buttons["attack"]["art"]
+	if obj:
+		art.icon = load(UI + "icon_%s.png" % String(obj.get("icon")))
+		art.text = String(obj.get("verb"))
+		art.highlight = true
+	else:
+		art.icon = load(UI + "icon_attack.png")
+		art.text = "HEAD-BUTT"
+		art.highlight = false
+	art.queue_redraw()
+
 func _refresh_power() -> void:
 	var sign_id := GameState.active_sign()
 	var art: _ButtonArt = _buttons["power"]["art"]
@@ -96,6 +112,7 @@ class _ButtonArt extends Node2D:
 	var icon: Texture2D
 	var icon_scale := 2
 	var dim := false
+	var highlight := false
 	var _pressed := false
 	var _cooldown := 1.0
 
@@ -114,6 +131,10 @@ class _ButtonArt extends Node2D:
 			var pos := (-sz / 2.0).round() + Vector2(0, 1 if _pressed else 0)
 			var tint := Color(1, 1, 1, 0.35) if dim else Color.WHITE
 			draw_texture_rect(icon, Rect2(pos, sz), false, tint)
+		if highlight: # pulsing ring: "press me"
+			var a := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 160.0)
+			draw_arc(Vector2.ZERO, radius + 2.0, 0, TAU, 32, Color(1.0, 0.85, 0.35, a), 2.0)
+			queue_redraw()
 		if not dim and _cooldown < 1.0: # recharge ring over the gold rim
 			draw_arc(Vector2.ZERO, radius - 2.5, -PI / 2, -PI / 2 + TAU * _cooldown, 32,
 				Color(0.25, 0.56, 0.84, 0.95), 2.0)

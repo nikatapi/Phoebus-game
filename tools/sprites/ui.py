@@ -40,6 +40,33 @@ def medallion(r, pressed=False):
 PAL = {"x": hexc("efe3c6"), "X": hexc("b8a47a"), "r": hexc("e0602a"), "y": hexc("ffd25a"), "o": INK}
 
 ICONS = {
+    "play": """
+..xx.........
+..xxxx.......
+..xxyyxx.....
+..xxyyyyxx...
+..xxyyyyyyxx.
+..xxyyyyyyyyx
+..xxyyyyyyxx.
+..xxyyyyxx...
+..xxyyxx.....
+..xxxx.......
+..xx.........
+""",
+    "door": """
+....xxxxx....
+..xxyyyyyxx..
+.xyyyyyyyyyx.
+.xyyxyyyxyyx.
+xyyyxyyyxyyyx
+xyyyxyyyxyyyx
+xyyyxyyyxxyyx
+xyyyxyyyxxyyx
+xyyyxyyyxyyyx
+xyyyxyyyxyyyx
+xyyyxyyyxyyyx
+xxxxxxxxxxxxx
+""",
     "left": """
 ......xx
 .....xxx

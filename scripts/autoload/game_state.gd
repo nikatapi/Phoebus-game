@@ -15,9 +15,30 @@ var active_slot := 0
 var cartridges: Array[String] = []
 var cds: Array[String] = []
 var controllers: Array[String] = []
+var microgame_best := {} # cartridge id -> best score
+
+## Door tag the next scene should place Feebus at ("" = the scene's default).
+var entry := ""
 
 func _ready() -> void:
 	load_game()
+
+# --- Scene routing -----------------------------------------------------------
+
+func go_to(scene_path: String, entry_tag := "") -> void:
+	entry = entry_tag
+	get_tree().paused = false
+	get_tree().change_scene_to_file(scene_path)
+
+# --- Microgames ---------------------------------------------------------------
+
+## Returns true when the score is a new best.
+func record_score(cart_id: String, score: int) -> bool:
+	if score <= int(microgame_best.get(cart_id, 0)):
+		return false
+	microgame_best[cart_id] = score
+	save_game()
+	return true
 
 # --- Collection -------------------------------------------------------------
 
@@ -80,13 +101,14 @@ func is_birth_sign(id: String) -> bool:
 
 func save_game() -> void:
 	var data := {
-		"version": 2,
+		"version": 3,
 		"birth_sign": birth_sign,
 		"unlocked_signs": unlocked_signs,
 		"equipped": equipped,
 		"cartridges": cartridges,
 		"cds": cds,
 		"controllers": controllers,
+		"microgame_best": microgame_best,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -109,6 +131,8 @@ func load_game() -> void:
 	cartridges.assign(data.get("cartridges", []))
 	cds.assign(data.get("cds", []))
 	controllers.assign(data.get("controllers", []))
+	var best = data.get("microgame_best", {})
+	microgame_best = best if typeof(best) == TYPE_DICTIONARY else {}
 
 func reset_progress() -> void:
 	birth_sign = ""
@@ -118,5 +142,6 @@ func reset_progress() -> void:
 	cartridges.clear()
 	cds.clear()
 	controllers.clear()
+	microgame_best.clear()
 	save_game()
 	loadout_changed.emit()

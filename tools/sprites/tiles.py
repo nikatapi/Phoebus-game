@@ -89,10 +89,39 @@ def cracked_wall(w=16, h=48):
             if x + 1 < w: p[x + 1, y] = hexc("ff7a1a") if y % 7 == 0 else hexc("2a1a14")
     return im
 
+WOOD = [hexc("5a3a24"), hexc("4a2e1c"), hexc("6e4a2e"), hexc("2e1c12")]  # base, shade, light, gap
+
+def planks(w=32, h=32, seed=6):
+    """Floorboards seen from the side: horizontal boards with grain and nails."""
+    rnd = random.Random(seed)
+    im = Image.new("RGBA", (w, h), WOOD[0]); p = im.load()
+    for y in range(h):
+        board = y // 8
+        for x in range(w):
+            if y % 8 == 7:
+                p[x, y] = WOOD[3]
+            elif y % 8 == 0:
+                p[x, y] = WOOD[2]
+            elif rnd.random() < 0.18:
+                p[x, y] = WOOD[1]
+        joint = (board * 13) % w
+        if y % 8 != 7:
+            p[joint, y] = WOOD[3]
+    for y in range(3, h, 8):
+        p[(y * 7) % w, y] = hexc("8a8a8a")
+    return im
+
+def plank_top(w=32, h=6):
+    """Polished beam edge on top of a wooden floor."""
+    im = Image.new("RGBA", (w, h), WOOD[2]); p = im.load()
+    for x in range(w):
+        p[x, 0] = hexc("8a6240"); p[x, h - 1] = WOOD[3]; p[x, h - 2] = WOOD[1]
+    return im
+
 if __name__ == "__main__":
     out_dir = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "tiles")
     tiles = {"earth": earth(), "cobble_top": cobble_top(), "slab": slab(), "brick": brick(),
-             "cracked_wall": cracked_wall()}
+             "cracked_wall": cracked_wall(), "planks": planks(), "plank_top": plank_top()}
     for n, im in tiles.items():
         im.save(os.path.join(out_dir, f"{n}.png"))
     if len(sys.argv) > 1:

@@ -17,7 +17,8 @@ A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird wit
 - **Level-based**, chosen from a world map. Levels run 3 to 6 minutes.
 - **Zodiac powers are permanent unlocks.** The player equips **two** at a time and swaps the active one with a button. Loadouts change at the Nest.
 - Earlier levels contain sign-gated secrets (cracked walls for Aries, weak floors for Taurus, hook points for Scorpio, etc.). Revisiting with the right loadout is the main replay loop.
-- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar.
+- **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door to the Burning Nave. Every level has doors back to the Nest.
+- **Interacting** uses no extra button. Standing at a door or the console shows a prompt bubble, and the head-butt button turns into a context button ("PLAY", "ENTER") with a pulsing ring. Keys and pads use the attack button the same way.
 
 ## 4. Character
 
@@ -76,7 +77,7 @@ Enemy families are reptiles throughout (snakes, dragons, lizards), recoloured an
 
 ## 7. Collectibles
 
-**Cartridges** (about 3 per world, 12 total). Each unlocks a 1 to 3 minute microgame at the Nest console, in a distinct retro style. All titles are invented parodies (e.g. "Lava Blaster"). No real game names, console shapes copied from real hardware, or logos.
+**Cartridges** (about 3 per world, 12 total). Each unlocks a 1 to 3 minute microgame at the Nest console, in a distinct retro style. Microgames must be one-thumb or drag controls, since the platforming buttons are hidden. The console menu lists every cartridge; undiscovered ones show "???" and the world they are hidden in. First microgame, **Lava Blaster**: a 60-second shooter on a 4-shade green screen. Drag to steer, the ship fires on its own, a drop that lands or hits the ship costs one of 3 lives, best score saved. All titles are invented parodies (e.g. "Lava Blaster"). No real game names, console shapes copied from real hardware, or logos.
 
 **CDs** (common, 6 to 10 per level). Silver discs along the main path that reward exploring; every 10 unlock a soundtrack track or lore note on the Nest jukebox.
 
