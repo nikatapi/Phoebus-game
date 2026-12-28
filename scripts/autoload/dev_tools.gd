@@ -263,6 +263,12 @@ func _selftest_crypt() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(_scene_is(CRYPT), "nest door leads to the Drowned Crypt")
 	_check(_music_is("crypt"), "the Drowned Crypt plays its track")
+	var m := get_node("/root/Music")
+	m.call("play", "nest")
+	await get_tree().create_timer(0.3).timeout
+	m.call("play", "crypt")
+	await get_tree().create_timer(1.2).timeout # past every pending fade
+	_check(_music_is("crypt"), "quick track changes never silence the music")
 	p = get_tree().get_first_node_in_group("player")
 	if p == null:
 		return

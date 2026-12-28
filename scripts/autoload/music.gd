@@ -19,6 +19,7 @@ const SILENT_DB := -40.0
 var current := ""
 var _players: Array[AudioStreamPlayer] = []
 var _active := 0
+var _tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # keeps playing while menus pause the game
@@ -36,6 +37,10 @@ func play(track: String) -> void:
 	if track == current or not TRACKS.has(track):
 		return
 	current = track
+	# Cancel a fade still in progress: its pending stop() would otherwise
+	# silence the player we are about to reuse (quick Nave -> Nest -> Crypt).
+	if _tween and _tween.is_valid():
+		_tween.kill()
 	var stream: AudioStreamOggVorbis = load(TRACKS[track])
 	stream.loop = true
 	var old := _players[_active]
@@ -44,18 +49,20 @@ func play(track: String) -> void:
 	new.stream = stream
 	new.volume_db = SILENT_DB
 	new.play()
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(new, "volume_db", VOLUME_DB, FADE).set_trans(Tween.TRANS_SINE)
+	_tween = create_tween().set_parallel(true)
+	_tween.tween_property(new, "volume_db", VOLUME_DB, FADE).set_trans(Tween.TRANS_SINE)
 	if old.playing:
-		tw.tween_property(old, "volume_db", SILENT_DB, FADE).set_trans(Tween.TRANS_SINE)
-		tw.chain().tween_callback(old.stop)
+		_tween.tween_property(old, "volume_db", SILENT_DB, FADE).set_trans(Tween.TRANS_SINE)
+		_tween.chain().tween_callback(old.stop)
 
 ## Fade out to silence (microgames have none yet).
 func stop() -> void:
 	if current == "":
 		return
 	current = ""
+	if _tween and _tween.is_valid():
+		_tween.kill()
 	var p := _players[_active]
-	var tw := create_tween()
-	tw.tween_property(p, "volume_db", SILENT_DB, FADE)
-	tw.tween_callback(p.stop)
+	_tween = create_tween()
+	_tween.tween_property(p, "volume_db", SILENT_DB, FADE)
+	_tween.tween_callback(p.stop)
