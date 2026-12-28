@@ -74,6 +74,10 @@ jobs:
 
       - name: Import project and check scripts
         run: |
+          # First import creates .godot/ and imports assets; scripts parsed
+          # mid-import can log spurious preload errors. Only the second,
+          # clean import and the run are checked.
+          ~/godot/godot --headless --import > first_import.log 2>&1 || true
           ~/godot/godot --headless --import 2>&1 | tee import.log
           # Boot the main scene for a few seconds to surface runtime errors.
           timeout 60 ~/godot/godot --headless --quit-after 300 2>&1 | tee run.log || true

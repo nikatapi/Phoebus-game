@@ -20,10 +20,12 @@ func _run(xs: Array[float], dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	await get_tree().create_timer(1.0).timeout
 	for i in xs.size():
-		var p := get_tree().get_first_node_in_group("player") as Player
+		# Untyped on purpose: an autoload must not reference game classes that
+		# preload textures, or a fresh --import parses them before the PNGs exist.
+		var p: Node2D = get_tree().get_first_node_in_group("player")
 		if p:
 			p.global_position = Vector2(xs[i], -30)
-			p.spawn_point = p.global_position
+			p.set("spawn_point", p.global_position)
 		await get_tree().create_timer(1.6).timeout
 		var img := get_viewport().get_texture().get_image()
 		var path := "%s/shot_%d.png" % [dir, i]
