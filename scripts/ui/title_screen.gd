@@ -142,7 +142,7 @@ func _layout_menu(vis: Vector2) -> void:
 	var w := 132.0
 	var gap := 16.0
 	var total := w * _buttons.size() + gap * (_buttons.size() - 1)
-	var x := round(vis.x / 2.0 - total / 2.0)
+	var x := roundf(vis.x / 2.0 - total / 2.0)
 	for b in _buttons:
 		b.size = Vector2(w, 30)
 		b.position = Vector2(x, Screen.safe_rect(get_viewport()).end.y - 39)
