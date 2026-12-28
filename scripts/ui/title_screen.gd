@@ -56,15 +56,15 @@ func _ready() -> void:
 
 	_ground = Node2D.new()
 	add_child(_ground)
-	for i in 7: # motes behind the glass: smaller and dimmer
-		_add_mote(2.0, Color(0.55, 0.6, 0.65), i)
+	for i in 5: # motes behind the glass: smaller and dimmer
+		_add_mote(2.0, Color(0.5, 0.55, 0.62), i, 0.36, 0.7)
 	_glass = _sprite(GLASS)
 	_drums = _sprite(DRUMS)
 	_feebus = Sheets.sprite(POSE, Vector2i(40, 48), [["pose", 2, 1.4, true]], true)
 	_feebus.scale = Vector2(ART_SCALE, ART_SCALE)
 	add_child(_feebus)
-	for i in 4: # motes in front
-		_add_mote(3.0, Color.WHITE, i + 7)
+	for i in 3: # motes in front, kept below the logo so the title stays readable
+		_add_mote(3.0, Color.WHITE, i + 7, 0.42, 0.68)
 	_logo = _sprite(LOGO, 1.0)
 
 	_ui = CanvasLayer.new()
@@ -87,7 +87,7 @@ func _sprite(tex: Texture2D, s := ART_SCALE) -> Sprite2D:
 	add_child(sp)
 	return sp
 
-func _add_mote(s: float, tint: Color, i: int) -> void:
+func _add_mote(s: float, tint: Color, i: int, y_from: float, y_to: float) -> void:
 	var m := Sheets.sprite(MOTE, Vector2i(20, 20), [["float", 4, 6, true]], false)
 	m.scale = Vector2(s, s)
 	m.modulate = tint
@@ -95,7 +95,7 @@ func _add_mote(s: float, tint: Color, i: int) -> void:
 	add_child(m)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7 + i * 31
-	_motes.append([m, Vector2(rng.randf(), rng.randf_range(0.18, 0.7)), rng.randf() * TAU,
+	_motes.append([m, Vector2(rng.randf(), rng.randf_range(y_from, y_to)), rng.randf() * TAU,
 		rng.randf_range(0.5, 1.1), rng.randf_range(10, 26), rng.randf_range(6, 16) * (1 if i % 2 else -1)])
 
 # --- Layout: everything anchors to the screen edges and the ground line ----------
