@@ -22,7 +22,8 @@ const DASH_COOLDOWN := 0.45
 
 const KILL_Y := 600.0
 
-const MAX_HEARTS := 3
+const BASE_HEARTS := 3
+const CONTROLLERS_PER_FEATHER := 3
 const INVULN_TIME := 1.0
 const HURT_LOCK := 0.25
 const KNOCKBACK := Vector2(170, -190)
@@ -30,7 +31,9 @@ const STOMP_BOUNCE := -260.0
 
 const PECK_TIME := 0.12
 const PECK_COOLDOWN := 0.28
-const PECK_RANGE := Vector2(22, 14)
+## Tall enough to reach from head height down to the ground, so low
+## enemies (serpents, salamanders) are hit as well as tall ones.
+const PECK_RANGE := Vector2(24, 24)
 
 ## Physics layers: 1 world, 2 player, 3 enemies, 4 enemy projectiles.
 const MASK_WORLD := 1
@@ -51,13 +54,19 @@ var _gliding := false
 var _dash_time := 0.0
 var _dash_cooldown := 0.0
 
-var hearts := MAX_HEARTS
+var hearts := BASE_HEARTS
 var _invuln := 0.0
 var _hurt_lock := 0.0
 var _peck_time := 0.0
 var _peck_cooldown := 0.0
 
+## Every few controllers collected adds a feather (hit point).
+func max_hearts() -> int:
+	return BASE_HEARTS + GameState.controllers.size() / CONTROLLERS_PER_FEATHER
+
 func _ready() -> void:
+	hearts = max_hearts()
+	GameState.collected.connect(_on_collected)
 	spawn_point = global_position
 	_build_sprite()
 	collision_layer = 2
@@ -169,7 +178,7 @@ func _peck() -> void:
 		return
 	_peck_cooldown = PECK_COOLDOWN
 	_peck_time = PECK_TIME
-	_hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -16), PECK_RANGE,
+	_hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -PECK_RANGE.y / 2.0), PECK_RANGE,
 		MASK_ENEMY | MASK_ENEMY_SHOT, 1)
 
 func _hit_in_front(offset: Vector2, size: Vector2, mask: int, damage: int) -> void:
@@ -207,7 +216,7 @@ func take_damage(amount: int, from: Vector2) -> bool:
 	if _invuln > 0.0 or is_dashing() or hearts <= 0:
 		return false
 	hearts = maxi(hearts - amount, 0)
-	health_changed.emit(hearts, MAX_HEARTS)
+	health_changed.emit(hearts, max_hearts())
 	if hearts == 0:
 		_die()
 		return true
@@ -222,9 +231,13 @@ func stomp_bounce() -> void:
 	velocity.y = STOMP_BOUNCE
 	_flutters = max_flutters # reward: stomping refreshes the flutter
 
+func _on_collected(kind: String, _id: String) -> void:
+	if kind == "controller" and GameState.controllers.size() % CONTROLLERS_PER_FEATHER == 0:
+		heal_full() # new feather arrives filled
+
 func heal_full() -> void:
-	hearts = MAX_HEARTS
-	health_changed.emit(hearts, MAX_HEARTS)
+	hearts = max_hearts()
+	health_changed.emit(hearts, max_hearts())
 
 func _fell_in_pit() -> void:
 	# A pit costs one heart and returns you to the last checkpoint.
@@ -232,7 +245,7 @@ func _fell_in_pit() -> void:
 	if hearts == 0:
 		_die()
 		return
-	health_changed.emit(hearts, MAX_HEARTS)
+	health_changed.emit(hearts, max_hearts())
 	_reset_to_checkpoint()
 	_invuln = INVULN_TIME
 

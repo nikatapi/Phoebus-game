@@ -14,7 +14,7 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 - `scripts/ui/` HUD and touch controls. Touch buttons fire normal input actions; gameplay never reads touch directly.
 
 ## Physics layers
-1 world, 2 player, 3 enemies (value 4), 4 enemy projectiles (value 8). Player and enemies do not block each other; contact is via the enemy's Area2D hurtbox.
+1 world, 2 player, 3 enemies (value 4), 4 enemy projectiles (value 8). Player and enemies do not block each other; contact is via the enemy's Area2D hurtbox. Every Area2D that reacts to the player must set `collision_mask = 2` explicitly (the default, 1, is the world).
 
 ## Conventions
 - Call duck-typed hooks with `obj.call("hurt", ...)` so typed code compiles.
@@ -25,4 +25,4 @@ Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the 
 - New mechanics must be playable with the touch layout in GDD section 8.
 
 ## Verification
-The cloud sandbox cannot run the Godot binary. Instead, `.github/workflows/android.yml` runs on every push: it imports the project, boots the main scene headless for 300 frames, fails on any script error, captures in-game screenshots under xvfb (`screenshots` artifact, via `scripts/autoload/dev_tools.gd`), then exports a debug APK as the `feebus-debug-apk` artifact. Look at the screenshots after visual changes. After pushing, check the run with `gh api repos/nikatapi/Phoebus-game/actions/runs?head_sha=<sha>` and read failed job logs.
+The cloud sandbox cannot run the Godot binary. Instead, `.github/workflows/android.yml` runs on every push: it imports the project, boots the main scene headless for 300 frames, fails on any script error, runs the gameplay self-test (`++ --selftest` in `dev_tools.gd`: head-butt kills each enemy type, each collectible kind is picked up; add a check there when you add an enemy, pickup or interaction), captures in-game screenshots under xvfb (`screenshots` artifact, via `scripts/autoload/dev_tools.gd`), then exports a debug APK as the `feebus-debug-apk` artifact. Look at the screenshots after visual changes. After pushing, check the run with `gh api repos/nikatapi/Phoebus-game/actions/runs?head_sha=<sha>` and read failed job logs.

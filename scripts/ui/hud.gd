@@ -15,6 +15,7 @@ const MANA := Color("3f8fd6")
 var _player: Player
 var _top_left: _TopLeft
 var _counter: _Counter
+var _toast: _Toast
 
 func _ready() -> void:
 	layer = 5
@@ -24,15 +25,17 @@ func _ready() -> void:
 	add_child(_top_left)
 	_counter = _Counter.new()
 	add_child(_counter)
+	_toast = _Toast.new()
+	add_child(_toast)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 
-	GameState.collected.connect(func(_k, _i): _refresh())
+	GameState.collected.connect(_on_collected)
 	GameState.loadout_changed.connect(_refresh)
 	_player = get_tree().get_first_node_in_group("player") as Player
 	if _player:
 		_player.health_changed.connect(func(h, m): _top_left.set_health(h, m))
-		_top_left.set_health(_player.hearts, Player.MAX_HEARTS)
+		_top_left.set_health(_player.hearts, _player.max_hearts())
 	_refresh()
 
 ## Anchor to the safe area: portrait block top-left, counter top-right.
@@ -40,7 +43,26 @@ func _layout() -> void:
 	var safe := Screen.safe_rect(get_viewport())
 	_top_left.position = safe.position
 	_counter.position = Vector2(safe.end.x - 160, safe.position.y + 8)
+	_toast.position = Vector2(round(safe.get_center().x), safe.position.y + 58)
 
+## Rare finds get a short message saying what they are and what they do.
+func _on_collected(kind: String, id: String) -> void:
+	_refresh()
+	match kind:
+		"cartridge":
+			_toast.show_message("CARTRIDGE: " + id.trim_prefix("cart_").replace("_", " ").to_upper(),
+				"Added to your collection")
+		"controller":
+			var n := GameState.controllers.size()
+			var per := Player.CONTROLLERS_PER_FEATHER
+			if n % per == 0:
+				_toast.show_message("NEW FEATHER!", "+1 hit point for collecting %d controllers" % per)
+			else:
+				_toast.show_message("CONTROLLER  %d/%d" % [n % per, per], "Collect %d for a new feather" % per)
+		"zodiac":
+			var d: Dictionary = Zodiac.SIGNS.get(id, {})
+			_toast.show_message("%s: %s" % [String(d.get("name", id)).to_upper(), String(d.get("power", "")).to_upper()],
+				String(d.get("desc", "")) + " Use the power button.")
 func _process(_delta: float) -> void:
 	if _player:
 		_top_left.set_power(_player.power_ready_ratio())
@@ -136,3 +158,35 @@ class _Counter extends Control:
 			x += cell.x * 0.75 + 20
 		draw_string(font, Vector2(118, 15), season.substr(0, 3).to_upper(),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
+
+class _Toast extends Control:
+	const HOLD := 2.6
+	const FADE := 0.5
+	var title := ""
+	var line := ""
+	var _t := 0.0
+
+	func show_message(t: String, l: String) -> void:
+		title = t
+		line = l
+		_t = HOLD + FADE
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		if _t > 0.0:
+			_t -= delta
+			queue_redraw()
+
+	func _draw() -> void:
+		if _t <= 0.0:
+			return
+		var a := clampf(_t / FADE, 0.0, 1.0)
+		modulate.a = a
+		var font := ThemeDB.fallback_font
+		var w := maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x,
+			font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 20.0
+		var r := Rect2(Vector2(-w / 2.0, 0), Vector2(w, 30)).abs()
+		r.position = r.position.round()
+		Hud.gilded_frame(self, r)
+		draw_string(font, Vector2(r.position.x, 13), title, HORIZONTAL_ALIGNMENT_CENTER, w, 11, GOLD)
+		draw_string(font, Vector2(r.position.x, 25), line, HORIZONTAL_ALIGNMENT_CENTER, w, 8, Color("e8dcc0"))

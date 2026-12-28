@@ -20,6 +20,9 @@ func _ready() -> void:
 		queue_free()
 		return
 	_base_y = position.y
+	# Only the player (physics layer 2) can pick things up.
+	collision_layer = 0
+	collision_mask = 2
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = 10.0
@@ -36,10 +39,18 @@ func _process(delta: float) -> void:
 	if kind == "zodiac":
 		queue_redraw()
 
+const POP_TEXT := {"cartridge": "CARTRIDGE!", "cd": "+1 CD", "controller": "CONTROLLER!", "zodiac": "NEW POWER!"}
+
 func _on_body_entered(body: Node) -> void:
-	if body.is_in_group("player"):
-		GameState.collect(kind, item_id)
-		queue_free()
+	if not body.is_in_group("player"):
+		return
+	set_deferred("monitoring", false)
+	var pop := PickupPop.new()
+	pop.text = POP_TEXT.get(kind, "+1")
+	pop.position = position
+	get_parent().add_child(pop)
+	GameState.collect(kind, item_id)
+	queue_free()
 
 func _draw() -> void:
 	if kind != "zodiac":

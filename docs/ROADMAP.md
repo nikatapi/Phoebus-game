@@ -21,7 +21,11 @@
 - [x] Touch buttons: gilded medallions with action icons and labels; power shows zodiac glyph, power name and cooldown ring; swap hidden until 2 signs
 - [x] Adapts to any aspect ratio: expand stretch, safe-area anchored HUD and buttons, backdrop tiles to any width; CI screenshots at 16:9, 20:9, 4:3
 - [x] CI captures in-game screenshots (xvfb) as the `screenshots` artifact
-- [ ] Controllers grant +1 feather per 3; CD jukebox at the Nest
+- [x] Fix: pickups now detect the player (layer mask); pop + label feedback, toast for cartridges, controllers and zodiac signs
+- [x] Fix: head-butt hitbox reaches the ground, so serpents and salamanders can be hit
+- [x] Controllers grant +1 feather per 3
+- [x] CI gameplay self-test: head-butt kills each enemy type, every collectible kind is picked up
+- [ ] CD jukebox and cartridge console at the Nest
 - [x] Peck attack, hearts, damage + knockback, checkpoints, pits cost a heart
 - [x] Two enemy types: Ember Slug (walker), Kiln Crab (shooter); stomp, peck, dash all hurt
 - [ ] Leo Roar, Sagittarius Arrow
