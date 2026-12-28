@@ -11,7 +11,8 @@
 
 ## M1: Vertical slice
 - [x] Gothic placeholder pass: parallax ruins backdrop, stone palette, bearded-head Feebus, gilded HUD (portrait, health/power bars, feathers)
-- [ ] Feebus sprite sheet (idle, run, jump, glide, attack, hurt) and HUD portrait asset
+- [x] HUD portrait (36 px, from owner-approved photo)
+- [ ] Feebus sprite sheet (idle, run, jump, glide, attack, hurt)
 - [x] Peck attack, hearts, damage + knockback, checkpoints, pits cost a heart
 - [x] Two enemy types: Ember Slug (walker), Kiln Crab (shooter); stomp, peck, dash all hurt
 - [ ] Leo Roar, Sagittarius Arrow
