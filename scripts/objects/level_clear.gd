@@ -70,7 +70,7 @@ class _Art extends Control:
 		var vis := Screen.visible_size(get_viewport())
 		var safe := Screen.safe_rect(get_viewport())
 		var t := c._t
-		var centre := Vector2(vis.x / 2.0, safe.position.y + vis.y * 0.3)
+		var centre := Vector2(vis.x / 2.0, safe.position.y + vis.y * 0.2)
 		# falling gold stars over the whole screen
 		for s in _stars:
 			var y := fmod(-20.0 + t * float(s[1]) + float(s[2]) * 40.0, vis.y + 20.0)

@@ -59,6 +59,7 @@ func interact(player: Player) -> void:
 		return
 	_leaving = true
 	if celebrate:
+		_bubble.visible = false # keep the twirling Lasso in view
 		var level := get_tree().current_scene
 		var name_text := String(level.get("level_name")) if level.get("level_name") != null else ""
 		await LevelClear.celebrate(player, name_text.trim_prefix("THE "))
