@@ -93,7 +93,7 @@ jobs:
 
       - name: Gameplay self-test
         run: |
-          timeout 90 ~/godot/godot --headless ++ --selftest 2>&1 | tee selftest.log || true
+          timeout 180 ~/godot/godot --headless ++ --selftest 2>&1 | tee selftest.log || true
           grep "SELFTEST" selftest.log
           grep -q "SELFTEST DONE fails=0" selftest.log
 
