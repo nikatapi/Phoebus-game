@@ -191,7 +191,7 @@ def icon(name):
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "ui")
     made = []
-    for r in (17, 26, 32):
+    for r in (17, 26, 32, 38):
         for pressed in (False, True):
             im = medallion(r, pressed)
             n = f"btn_{r}{'_pressed' if pressed else ''}.png"

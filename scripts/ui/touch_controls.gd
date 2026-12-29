@@ -14,9 +14,13 @@ const LABEL_OUTLINE := Color("1a1012")
 # action, icon, anchor corner, offset from that corner of the safe area,
 # radius, label, icon scale. Anchoring keeps thumbs on the same spots on
 # any aspect ratio.
+# The movement pair is the largest (the thumb rests there all game) and
+# their touch areas are tall rectangles that meet in the middle, so a thumb
+# that drifts between, above or below the medallions still steers.
+const MOVE_AREA := Vector2(92, 140)
 const LAYOUT := [
-	["move_left", "left", "bottom_left", Vector2(52, -54), 26, "", 2],
-	["move_right", "right", "bottom_left", Vector2(124, -54), 26, "", 2],
+	["move_left", "left", "bottom_left", Vector2(58, -62), 38, "", 3],
+	["move_right", "right", "bottom_left", Vector2(150, -62), 38, "", 3],
 	["jump", "jump", "bottom_right", Vector2(-54, -62), 32, "JUMP", 2],
 	["attack", "attack", "bottom_right", Vector2(-132, -44), 26, "HEAD-BUTT", 2],
 	["power", "star", "bottom_right", Vector2(-110, -118), 26, "POWER", 2],
@@ -70,9 +74,14 @@ func _make_button(action: String, icon_name: String, radius: int, text: String, 
 	btn.action = action
 	btn.passby_press = action.begins_with("move_") # slide thumb between left/right
 	btn.visibility_mode = TouchScreenButton.VISIBILITY_TOUCHSCREEN_ONLY
-	var circle := CircleShape2D.new()
-	circle.radius = radius * 1.25 # hit area larger than the drawn button
-	btn.shape = circle
+	if action.begins_with("move_"):
+		var rect := RectangleShape2D.new()
+		rect.size = MOVE_AREA
+		btn.shape = rect
+	else:
+		var circle := CircleShape2D.new()
+		circle.radius = radius * 1.25 # hit area larger than the drawn button
+		btn.shape = circle
 	btn.shape_centered = true
 
 	var art := _ButtonArt.new()

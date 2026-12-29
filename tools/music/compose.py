@@ -3,9 +3,10 @@ rendered with a tiny synth. Run: python3 tools/music/compose.py [track ...]
 Writes assets/music/<track>.ogg (mono 32 kHz Vorbis), each a seamless loop.
 
 Tracks: title (C minor, heroic-gothic), nest (A minor waltz, harpsichord),
-nave (D minor, driving organ and drums), crypt (E minor, slow, echoing bells),
-stage (E minor rock: overdriven power chords, pulse lead, rock beat),
-backbeat (the Backbeat microgame's backing: no drums, the player adds them).
+backbeat (the Backbeat microgame's backing: no drums, the player adds them),
+and one 80s synth-pop track per stage: nave (D minor anthem), catacombs (E
+minor new wave), spires (A minor italo-disco), crypt (half-time ballad),
+stage (arena pop-rock in E).
 Notation: "E5:1" = note and length in beats, "r:1" = rest, "A3+C4+E4:2" = chord.
 Needs numpy and ffmpeg with libvorbis.
 """
@@ -215,37 +216,6 @@ def nest():
             pulse, 0.13, duty=0.25)
     return tr
 
-def nave():
-    """Burning Nave: organ chords, driving bass, drums, bright lead."""
-    prog = "Dm Bb C A Dm Bb Gm A Dm F C Dm Bb C A A".split()
-    tr = Track(132, 4, 16)
-    tr.line(chords_line(prog, 4), organ, 0.09)
-    tr.line(bass_line(prog, ["r", "r", "o", "r", "r", "r", "o", "f"], 0.5), tri, 0.30)
-    tr.hits("x.s.xxs.", kick, 0.55, 0.5, 16, 4)
-    tr.hits("..x...x.", snare, 0.30, 0.5, 16, 4)
-    tr.hits("xxxxxxxx", hat, 0.07, 0.5, 16, 4)
-    tr.line("""D5:1 F5:1 A5:1.5 G5:0.5  F5:1 D5:1 Bb4:2  C5:1 E5:1 G5:1.5 F5:0.5  E5:2 C#5:1 A4:1
-               D5:0.5 E5:0.5 F5:1 A5:1 D6:1  C6:1 Bb5:1 F5:2  G5:1 Bb5:1 D5:1 G5:1  A5:1.5 G5:0.5 F5:1 E5:1
-               D5:2 A4:1 D5:1  C5:1 F5:1 A5:2  G5:1 E5:1 C5:1 E5:1  F5:2 D5:2
-               F5:1 Bb5:1 D6:1.5 C6:0.5  Bb5:1 A5:1 G5:2  A5:1 E5:1 C#5:1 E5:1  A5:3 r:1""",
-            pulse, 0.14, duty=0.5)
-    return tr
-
-def crypt():
-    """Drowned Crypt: slow plucked arpeggios and bells through a long echo, drips."""
-    prog = "Em C Am B Em G C B Am Em C B Am C B B".split()
-    tr = Track(76, 4, 16)
-    tr.line(arp_line(prog, [0, 1, 2, 3, 4, 3, 2, 1], 0.5), pluck, 0.12, tau=0.45)
-    tr.line(bass_line(prog, ["r"], 4), tri, 0.28)
-    tr.line("""B4:2 G4:2  E5:3 r:1  C5:2 A4:2  D#5:3 r:1
-               B4:1 E5:1 G5:2  F#5:1 D5:1 B4:2  E5:2 G5:2  F#5:3 r:1
-               A5:2 E5:2  G5:1 F#5:1 E5:2  G5:2 E5:1 C5:1  B4:3 r:1
-               C5:2 E5:2  G5:1 E5:1 C5:2  D#5:2 F#5:2  B4:4""", bell, 0.16)
-    for beat in (6.5, 19.25, 27.75, 41.5, 50.25, 58.5):
-        tr.add(drip(), beat, 0.10)
-    tr.echo(0.75, 0.45, 0.35)
-    return tr
-
 def title():
     """Title: organ and a heroic minor-key lead over a slow beat."""
     prog = "Cm Ab Eb G Cm Fm G G Ab Bb Eb Cm Fm G Cm G".split()
@@ -263,29 +233,6 @@ def title():
     tr.echo(0.5, 0.3, 0.18)
     return tr
 
-def stage():
-    """Concert Stage: palm-muted power chords, a pulse-lead hook, a rock beat."""
-    prog = "Em Em C D Em Em C B Em Em C D Am C B B".split()
-    roots = {"Em": "E2", "C": "C3", "D": "D3", "B": "B2", "Am": "A2"}
-    tr = Track(150, 4, 16)
-    chug = []
-    for c in prog:
-        r = midi(roots[c]); pc = f"{n_name(r)}+{n_name(r + 7)}+{n_name(r + 12)}"
-        chug += [f"{pc}:0.5"] * 6 + [f"{pc}:1"]
-    tr.line(" ".join(chug), guitar, 0.11)
-    tr.line(bass_line(prog, ["r", "r", "r", "r", "r", "r", "o", "r"], 0.5, octave=1), tri, 0.30)
-    tr.hits("x...x.x.", kick, 0.60, 0.5, 16, 4)
-    tr.hits("..x...x.", snare, 0.40, 0.5, 16, 4)
-    tr.hits("xsxsxsxs", hat, 0.09, 0.5, 16, 4)
-    for b in range(0, 16, 4):
-        tr.add(crash(), b * 4, 0.10)
-    tr.line("""E5:1.5 G5:0.5 A5:1 B5:1  B5:1 A5:1 G5:2  E5:1 G5:1 C6:1.5 B5:0.5  A5:2 F#5:2
-               E5:1.5 G5:0.5 A5:1 B5:1  D6:1 B5:1 G5:2  C6:1 B5:1 A5:1 G5:1  F#5:2 D#5:2
-               E5:1 E5:0.5 G5:0.5 B5:1 E6:1  D6:1 B5:1 G5:2  C6:1.5 B5:0.5 A5:1 G5:1  A5:1 B5:1 D6:2
-               C6:1 A5:1 E5:1 A5:1  E6:1 D6:1 C6:2  B5:1 A5:1 G5:1 F#5:1  D#5:2 B4:2""",
-            pulse, 0.12, duty=0.25)
-    return tr
-
 def backbeat():
     """Backbeat microgame backing: bass, keys and a shaker, no kick, snare or
     cymbal (the player plays those). 120 bpm, 24 bars = 48 s, played once.
@@ -301,53 +248,245 @@ def backbeat():
     tr.line("r:8 " + arp_line(prog[2:], [0, 2, 4, 2, 3, 2, 4, 2], 0.5, octave=4), pluck, 0.07)
     return tr
 
-def xylo(f, dur):
-    """Bone xylophone: a hard, short, hollow knock with a woody overtone."""
-    n = int(min(dur, 0.6) * SR); t = np.arange(n) / SR
-    body = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 3.98 * t) * np.exp(-t / 0.02)
-    return body * np.exp(-t / 0.09) * np.clip(t / 0.002, 0, 1)
+# ---------------------------------------------------------------- 80s pop kit
+# The five stages are 80s synth-pop: detuned saw basses and pads, FM electric
+# piano, synth brass, drum machines with gated-reverb snares and handclaps.
 
-def wind_noise(seconds, seed):
-    """A gust of filtered noise swelling and dying, for the Spires."""
-    n = int(seconds * SR); t = np.arange(n) / SR
-    rnd = np.random.default_rng(seed)
-    x = lowpass(highpass(rnd.uniform(-1, 1, n), 0.05), 0.08)
-    swell = np.sin(np.pi * t / seconds) ** 2
-    return x * swell * 6.0
+def saw(f, n, detune=(1.0,)):
+    return sum(2 * (phase(f * d, n) % 1.0) - 1 for d in detune) / len(detune)
+
+def synth_bass(f, dur):
+    """Plucky saw bass: the filter opens on the attack and closes fast."""
+    n = int((dur + 0.04) * SR); t = np.arange(n) / SR
+    w = saw(f, n, (0.996, 1.004))
+    body = lowpass(w, 0.07) * 1.6 + lowpass(w, 0.35) * np.exp(-t / 0.04)
+    return body * env(n, 0.003, 0.08, 0.7, 0.03, int(dur * SR))
+
+def pad(f, dur):
+    """Poly-synth pad: three detuned saws, soft attack, long release."""
+    n = int((dur + 0.35) * SR)
+    w = saw(f, n, (0.993, 1.0, 1.007))
+    return lowpass(w, 0.10) * env(n, 0.09, 0.3, 0.75, 0.3, int(dur * SR))
+
+def ep(f, dur):
+    """FM electric piano: a bell-like tine over a soft body."""
+    n = int((dur + 0.5) * SR); t = np.arange(n) / SR
+    index = 1.6 * np.exp(-t / 0.25)
+    body = np.sin(2 * np.pi * f * t + index * np.sin(2 * np.pi * f * t))
+    tine = 0.25 * np.sin(2 * np.pi * f * 14 * t) * np.exp(-t / 0.03)
+    return (body + tine) * np.exp(-t / 1.0) * env(n, 0.002, 0, 1, 0.2, int(dur * SR) + int(0.3 * SR))
+
+def brass(f, dur):
+    """Synth brass stab: saws with a filter swell."""
+    n = int((dur + 0.1) * SR); t = np.arange(n) / SR
+    w = saw(f, n, (0.995, 1.005))
+    bright = lowpass(w, 0.32)
+    dark = lowpass(w, 0.08)
+    k = np.clip(t / 0.06, 0, 1) * np.exp(-t / 0.25)
+    return (dark * (1 - k) + bright * k) * 1.3 * env(n, 0.01, 0.15, 0.7, 0.08, int(dur * SR))
+
+def lead(f, dur):
+    """Singing lead: saw plus square an octave down, vibrato."""
+    n = int((dur + 0.12) * SR)
+    ph = phase(f, n, vib=0.007, vib_rate=5.8, delay=0.18)
+    w = (2 * (ph % 1.0) - 1) * 0.6 + np.where((ph / 2) % 1.0 < 0.5, 1.0, -1.0) * 0.3
+    return lowpass(w, 0.22) * env(n, 0.012, 0.1, 0.8, 0.1, int(dur * SR))
+
+def arp(f, dur):
+    """Short sequencer blip for the arpeggiator."""
+    n = int((dur + 0.05) * SR); t = np.arange(n) / SR
+    w = saw(f, n, (0.997, 1.003))
+    return lowpass(w, 0.18 + 0.2 * 0.0) * np.exp(-t / 0.09) * env(n, 0.002, 0, 1, 0.03, int(dur * SR))
+
+def chime(f, dur):
+    """Glassy FM bell for the crypt."""
+    n = int((dur + 1.0) * SR); t = np.arange(n) / SR
+    w = np.sin(2 * np.pi * f * t + 2.0 * np.exp(-t / 0.4) * np.sin(2 * np.pi * f * 3.5 * t))
+    return w * np.exp(-t / 0.9)
+
+def kick80(_f=0, _d=0):
+    n = int(0.3 * SR); t = np.arange(n) / SR
+    f = 48 + 140 * np.exp(-t / 0.025)
+    click = highpass(RNG.uniform(-1, 1, n), 0.7) * np.exp(-t / 0.003) * 0.5
+    return np.tanh(1.6 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.12)) + click
+
+def gated_snare(_f=0, _d=0):
+    """The 80s snare: a crack, then a burst of 'room' cut off by a gate."""
+    n = int(0.26 * SR); t = np.arange(n) / SR
+    crack = (np.sin(2 * np.pi * 185 * t) * np.exp(-t / 0.025) * 0.6
+             + highpass(RNG.uniform(-1, 1, n), 0.35) * np.exp(-t / 0.04))
+    room = lowpass(RNG.uniform(-1, 1, n), 0.45)
+    gate = np.clip(1 - (t - 0.17) / 0.03, 0, 1) * np.clip(t / 0.01, 0, 1)
+    return crack + room * gate * 0.7
+
+def clap(_f=0, _d=0):
+    n = int(0.2 * SR); t = np.arange(n) / SR
+    out = np.zeros(n)
+    for k, at in enumerate((0.0, 0.011, 0.022)):
+        s = int(at * SR)
+        burst = highpass(RNG.uniform(-1, 1, n - s), 0.5) * np.exp(-np.arange(n - s) / SR / (0.008 if k < 2 else 0.06))
+        out[s:] += burst
+    return lowpass(out, 0.6)
+
+def hat80(_f=0, _d=0):
+    n = int(0.04 * SR); t = np.arange(n) / SR
+    return highpass(RNG.uniform(-1, 1, n), 0.9) * np.exp(-t / 0.01)
+
+def open_hat(_f=0, _d=0):
+    n = int(0.25 * SR); t = np.arange(n) / SR
+    return highpass(RNG.uniform(-1, 1, n), 0.9) * np.exp(-t / 0.08)
+
+def syn_tom(f=140):
+    n = int(0.35 * SR); t = np.arange(n) / SR
+    fr = f * (1 + 0.9 * np.exp(-t / 0.06))
+    return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / 0.2)
+
+def fill(tr, bar, gain=0.35):
+    """Classic descending synth-tom fill over the last beat of a bar."""
+    for k, f in enumerate((220, 180, 145, 115)):
+        tr.add(syn_tom(f), bar * 4 + 3 + k * 0.25, gain)
+
+def melody(*phrases):
+    return " ".join(phrases)
+
+# ---------------------------------------------------------------- the stages
+def nave():
+    """Burning Nave: a synth-pop anthem in D minor, 124 bpm. Octave-jumping
+    saw bass, poly pads, brass stabs, gated snare on 2 and 4, heroic lead."""
+    prog = "Dm Bb F C Dm Bb F A Gm Bb F C Gm Bb A A".split()
+    tr = Track(124, 4, 16)
+    tr.line(chords_line(prog, 4, octave=4), pad, 0.096)
+    tr.line(bass_line(prog, ["r", "o"] * 4, 0.5, octave=2), synth_bass, 0.132)
+    stabs = []
+    for c in prog:
+        ch = "+".join(n_name(m) for m in triad(c, 4))
+        stabs += ["r:1.5", f"{ch}:0.5", "r:1", f"{ch}:0.5", "r:0.5"]
+    tr.line(" ".join(stabs), brass, 0.105)
+    tr.hits("x.......x.......", kick80, 0.303, 0.25, 16, 4)
+    tr.hits("....x.......x...", gated_snare, 0.33, 0.25, 16, 4)
+    tr.hits("x.x.x.x.x.x.x.x.", hat80, 0.108, 0.25, 16, 4)
+    for b in (7, 15):
+        fill(tr, b)
+    tr.add(crash(), 0, 0.08); tr.add(crash(), 32, 0.08)
+    a = "A4:1 D5:1 F5:1.5 E5:0.5  D5:1 C5:1 D5:2  F5:1 A5:1 G5:1.5 F5:0.5  E5:2 C5:2"
+    b = "A4:1 D5:1 F5:1.5 G5:0.5  A5:1 G5:1 F5:2  E5:1 F5:1 G5:1 A5:1  C#5:4"
+    c = "Bb4:1 D5:1 G5:2  F5:1 D5:1 Bb4:2  A4:1 C5:1 F5:1.5 E5:0.5  E5:2 C5:2"
+    d = "Bb4:1 D5:1 G5:1.5 A5:0.5  Bb5:1 A5:1 G5:2  E5:1 F5:1 G5:1 E5:1  A5:4"
+    tr.line(melody(a, b, c, d), lead, 0.195)
+    tr.echo(0.75, 0.3, 0.18)
+    return tr
 
 def catacombs():
-    """Root Catacombs: a slow bone-xylophone dirge in E Phrygian over a
-    droning bass and a tom heartbeat, with a hollow lead."""
-    prog = "Em F Em Dm Em F G Em Am F Em Dm F G F Em".split()
-    tr = Track(84, 4, 16)
-    tr.line(arp_line(prog, [0, 2, 1, 2, 3, 2, 1, 2], 0.5, octave=4), xylo, 0.20)
-    tr.line(bass_line(prog, ["r", "f"], 2, octave=1), tri, 0.34)
-    for b in range(16):                                    # heartbeat: thump-thump, rest
-        tr.add(tom(70), b * 4, 0.40); tr.add(tom(64), b * 4 + 0.5, 0.28)
-    tr.hits("....x...", hat, 0.04, 0.5, 16, 4)
-    tr.line("""E4:3 F4:1  G4:2 F4:2  E4:4  r:4
-               B4:2 A4:1 G4:1  F4:2 E4:2  D4:3 E4:1  F4:4
-               A4:2 C5:2  B4:1 A4:1 G4:2  F4:2 G4:2  A4:4
-               G4:2 F4:2  E4:1 F4:1 G4:2  F4:2 D4:2  E4:4""", organ, 0.07)
-    tr.echo(0.5, 0.35, 0.22)
+    """Root Catacombs: dark new-wave in E minor, 132 bpm. Driving eighth-note
+    bass, a chorused plucked riff, floor-tom beat, a cool distant lead."""
+    prog = "Em C G D Em C B B Am C Em D Am C B B".split()
+    tr = Track(132, 4, 16)
+    tr.line(bass_line(prog, ["r"] * 8, 0.5, octave=2), synth_bass, 0.115)
+    tr.line(arp_line(prog, [0, 2, 3, 2, 4, 2, 3, 1], 0.5, octave=4), pluck, 0.176, tau=0.2)
+    tr.line(chords_line(prog, 4, octave=3), pad, 0.08)
+    tr.hits("x.....x.x.......", kick80, 0.193, 0.25, 16, 4)
+    tr.hits("....x.......x...", gated_snare, 0.286, 0.25, 16, 4)
+    tr.hits("..x...x...x...x.", hat80, 0.09, 0.25, 16, 4)
+    for b in range(16):                                   # rolling floor tom
+        tr.add(syn_tom(90), b * 4 + 1.5, 0.18); tr.add(syn_tom(90), b * 4 + 3.5, 0.18)
+    for b in (7, 15):
+        fill(tr, b, 0.3)
+    a = "B4:2 G4:1 E4:1  G4:2 A4:2  B4:1.5 D5:0.5 B4:1 A4:1  F#4:4"
+    b = "B4:2 G4:1 E4:1  G4:2 C5:2  B4:2 A4:1 F#4:1  D#4:4"
+    c = "A4:1 C5:1 E5:2  D5:1 C5:1 A4:2  B4:1 G4:1 E4:2  F#4:2 A4:2"
+    d = "A4:1 C5:1 E5:1.5 F#5:0.5  G5:2 E5:2  F#5:2 D#5:1 B4:1  B4:4"
+    tr.line(melody(a, b, c, d), lead, 0.215)
+    tr.echo(0.5, 0.35, 0.2)
     return tr
 
 def spires():
-    """Bell Spires: a brisk waltz of peals over an organ pad, a running
-    pulse bass and gusts of wind."""
-    prog = "D Bm G A D F#m G A Bm G D A G A D D".split()
-    tr = Track(120, 3, 16)
-    tr.line(chords_line(prog, 3, octave=4), organ, 0.06)
-    tr.line(bass_line(prog, ["r", "f", "o"], 1, octave=2), pulse, 0.12, duty=0.5)
-    tr.line(arp_line(prog, [3, 4, 5, 4, 3, 2], 0.5, octave=4), bell, 0.08)
-    tr.line("""A5:2 F#5:1  D6:2 A5:1  B5:1.5 A5:0.5 G5:1  A5:3
-               F#5:2 E5:1  D5:1 F#5:1 A5:1  B5:2 G5:1  E5:3
-               F#5:1 G5:1 A5:1  B5:2 D6:1  A5:1.5 G5:0.5 F#5:1  E5:3
-               G5:2 B5:1  A5:2 E5:1  F#5:1 E5:1 D5:1  D5:3""", pulse, 0.11, duty=0.25)
-    for k, beat in enumerate((4, 17, 29, 40)):
-        tr.add(wind_noise(3.0, k), beat, 0.06)
-    tr.echo(1.0, 0.3, 0.2)
+    """Bell Spires: bright italo-disco in A minor, 120 bpm. Four on the
+    floor, offbeat octave bass, a sixteenth-note arpeggiator, claps, open
+    hats, a soaring lead with echo and FM bells on top."""
+    prog = "Am F C G Am F C E F G Em Am Dm F E E".split()
+    tr = Track(120, 4, 16)
+    tr.line(bass_line(prog, ["r", "o"] * 4, 0.5, octave=2), synth_bass, 0.106)
+    tr.line(arp_line(prog, [0, 1, 2, 3, 4, 3, 2, 1] * 2, 0.25, octave=4), arp, 0.125)
+    tr.line(chords_line(prog, 4, octave=4), pad, 0.08)
+    tr.hits("x...x...x...x...", kick80, 0.212, 0.25, 16, 4)
+    tr.hits("....x.......x...", clap, 0.286, 0.25, 16, 4)
+    tr.hits("..x...x...x...x.", open_hat, 0.096, 0.25, 16, 4)
+    tr.hits("x.x.x.x.x.x.x.x.", hat80, 0.072, 0.25, 16, 4)
+    for b in (7, 15):
+        fill(tr, b, 0.28)
+    a = "E5:1.5 C5:0.5 A4:1 C5:1  F5:2 E5:1 C5:1  G5:1.5 E5:0.5 C5:1 E5:1  D5:4"
+    b = "E5:1.5 C5:0.5 A4:1 C5:1  F5:2 A5:1 F5:1  E5:1 G5:1 C6:1.5 B5:0.5  G#5:4"
+    c = "A5:1.5 G5:0.5 F5:1 A5:1  B5:1.5 A5:0.5 G5:2  E5:1 G5:1 B5:1 C6:1  A5:4"
+    d = "D6:1.5 C6:0.5 A5:1 F5:1  A5:1.5 G5:0.5 F5:2  E5:1 G#5:1 B5:1 D6:1  E6:2 B5:2"
+    tr.line(melody(a, b, c, d), lead, 0.225)
+    tr.line(" ".join(f"r:3 {x}:1 r:3 {y}:1" for x, y in
+            (("E6", "A6"), ("E6", "G6"), ("E6", "A6"), ("G#6", "B6"),
+             ("A6", "C7"), ("G6", "E6"), ("A6", "F6"), ("G#6", "E6"))), chime, 0.075)
+    tr.echo(0.75, 0.35, 0.2)
     return tr
+
+def crypt():
+    """Drowned Crypt: a misty 80s ballad in C major / A minor, 92 bpm, half-
+    time. FM electric piano chords, a fretless-style bass, huge gated snare
+    on beat 3, airy pad, glass-chime lead through a long echo, drips."""
+    prog = "Am F C G Am F G G F G Em Am F G C E".split()
+    tr = Track(92, 4, 16)
+    eps = []
+    for c in prog:
+        ch = "+".join(n_name(m) for m in triad(c, 4))
+        eps += [f"{ch}:1.5", f"{ch}:1", f"{ch}:1.5"]
+    tr.line(" ".join(eps), ep, 0.096)
+    tr.line(bass_line(prog, ["r", "r", "f", "r"], 1, octave=2), tri, 0.195)
+    tr.line(chords_line(prog, 4, octave=3), pad, 0.064)
+    tr.hits("x.....x.........", kick80, 0.248, 0.25, 16, 4)
+    tr.hits("........x.......", gated_snare, 0.33, 0.25, 16, 4)
+    tr.hits("x.x.x.x.x.x.x.x.", hat80, 0.054, 0.25, 16, 4)
+    for b in (7, 15):
+        fill(tr, b, 0.25)
+    a = "E5:2 C5:1 A4:1  A4:2 C5:1 D5:1  E5:1.5 G5:0.5 E5:1 D5:1  D5:4"
+    b = "E5:2 C5:1 A4:1  F5:2 E5:1 C5:1  D5:2 B4:1 G4:1  G4:4"
+    c = "A4:1 C5:1 F5:2  G5:1 F5:1 D5:2  E5:1 G5:1 B5:2  A5:3 E5:1"
+    d = "F5:1 A5:1 C6:2  B5:1 A5:1 G5:2  E5:1.5 G5:0.5 C6:2  B5:2 G#5:2"
+    tr.line(melody(a, b, c, d), chime, 0.195)
+    for beat in (6.5, 19.25, 27.75, 41.5, 50.25, 58.5):
+        tr.add(drip(), beat, 0.06)
+    tr.echo(0.75, 0.45, 0.3)
+    return tr
+
+def stage():
+    """Concert Stage: 80s arena pop-rock in E, 140 bpm. Driving guitar and
+    synth brass on I-V-vi-IV, gated drums with claps on 2 and 4, a big
+    singalong lead, crashes on every phrase."""
+    prog = "E B C#m A E B A A C#m A E B C#m A B B".split()
+    tr = Track(140, 4, 16)
+    roots = {"E": "E2", "B": "B2", "C#m": "C#3", "A": "A2"}
+    chug = []
+    for c in prog:
+        r = midi(roots[c]); pc = f"{n_name(r)}+{n_name(r + 7)}+{n_name(r + 12)}"
+        chug += [f"{pc}:0.5"] * 8
+    tr.line(" ".join(chug), guitar, 0.078)
+    tr.line(bass_line(prog, ["r"] * 8, 0.5, octave=2), synth_bass, 0.132)
+    stabs = []
+    for c in prog:
+        ch = "+".join(n_name(m) for m in triad(c, 4))
+        stabs += [f"{ch}:1.5", f"{ch}:1", "r:1.5"]
+    tr.line(" ".join(stabs), brass, 0.117)
+    tr.hits("x.....x.x.......", kick80, 0.303, 0.25, 16, 4)
+    tr.hits("....x.......x...", gated_snare, 0.33, 0.25, 16, 4)
+    tr.hits("....x.......x...", clap, 0.156, 0.25, 16, 4)
+    tr.hits("x.x.x.x.x.x.x.x.", hat80, 0.126, 0.25, 16, 4)
+    for b in (3, 7, 11, 15):
+        fill(tr, b, 0.3)
+    for b in range(0, 16, 4):
+        tr.add(crash(), b * 4, 0.09)
+    a = "G#4:1 B4:1 E5:1.5 D#5:0.5  D#5:2 B4:2  C#5:1 E5:1 G#5:1.5 F#5:0.5  E5:2 C#5:2"
+    b = "G#4:1 B4:1 E5:1.5 F#5:0.5  G#5:2 F#5:1 E5:1  C#5:1 E5:1 A5:2  G#5:2 F#5:2"
+    c = "E5:1 G#5:1 B5:2  A5:1 G#5:1 E5:2  F#5:1 A5:1 C#6:1.5 B5:0.5  A5:2 E5:2"
+    d = "E5:1 G#5:1 B5:1.5 C#6:0.5  B5:1 A5:1 G#5:2  F#5:1 G#5:1 A5:1 F#5:1  D#5:4"
+    tr.line(melody(a, b, c, d), lead, 0.254)
+    tr.echo(0.5, 0.25, 0.12)
+    return tr
+
 
 TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt, "stage": stage, "backbeat": backbeat,
           "catacombs": catacombs, "spires": spires}

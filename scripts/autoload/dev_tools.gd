@@ -432,6 +432,16 @@ func _selftest_hub() -> void:
 	_check(not legends.is_empty() and bool(legends[0].call("is_showing")), "the key legend shows when a room loads on a keyboard")
 	var touch := get_tree().get_nodes_in_group("touch_controls")
 	_check(not touch.is_empty() and not bool(touch[0].get("visible")), "on-screen buttons hide during keyboard play")
+	if not touch.is_empty():
+		var btns: Dictionary = touch[0].get("_buttons")
+		var l: TouchScreenButton = btns["move_left"]["btn"]
+		var r: TouchScreenButton = btns["move_right"]["btn"]
+		var lc := l.position + l.texture_normal.get_size() / 2.0
+		var rc := r.position + r.texture_normal.get_size() / 2.0
+		var lw: float = (l.shape as RectangleShape2D).size.x if l.shape is RectangleShape2D else 0.0
+		var rw: float = (r.shape as RectangleShape2D).size.x if r.shape is RectangleShape2D else 0.0
+		_check(l.texture_normal.get_width() >= 76 and lc.x + lw / 2.0 >= rc.x - rw / 2.0 - 0.5,
+			"the movement buttons are large and their touch areas meet with no gap")
 	var p: Node2D = get_tree().get_first_node_in_group("player")
 	var console: Node2D = get_tree().get_first_node_in_group("console")
 	if p == null or console == null:

@@ -119,7 +119,7 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 | Swap power (small) | Y / LB | V |
 | Show controls | Back | H / F1 |
 
-Touch hit areas are 25% larger than the drawn buttons.
+Touch hit areas are 25% larger than the drawn buttons. The movement pair is the largest (76 px medallions with big arrows): the thumb rests there all game. Their touch areas are tall rectangles (92 x 140 px) that meet in the middle, so a thumb that drifts between, above or below the medallions still steers, and sliding across switches direction.
 
 **Hints follow the device.** The game tracks whether the player last used touch, keys or a pad. The on-screen buttons show only while touch is in use; keyboard and pad players get a key legend along the bottom of the screen instead (a key cap and a label per control: Move, Jump, Head-butt, Lasso, then Power and Swap once they exist). It shows for 8 s when a room loads and whenever the device changes, and the help key pins or hides it; when hidden a faint "H Controls" reminder stays. Door and console prompts carry the use key's cap ("X ENTER: BURNING NAVE"), the zodiac toast names the power key, and microgames say "PRESS SPACE TO START" and how to steer.
 
@@ -139,13 +139,18 @@ Original chiptune-style loops, composed as notes in `tools/music/compose.py` (no
 |---|---|---|
 | Title | C minor, 100 bpm | Organ chords, a heroic minor-key lead, slow beat |
 | The Nest | A minor waltz, 92 bpm | Harpsichord arpeggios and a soft lead: home, candle-lit |
-| Burning Nave | D minor, 132 bpm | Driving bass, organ, drums: the action level |
-| Drowned Crypt | E minor, 76 bpm | Plucked arpeggios and bells through a long echo, water drips |
-| Concert Stage | E minor, 150 bpm | Overdriven palm-muted power chords, a pulse-lead hook, rock beat with crashes |
-| Root Catacombs | E Phrygian, 84 bpm | A bone-xylophone dirge over a droning bass and a tom heartbeat, hollow organ lead |
-| Bell Spires | D major waltz, 120 bpm | Peals of bells over an organ pad and a running pulse bass, gusts of wind |
 
-Loops are 30 to 50 seconds and matched for loudness.
+The five stages play 80s synth-pop, one style each (owner direction): drum machines with gated-reverb snares and claps, detuned saw basses, poly-synth pads, FM electric piano, synth brass and singing leads.
+
+| Stage | Key, tempo | Feel |
+|---|---|---|
+| Burning Nave | D minor, 124 bpm | Synth-pop anthem: octave-jumping saw bass, pads, brass stabs, heroic lead |
+| Root Catacombs | E minor, 132 bpm | Dark new wave: driving eighth-note bass, chorused plucked riff, rolling floor tom, cool lead |
+| Bell Spires | A minor, 120 bpm | Italo-disco: four on the floor, offbeat octave bass, sixteenth-note arpeggiator, claps, FM bells |
+| Drowned Crypt | A minor / C, 92 bpm | Half-time ballad: FM electric piano, huge gated snare on 3, glass-chime lead through a long echo, drips |
+| Concert Stage | E major, 140 bpm | Arena pop-rock: guitar and synth brass on I-V-vi-IV, claps, tom fills, singalong lead |
+
+Loops are 27 to 50 seconds and matched for loudness. The stage mixes keep most of their energy above 120 Hz so they still carry on phone speakers.
 
 **Sound effects** are synthesized the same way (`tools/music/sfx.py`). Jump is a short rising chirp and the mid-air flutter two soft wing flaps; a head-butt whooshes, and thunks when it connects (stomps thunk too). Pickups rise in importance: a two-note chime for a CD, a quick major arpeggio for a cartridge, a run and swell for a controller, a bell chord with sparkles for a zodiac sign. Frequent sounds get a little random pitch so they never repeat identically. Moving between scenes crossfades; rooms that share a track keep playing it. The earth and air worlds add a skull bonk, a soil rumble (Root Snapper's telegraph), dry bone cracks (bridges), a crow's caw, a bell clang (Bell Mimic landing) and a rising wind whistle before each gust. Lava Blaster, Glass Half Full, Root Runner and Bell Bounce have no music (the last two play bell dings and bone cracks); Backbeat plays its own drumless backing track (`backbeat` in compose.py) and the player's pads (drum_kick, drum_snare, drum_cymbal).
 

@@ -49,6 +49,8 @@
 - [x] Pause menu in the Nest and levels: Resume, Controls, Return to the Nest, Title screen; touch pause button
 - [x] Music and Sound volume sliders in the pause menu (saved)
 - [x] Level-clear celebration at every level exit: Lasso twirled overhead, "Rikse Lasso!", fanfare
+- [x] Bigger movement buttons with tall, touching touch areas
+- [x] Stage music remade as 80s synth-pop, one style per stage
 - [ ] Volume on the title screen too; pad rebinding
 - [x] Chained level exits: Nave → Catacombs → Spires → Crypt → Stage → Nest, Nest doors locked until reached
 - [x] Root Catacombs (earth): new backdrop, tiles, crumbling bone bridges, Skull Roller and Root Snapper, music, Root Runner cartridge, Nest door and banner
