@@ -295,6 +295,9 @@ func _selftest_controls(title: Node) -> void:
 	await get_tree().process_frame
 	_check(title.get("_controls") == null, "Back closes the Controls screen")
 	Input.parse_input_event(_key_event(KEY_A))
+	var up := _key_event(KEY_A)
+	up.pressed = false
+	Input.parse_input_event(up)
 	await get_tree().process_frame
 	_check(InputSetup.device == "keys" and InputSetup.hint("jump") == InputSetup.key_for("jump"), "keyboard play shows key hints")
 	InputSetup.set_device("pad")
