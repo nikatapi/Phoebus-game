@@ -765,8 +765,11 @@ func _selftest_microgames() -> void:
 		var prev_device: String = InputSetup.device
 		var pads: SteerPads = game.get("_pads")
 		var x0: float = game.get("glass_x")
+		print("PADDBG vis=%s win=%s left=%s right=%s x0=%.1f" % [Screen.visible_size(get_viewport()), DisplayServer.window_get_size(), pads.left_rect(), pads.right_rect(), x0])
 		_touch(pads.left_rect().get_center(), true)
-		await get_tree().create_timer(0.4).timeout
+		for i in 6:
+			await get_tree().create_timer(0.066).timeout
+			print("PADDBG dir=%.2f touches=%s x=%.1f keys=%.2f" % [pads.dir(), pads.get("_touches"), float(game.get("glass_x")), Input.get_axis("move_left", "move_right")])
 		_touch(pads.left_rect().get_center(), false)
 		var x1: float = game.get("glass_x")
 		_check(x1 < x0 - 10.0 and pads.visible, "Glass Half Full: holding the left panel steers left (moved %d)" % int(x1 - x0))
