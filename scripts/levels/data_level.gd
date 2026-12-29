@@ -43,7 +43,8 @@ var level_id := "nave" # for GameState.reach(): opens this level's Nest door
 
 ## Enemies: [type, position on the ground].
 ## "syringe" patrols, "drake" spits fire, "salamander" rears up and charges,
-## "glass" and "virus" are the Drowned Crypt's.
+## "glass" and "virus" are the Drowned Crypt's, "skull" and "snapper" the
+## Root Catacombs', "crow" and "bell" the Bell Spires'.
 @export var enemies: Array = [
 	["syringe", Vector2(250, 0)],
 	["syringe", Vector2(650, 0)],
@@ -64,7 +65,7 @@ var level_id := "nave" # for GameState.reach(): opens this level's Nest door
 ## the prompt defaults to "ENTER: THE NEST".
 @export var doors: Array = [
 	["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "nave_door"],
-	["nave_end", Vector2(1820, 0), "res://scenes/levels/drowned_crypt.tscn", "", "ENTER: DROWNED CRYPT"],
+	["nave_end", Vector2(1820, 0), "res://scenes/levels/root_catacombs.tscn", "", "ENTER: ROOT CATACOMBS"],
 ]
 
 @export var spawn := Vector2(0, -20)
@@ -114,6 +115,10 @@ func _ready() -> void:
 			"salamander": enemy = Charger.new()
 			"glass": enemy = GlassWalker.new()
 			"virus": enemy = Floater.new()
+			"skull": enemy = SkullRoller.new()
+			"snapper": enemy = RootSnapper.new()
+			"crow": enemy = StormCrow.new()
+			"bell": enemy = BellMimic.new()
 			_:
 				push_error("Unknown enemy type %s" % e[0])
 				continue

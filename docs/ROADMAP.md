@@ -46,7 +46,10 @@
 - [x] Sound effects: jump, flutter, head-butt (whoosh / thunk on hit, also on stomps), one pickup sound per collectible kind
 - [ ] More sound effects: Feebus hurt, enemy attacks, doors, menus, Ram Dash; microgame music
 - [ ] Settings (music and sound volume, controls) on the title screen
-- [x] Chained level exits: Nave → Crypt → Stage → Nest, Nest doors locked until reached
+- [x] Chained level exits: Nave → Catacombs → Spires → Crypt → Stage → Nest, Nest doors locked until reached
+- [x] Root Catacombs (earth): new backdrop, tiles, crumbling bone bridges, Skull Roller and Root Snapper, music, Root Runner cartridge, Nest door and banner
+- [x] Bell Spires (air): new backdrop, tiles, wind gusts over broken bridges, Storm Crow and Bell Mimic, music, Bell Bounce cartridge, Nest door and banner; Nest widened for five doors
+- [ ] Earth and air zodiac signs (Taurus, Virgo, Capricorn; Gemini, Libra, Aquarius) placed in their worlds
 - [ ] One cross-level key item (found in one level, opens a secret in another)
 - [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch

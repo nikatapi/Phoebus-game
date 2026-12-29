@@ -1,7 +1,7 @@
 extends Node2D
 ## The Nest: Feebus's tower loft and the game's hub.
 ## Straw nest (start point), the cartridge console, a shelf that fills with
-## found cartridges, and the door out to the Burning Nave.
+## found cartridges, and a door per world under its banner.
 ## Room art is world-space pixel art from tools/sprites/nest.py.
 
 const ROOM := preload("res://assets/nest/room.png")
@@ -12,9 +12,11 @@ const PLANK_TOP := preload("res://assets/tiles/plank_top.png")
 const LEVEL_NAVE := "res://scenes/levels/test_level.tscn"
 const LEVEL_CRYPT := "res://scenes/levels/drowned_crypt.tscn"
 const LEVEL_STAGE := "res://scenes/levels/concert_stage.tscn"
+const LEVEL_CATACOMBS := "res://scenes/levels/root_catacombs.tscn"
+const LEVEL_SPIRES := "res://scenes/levels/bell_spires.tscn"
 
 const ROOM_ORIGIN := Vector2(-24, -260) # top-left of room.png in world space
-const WIDTH := 600.0
+const WIDTH := 760.0
 const CONSOLE_X := 296.0
 const SHELF_AT := Vector2(380, -90) # two planks; cartridge i at column i % 3, row i / 3
 const SHELF_COLS := 3
@@ -22,10 +24,13 @@ const SHELF_ROW_H := 30
 const DOOR_X := 560.0       # to the Burning Nave
 const CRYPT_DOOR_X := 214.0 # to the Drowned Crypt (clear of the window above)
 const STAGE_DOOR_X := 508.0 # to the Concert Stage, between the shelf and the Nave door
+const CATACOMBS_DOOR_X := 636.0 # to the Root Catacombs, past the Nave door
+const SPIRES_DOOR_X := 708.0    # to the Bell Spires, by the far wall
 const BANNER_Y := -96.0     # top of the banner hung over each door
 const SPAWNS := {"": Vector2(70, -20), "console": Vector2(CONSOLE_X - 34, -20),
 	"nave_door": Vector2(DOOR_X - 24, -20), "crypt_door": Vector2(CRYPT_DOOR_X + 24, -20),
-	"stage_door": Vector2(STAGE_DOOR_X - 24, -20)}
+	"stage_door": Vector2(STAGE_DOOR_X - 24, -20), "catacombs_door": Vector2(CATACOMBS_DOOR_X - 24, -20),
+	"spires_door": Vector2(SPIRES_DOOR_X - 24, -20)}
 
 func _ready() -> void:
 	Music.play("nest")
@@ -46,8 +51,12 @@ func _ready() -> void:
 	add_child(console)
 	_build_shelf()
 	_door("nave_door", DOOR_X, LEVEL_NAVE, "BURNING NAVE", "nave", "")
-	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT", "crypt",
+	_door("catacombs_door", CATACOMBS_DOOR_X, LEVEL_CATACOMBS, "ROOT CATACOMBS", "catacombs",
 		"The way in is at the far end of the Burning Nave")
+	_door("spires_door", SPIRES_DOOR_X, LEVEL_SPIRES, "BELL SPIRES", "spires",
+		"The way in is at the far end of the Root Catacombs")
+	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT", "crypt",
+		"The way in is at the far end of the Bell Spires")
 	_door("stage_door", STAGE_DOOR_X, LEVEL_STAGE, "CONCERT STAGE", "stage",
 		"The way in is at the far end of the Drowned Crypt")
 
@@ -55,7 +64,7 @@ func _ready() -> void:
 	var at: Vector2 = SPAWNS.get(GameState.entry, SPAWNS[""])
 	player.global_position = at
 	player.spawn_point = SPAWNS[""]
-	if GameState.entry in ["nave_door", "stage_door"]:
+	if GameState.entry in ["nave_door", "stage_door", "catacombs_door", "spires_door"]:
 		player.facing = -1
 	GameState.entry = ""
 	var cam: Camera2D = player.get_node("Camera2D")

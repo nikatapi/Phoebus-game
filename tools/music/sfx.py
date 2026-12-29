@@ -181,6 +181,54 @@ def door_locked():
         return body + 0.6 * click
     return seq([clunk(), clunk()], 0.11)
 
+def skull_bonk():
+    """A hollow skull knocking into stone."""
+    n = int(0.16 * SR); t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 420 * t) + 0.5 * np.sin(2 * np.pi * 1130 * t)) * np.exp(-t / 0.035) \
+        + 0.4 * lowpass(RNG.uniform(-1, 1, n), 0.3) * np.exp(-t / 0.01)
+
+def root_rumble():
+    """Soil churning: low filtered noise with a tremble."""
+    n = int(0.5 * SR); t = np.arange(n) / SR
+    x = lowpass(RNG.uniform(-1, 1, n), 0.03) * 8
+    return x * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.clip(t / 0.05, 0, 1) * np.exp(-np.maximum(t - 0.35, 0) / 0.06)
+
+def bone_crack():
+    """Dry bone splintering: a few sharp clicks."""
+    out = np.zeros(int(0.22 * SR))
+    for k, at in enumerate((0.0, 0.035, 0.09, 0.12)):
+        n = int(0.03 * SR); t = np.arange(n) / SR
+        c = highpass(RNG.uniform(-1, 1, n), 0.5) * np.exp(-t / (0.004 + 0.002 * k))
+        s = int(at * SR); out[s:s + n] += c
+    return out
+
+def crow_caw():
+    """A harsh caw: a buzzing falling tone, twice."""
+    def caw(f0):
+        n = int(0.16 * SR); t = np.arange(n) / SR
+        f = f0 * (1 - 0.35 * t / 0.16)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        buzz = np.sign(np.sin(ph)) * 0.6 + np.sin(ph * 2.01) * 0.4
+        return lowpass(buzz, 0.35) * np.sin(np.pi * t / 0.16)
+    return seq([caw(900), caw(820)], 0.2)
+
+def bell_clang():
+    """A small cracked bell landing: a bright inharmonic ring."""
+    f = 880
+    return sum(bell(f * r, 0.5)[:int(0.5 * SR)] * g for r, g in ((1, 1), (2.76, 0.5), (5.4, 0.25)))
+
+def bell_ding():
+    """Bell Bounce: a clean high ding."""
+    return bell(hz(midi("A5")), 0.6)[:int(0.6 * SR)]
+
+def wind_gust():
+    """A whistle rising as a gust builds."""
+    n = int(0.9 * SR); t = np.arange(n) / SR
+    whoosh = lowpass(highpass(RNG.uniform(-1, 1, n), 0.08), 0.15) * 4 * (t / 0.9) ** 1.5
+    f = 500 + 500 * t / 0.9
+    whistle = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.15 * (t / 0.9)
+    return (whoosh + whistle) * np.clip((0.9 - t) / 0.05, 0, 1)
+
 # name: (generator, loudness). Frequent sounds sit lower so they never tire.
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
@@ -191,6 +239,9 @@ SOUNDS = {
     "pickup_cd": (pickup_cd, 0.40), "pickup_cartridge": (pickup_cartridge, 0.55),
     "pickup_controller": (pickup_controller, 0.55), "pickup_zodiac": (pickup_zodiac, 0.60),
     "door_locked": (door_locked, 0.55),
+    "skull_bonk": (skull_bonk, 0.5), "root_rumble": (root_rumble, 0.5), "bone_crack": (bone_crack, 0.45),
+    "crow_caw": (crow_caw, 0.45), "bell_clang": (bell_clang, 0.4), "bell_ding": (bell_ding, 0.5),
+    "wind_gust": (wind_gust, 0.4),
 }
 
 if __name__ == "__main__":

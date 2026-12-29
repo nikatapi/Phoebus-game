@@ -131,8 +131,8 @@ jobs:
           # The Nest: room, standing at the console (context button), cartridge menu.
           timeout 90 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --scene=res://scenes/levels/nest.tscn --collect=cartridge:cart_lava_blaster --shots=70,290,290,520 --act=2 --shot-dir=$PWD/shots/nest 2>&1 | grep -E "DevTools|ERROR" || true
-          for i in 0 1 2 3; do mv shots/nest/shot_$i.png shots/nest_$i.png 2>/dev/null || true; done
+            ++ --scene=res://scenes/levels/nest.tscn --collect=cartridge:cart_lava_blaster --shots=70,290,290,520,690 --act=2 --shot-dir=$PWD/shots/nest 2>&1 | grep -E "DevTools|ERROR" || true
+          for i in 0 1 2 3 4; do mv shots/nest/shot_$i.png shots/nest_$i.png 2>/dev/null || true; done
           # Title screen at 16:9 and 20:9, with a save (Continue / New Game).
           for res in 1280x720 1600x720; do
             timeout 60 xvfb-run -a -s "-screen 0 1600x900x24" ~/godot/godot \
@@ -145,13 +145,22 @@ jobs:
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --scene=res://scenes/levels/drowned_crypt.tscn --shots=150,450,1300,1880 --shot-dir=$PWD/shots/crypt 2>&1 | grep -E "DevTools|ERROR" || true
           for i in 0 1 2 3; do mv shots/crypt/shot_$i.png shots/crypt_$i.png 2>/dev/null || true; done
+          # Root Catacombs and Bell Spires.
+          timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            ++ --scene=res://scenes/levels/root_catacombs.tscn --shots=150,640,1460,2260 --shot-dir=$PWD/shots/catacombs 2>&1 | grep -E "DevTools|ERROR" || true
+          for i in 0 1 2 3; do mv shots/catacombs/shot_$i.png shots/catacombs_$i.png 2>/dev/null || true; done
+          timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            ++ --scene=res://scenes/levels/bell_spires.tscn --shots=150,560,1100,1900 --shot-dir=$PWD/shots/spires 2>&1 | grep -E "DevTools|ERROR" || true
+          for i in 0 1 2 3; do mv shots/spires/shot_$i.png shots/spires_$i.png 2>/dev/null || true; done
           # Concert Stage: three plane zones, then the drum-solo finale (act on shot 3).
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --scene=res://scenes/levels/concert_stage.tscn --shots=820,1860,2200,2620 --act=3 --act-wait=3.4 --shot-dir=$PWD/shots/stage 2>&1 | grep -E "DevTools|ERROR" || true
           for i in 0 1 2 3; do mv shots/stage/shot_$i.png shots/stage_$i.png 2>/dev/null || true; done
           # The other two microgames mid-game.
-          for g in glass_half_full backbeat; do
+          for g in glass_half_full backbeat root_runner bell_bounce; do
             timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
               --rendering-driver opengl3 --rendering-method gl_compatibility \
               ++ --scene=res://scenes/microgames/$g.tscn --wait=6 --shots=-9999 --shot-dir=$PWD/shots/$g 2>&1 | grep -E "DevTools|ERROR" || true

@@ -150,7 +150,11 @@ func _selftest() -> void:
 			["salamander", "res://scripts/enemies/charger.gd", 2],
 			["drake", "res://scripts/enemies/shooter.gd", 2],
 			["glass", "res://scripts/enemies/glass_walker.gd", 2],
-			["virus", "res://scripts/enemies/floater.gd", 1]]:
+			["virus", "res://scripts/enemies/floater.gd", 1],
+			["skull", "res://scripts/enemies/skull_roller.gd", 1],
+			["snapper", "res://scripts/enemies/root_snapper.gd", 2],
+			["crow", "res://scripts/enemies/storm_crow.gd", 1],
+			["bell", "res://scripts/enemies/bell_mimic.gd", 2]]:
 		p.global_position = spot
 		p.velocity = Vector2.ZERO
 		p.set("facing", 1)
@@ -158,6 +162,10 @@ func _selftest() -> void:
 		enemy.position = spot + Vector2(22, -4 if e[0] == "virus" else 0)
 		level.add_child(enemy)
 		await _physics_frames(3)
+		if e[0] == "snapper": # buried and unhittable until Feebus is close: wait for it to rise
+			_check(not bool(enemy.call("is_up")), "a root snapper starts buried")
+			await get_tree().create_timer(0.8).timeout
+			_check(bool(enemy.call("is_up")), "a root snapper rises when Feebus comes close")
 		for hit in int(e[2]):
 			if is_instance_valid(enemy):
 				p.global_position = Vector2(enemy.global_position.x - 22.0, spot.y)
@@ -230,6 +238,10 @@ const STAGE := "res://scenes/levels/concert_stage.tscn"
 const GLASS := "res://scenes/microgames/glass_half_full.tscn"
 const BACKBEAT := "res://scenes/microgames/backbeat.tscn"
 const TITLE := "res://scenes/title.tscn"
+const CATACOMBS := "res://scenes/levels/root_catacombs.tscn"
+const SPIRES := "res://scenes/levels/bell_spires.tscn"
+const ROOT_RUNNER := "res://scenes/microgames/root_runner.tscn"
+const BELL_BOUNCE := "res://scenes/microgames/bell_bounce.tscn"
 
 ## Nest hub: console menu, launching a cartridge, returning, and doors.
 func _press(action: String) -> void:
@@ -287,7 +299,7 @@ func _selftest_hub() -> void:
 	_check(_music_is("nave"), "the Burning Nave plays its track")
 	p = get_tree().get_first_node_in_group("player")
 	_check(p != null and absf(p.global_position.x - (-56.0)) < 30.0, "arrive beside the Nave's nest door")
-	await _selftest_crypt()
+	await _selftest_catacombs()
 
 func _door_tagged(tag: String) -> Node2D:
 	for d in get_tree().get_nodes_in_group("door"):
@@ -326,9 +338,59 @@ func _selftest_chain(nest_tag: String, level_id: String, from_scene: String, fro
 	door = _door_tagged(nest_tag)
 	_check(door != null and not bool(door.call("is_locked")), "the %s's Nest door is now open" % name)
 
-## Drowned Crypt: reached from the Nave's exit, deep water costs a feather.
+## Root Catacombs: reached from the Nave's exit; bone bridges give way.
+func _selftest_catacombs() -> void:
+	await _selftest_chain("catacombs_door", "catacombs", NAVE, "nave_end", CATACOMBS, "Root Catacombs")
+	_check(await _use_door("catacombs_door", CATACOMBS), "nest door leads to the Root Catacombs")
+	_check(_music_is("catacombs"), "the Root Catacombs play their track")
+	_check(_has_pickup("cart_root_runner"), "the Root Runner cartridge is in the Root Catacombs")
+	_check(get_tree().get_nodes_in_group("enemy").size() >= 7, "the catacombs have their skulls and snappers")
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var bridge: Node2D = null
+	for b in get_tree().get_nodes_in_group("crumble"):
+		if bridge == null or (b as Node2D).position.x < bridge.position.x:
+			bridge = b
+	if p and bridge:
+		p.set("_invuln", 1000.0)
+		p.global_position = bridge.global_position + Vector2(24, -2)
+		p.velocity = Vector2.ZERO
+		p.set("spawn_point", Vector2(520, -20))
+		await get_tree().create_timer(0.8).timeout
+		_check(not bool(bridge.call("is_solid")), "a bone bridge gives way under Feebus")
+		await get_tree().create_timer(3.0).timeout
+		_check(bool(bridge.call("is_solid")), "a fallen bone bridge is rebuilt")
+	else:
+		_check(false, "the catacombs have bone bridges")
+	await _selftest_spires()
+
+## Bell Spires: reached from the Catacombs' exit; gusts push Feebus.
+func _selftest_spires() -> void:
+	await _selftest_chain("spires_door", "spires", CATACOMBS, "catacombs_end", SPIRES, "Bell Spires")
+	_check(await _use_door("spires_door", SPIRES), "nest door leads to the Bell Spires")
+	_check(_music_is("spires"), "the Bell Spires play their track")
+	_check(_has_pickup("cart_bell_bounce"), "the Bell Bounce cartridge is in the Bell Spires")
+	_check(get_tree().get_nodes_in_group("enemy").size() >= 6, "the spires have their crows and bells")
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var zone: Node2D = null
+	for z in get_tree().get_nodes_in_group("wind_zone"):
+		if zone == null or (z as Node2D).get("x0") < zone.get("x0"):
+			zone = z
+	if p and zone:
+		p.set("_invuln", 1000.0)
+		p.global_position = Vector2(600, -6) # on the second half of the first bridge
+		p.velocity = Vector2.ZERO
+		await _physics_frames(6)
+		zone.call("_go", 2) # force a gust
+		var x0 := p.global_position.x
+		await get_tree().create_timer(0.3).timeout
+		_check(p.global_position.x < x0 - 12.0, "a gust blows Feebus along the bridge")
+	else:
+		_check(false, "the spires have wind zones")
+	await _selftest_crypt()
+
+## Drowned Crypt: reached from the Spires' exit, deep water costs a feather.
 func _selftest_crypt() -> void:
-	await _selftest_chain("crypt_door", "crypt", NAVE, "nave_end", CRYPT, "Drowned Crypt")
+	await _selftest_chain("crypt_door", "crypt", SPIRES, "spires_end", CRYPT, "Drowned Crypt")
 	_check(await _use_door("crypt_door", CRYPT), "nest door leads to the Drowned Crypt")
 	var p: Node2D
 	_check(_music_is("crypt"), "the Drowned Crypt plays its track")
@@ -474,3 +536,45 @@ func _selftest_microgames() -> void:
 		for i in 6:
 			await get_tree().process_frame
 		_check(_scene_is(NEST), "Backbeat returns to the Nest")
+	game = await _launch_cart("cart_root_runner", ROOT_RUNNER)
+	_check(game != null, "menu launches Root Runner")
+	if game:
+		game.call("_start")
+		game.set("_spawn_d", 99999.0) # only the test's own stones fall
+		var tx: float = game.get("tip_x")
+		var tip_y := 44.0 # Root Runner TIP_Y
+		game.call("spawn", 0, tx, tip_y + 12.0)
+		await get_tree().create_timer(1.0).timeout
+		_check(int(game.get("lives")) == 2, "Root Runner: a stone snaps the root")
+		await get_tree().create_timer(1.3).timeout # past the grace
+		var before := int(game.get("score"))
+		game.call("spawn", 2, float(game.get("tip_x")), tip_y + 10.0)
+		await get_tree().create_timer(1.0).timeout
+		_check(int(game.get("score")) >= before + 25, "Root Runner: water pockets score")
+		game.call("_game_over")
+		_check(int(GameState.microgame_best.get("cart_root_runner", 0)) > 0, "Root Runner saves its best")
+		game.call("finish")
+		for i in 6:
+			await get_tree().process_frame
+		_check(_scene_is(NEST), "Root Runner returns to the Nest")
+	game = await _launch_cart("cart_bell_bounce", BELL_BOUNCE)
+	_check(game != null, "menu launches Bell Bounce")
+	if game:
+		game.call("_start")
+		game.call("launch")
+		var bells: Array = game.get("bells")
+		var c: Vector2 = (bells[bells.size() - 1] as Array)[0] # bottom row
+		game.set("ball", c + Vector2(0, 10))
+		game.set("vel", Vector2(0, -60))
+		await get_tree().create_timer(0.4).timeout
+		_check(int(game.call("_bells_left")) == bells.size() - 1 and int(game.get("score")) > 0, "Bell Bounce: the clapper rings a bell")
+		game.set("ball", Vector2(80, 140))
+		game.set("vel", Vector2(0, 90))
+		await get_tree().create_timer(0.3).timeout
+		_check(int(game.get("balls")) == 2 and bool(game.get("held")), "Bell Bounce: a missed clapper costs a ball")
+		game.call("_game_over")
+		_check(int(GameState.microgame_best.get("cart_bell_bounce", 0)) > 0, "Bell Bounce saves its best")
+		game.call("finish")
+		for i in 6:
+			await get_tree().process_frame
+		_check(_scene_is(NEST), "Bell Bounce returns to the Nest")

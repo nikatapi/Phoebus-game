@@ -58,6 +58,10 @@ signal interactable_changed(obj: Interactable)
 signal died
 
 var spawn_point := Vector2.ZERO
+## Sideways wind (px/s) from a WindZone gust; it only lasts while the zone
+## keeps calling push_wind() every physics frame.
+var wind := 0.0
+var _wind_ttl := 0.0
 var interactable: Interactable = null
 var lasso_reach := 0.0       # current rope length, 0 = not out (drawn by _Rope)
 var lasso_windup := 0.0      # > 0 while the loop spins overhead (drawn by _Rope)
@@ -153,16 +157,23 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > KILL_Y:
 		_fell_in_pit()
 
+func push_wind(speed: float) -> void:
+	wind = speed
+	_wind_ttl = 0.05
+
 func _horizontal(delta: float) -> void:
+	_wind_ttl -= delta
+	if _wind_ttl <= 0.0:
+		wind = 0.0
 	var dir := Input.get_axis("move_left", "move_right")
 	var accel := ACCEL if is_on_floor() else AIR_ACCEL
 	if absf(dir) > 0.1:
-		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, accel * delta)
+		velocity.x = move_toward(velocity.x, dir * RUN_SPEED + wind, accel * delta)
 		var new_facing := 1 if dir > 0.0 else -1
 		if new_facing != facing:
 			facing = new_facing
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		velocity.x = move_toward(velocity.x, wind, (FRICTION if wind == 0.0 else AIR_ACCEL) * delta)
 
 func _vertical(delta: float) -> void:
 	if is_on_floor():

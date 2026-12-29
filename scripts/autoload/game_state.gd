@@ -16,7 +16,7 @@ var cartridges: Array[String] = []
 var cds: Array[String] = []
 var controllers: Array[String] = []
 var microgame_best := {} # cartridge id -> best score
-## Levels Feebus has set foot in ("nave", "crypt", "stage"). A level's Nest
+## Levels Feebus has set foot in ("nave", "catacombs", "spires", "crypt", "stage"). A level's Nest
 ## door stays locked until it has been reached through the chain of exits.
 var reached: Array[String] = []
 ## Nest shortcuts whose opening has been announced.
@@ -167,7 +167,7 @@ func load_game() -> void:
 		found.append_array(cds)
 		found.append_array(controllers)
 		for id in found:
-			for lvl in ["nave", "crypt", "stage"]:
+			for lvl in ["nave", "catacombs", "spires", "crypt", "stage"]:
 				if lvl in id and not lvl in reached:
 					reached.append(lvl)
 		if "cart_glass_half_full" in cartridges and not "crypt" in reached:

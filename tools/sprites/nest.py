@@ -1,7 +1,7 @@
 """The Nest hub: interior wall art and props. World-space pixel art (drawn at
 the same pixel size as characters). Run: python3 tools/sprites/nest.py [preview.png]
 
-room.png covers world x -24..624, y -260..40 (origin at world (-24, -260));
+room.png covers world x -24..784, y -260..40 (origin at world (-24, -260));
 the floor surface is world y 0 = image y 260.
 """
 import math, os, random, sys
@@ -11,7 +11,7 @@ def hx(s, a=255):
     s = s.lstrip("#"); return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16), a)
 
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
-RW, RH, FLOOR = 648, 300, 260
+RW, RH, FLOOR = 808, 300, 260
 OX = 24  # image x of world x 0
 
 STONE = [hx("3a2626"), hx("332122"), hx("44302c"), hx("241618")]  # base, dark, light, mortar
@@ -68,7 +68,7 @@ def room():
     # ceiling beams and posts
     d.rectangle((0, 0, RW, 14), fill=WOOD[1]); d.line((0, 14, RW, 14), fill=WOOD[3])
     d.line((0, 2, RW, 2), fill=WOOD[2])
-    for px in (OX - 12, OX + 290, OX + 600):
+    for px in (OX - 12, OX + 290, OX + 600, OX + 760):
         d.rectangle((px, 14, px + 12, FLOOR), fill=WOOD[1])
         d.line((px + 1, 14, px + 1, FLOOR), fill=WOOD[2]); d.line((px + 12, 14, px + 12, FLOOR), fill=WOOD[3])
         for sgn in (-1, 1):  # braces
@@ -89,7 +89,7 @@ def room():
         p[int(mx), int(my)] = GOLD_L
     d.ellipse((cx - 4, cy - 4, cx + 4, cy + 4), fill=GOLD)
     # candle sconces
-    for sx in (OX + 110, OX + 236, OX + 380, OX + 520):
+    for sx in (OX + 110, OX + 236, OX + 380, OX + 520, OX + 672):
         sy = 150
         dither_circle(p, sx, sy - 6, 26, hx("6a4030"), 0.55, RW, RH)
         dither_circle(p, sx, sy - 6, 14, hx("8a5a38"), 0.6, RW, RH)
@@ -173,7 +173,7 @@ def banner(kind):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); p = im.load(); o = hx("1a1012")
     cloth, shade, light = {"nave": (hx("7a141c"), hx("50101a"), hx("9a2028")),
                            "crypt": (hx("1c3a5a"), hx("10243c"), hx("2e5a80")),
-                           "stage": (hx("4a1a6a"), hx("2e1046"), hx("6a2a90"))}[kind]
+                           "stage": (hx("4a1a6a"), hx("2e1046"), hx("6a2a90"))}.get(kind, (hx("444444"),) * 3)
     top, bot, notch = 4, H - 2, 6
     d.polygon([(2, top), (W - 3, top), (W - 3, bot), (W // 2, bot - notch), (2, bot)], fill=cloth, outline=o)
     d.line((3, top + 1, 3, bot - 1), fill=light); d.line((W - 4, top + 1, W - 4, bot - 1), fill=shade)
@@ -228,5 +228,8 @@ if __name__ == "__main__":
         prev.alpha_composite(banner("crypt"), (OX + 214 - 12, 260 - 96))
         prev.alpha_composite(dr, (OX + 508 - 18, 260 - 56))
         prev.alpha_composite(banner("stage"), (OX + 508 - 12, 260 - 96))
+        for x, k in ((636, "catacombs"), (708, "spires")):   # banners from catacombs.py / spires.py
+            prev.alpha_composite(dr, (OX + x - 18, 260 - 56))
+            prev.alpha_composite(Image.open(os.path.join(out, f"banner_{k}.png")), (OX + x - 12, 260 - 96))
         prev.resize((RW * 2, RH * 2), Image.NEAREST).save(sys.argv[1])
     print("nest art done")

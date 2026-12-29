@@ -17,9 +17,11 @@ const LIST := [
 		"blurb": "Hit the drums on the beat. Keep the crowd.",
 		"scene": "res://scenes/microgames/backbeat.tscn"},
 	{"id": "cart_root_runner", "title": "Root Runner", "where": "the Root Catacombs",
-		"blurb": "", "scene": ""},
+		"blurb": "Grow down through the soil. Miss the stones.",
+		"scene": "res://scenes/microgames/root_runner.tscn"},
 	{"id": "cart_bell_bounce", "title": "Bell Bounce", "where": "the Bell Spires",
-		"blurb": "", "scene": ""},
+		"blurb": "Bounce the clapper, ring every bell.",
+		"scene": "res://scenes/microgames/bell_bounce.tscn"},
 ]
 
 static func get_info(id: String) -> Dictionary:

@@ -301,7 +301,56 @@ def backbeat():
     tr.line("r:8 " + arp_line(prog[2:], [0, 2, 4, 2, 3, 2, 4, 2], 0.5, octave=4), pluck, 0.07)
     return tr
 
-TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt, "stage": stage, "backbeat": backbeat}
+def xylo(f, dur):
+    """Bone xylophone: a hard, short, hollow knock with a woody overtone."""
+    n = int(min(dur, 0.6) * SR); t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 3.98 * t) * np.exp(-t / 0.02)
+    return body * np.exp(-t / 0.09) * np.clip(t / 0.002, 0, 1)
+
+def wind_noise(seconds, seed):
+    """A gust of filtered noise swelling and dying, for the Spires."""
+    n = int(seconds * SR); t = np.arange(n) / SR
+    rnd = np.random.default_rng(seed)
+    x = lowpass(highpass(rnd.uniform(-1, 1, n), 0.05), 0.08)
+    swell = np.sin(np.pi * t / seconds) ** 2
+    return x * swell * 6.0
+
+def catacombs():
+    """Root Catacombs: a slow bone-xylophone dirge in E Phrygian over a
+    droning bass and a tom heartbeat, with a hollow lead."""
+    prog = "Em F Em Dm Em F G Em Am F Em Dm F G F Em".split()
+    tr = Track(84, 4, 16)
+    tr.line(arp_line(prog, [0, 2, 1, 2, 3, 2, 1, 2], 0.5, octave=4), xylo, 0.20)
+    tr.line(bass_line(prog, ["r", "f"], 2, octave=1), tri, 0.34)
+    for b in range(16):                                    # heartbeat: thump-thump, rest
+        tr.add(tom(70), b * 4, 0.40); tr.add(tom(64), b * 4 + 0.5, 0.28)
+    tr.hits("....x...", hat, 0.04, 0.5, 16, 4)
+    tr.line("""E4:3 F4:1  G4:2 F4:2  E4:4  r:4
+               B4:2 A4:1 G4:1  F4:2 E4:2  D4:3 E4:1  F4:4
+               A4:2 C5:2  B4:1 A4:1 G4:2  F4:2 G4:2  A4:4
+               G4:2 F4:2  E4:1 F4:1 G4:2  F4:2 D4:2  E4:4""", organ, 0.07)
+    tr.echo(0.5, 0.35, 0.22)
+    return tr
+
+def spires():
+    """Bell Spires: a brisk waltz of peals over an organ pad, a running
+    pulse bass and gusts of wind."""
+    prog = "D Bm G A D F#m G A Bm G D A G A D D".split()
+    tr = Track(120, 3, 16)
+    tr.line(chords_line(prog, 3, octave=4), organ, 0.06)
+    tr.line(bass_line(prog, ["r", "f", "o"], 1, octave=2), pulse, 0.12, duty=0.5)
+    tr.line(arp_line(prog, [3, 4, 5, 4, 3, 2], 0.5, octave=4), bell, 0.08)
+    tr.line("""A5:2 F#5:1  D6:2 A5:1  B5:1.5 A5:0.5 G5:1  A5:3
+               F#5:2 E5:1  D5:1 F#5:1 A5:1  B5:2 G5:1  E5:3
+               F#5:1 G5:1 A5:1  B5:2 D6:1  A5:1.5 G5:0.5 F#5:1  E5:3
+               G5:2 B5:1  A5:2 E5:1  F#5:1 E5:1 D5:1  D5:3""", pulse, 0.11, duty=0.25)
+    for k, beat in enumerate((4, 17, 29, 40)):
+        tr.add(wind_noise(3.0, k), beat, 0.06)
+    tr.echo(1.0, 0.3, 0.2)
+    return tr
+
+TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt, "stage": stage, "backbeat": backbeat,
+          "catacombs": catacombs, "spires": spires}
 
 def write_ogg(name, x):
     os.makedirs(OUT, exist_ok=True)
