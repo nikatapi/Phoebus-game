@@ -340,7 +340,7 @@ func _selftest_jump() -> void:
 	for i in 60:
 		await get_tree().physics_frame
 		top = minf(top, p.global_position.y)
-	_check(y0 - top >= 92.0, "a held jump plus a tapped flutter rises about 100 px (rose %d)" % int(y0 - top))
+	_check(y0 - top >= 92.0, "a held jump plus a tapped flutter rises over 90 px (rose %d)" % int(y0 - top))
 	await _physics_frames(60)
 	var block := StaticBody2D.new()
 	var shape := CollisionShape2D.new()

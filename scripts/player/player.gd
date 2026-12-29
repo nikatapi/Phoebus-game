@@ -3,9 +3,8 @@ extends CharacterBody2D
 ## Feebus the goldfinch. Movement is tuned to forgive touch controls:
 ## coyote time, jump buffering, variable jump height, one flutter, glide,
 ## and a ledge assist that lifts him over a ledge he only just missed.
-## Reach: a held jump rises about 56 px, the flutter about 43 px more, so
-## ledges up to about 100 px above the ground are reachable (plus the
-## assist's 12 px). A quick tap of the flutter gives its full height: only
+## Reach: a held jump plus a flutter tapped near the top rises about 92 to
+## 97 px (measured by the self-test), plus the assist's 12 px. A quick tap of the flutter gives its full height: only
 ## the ground jump is shortened by letting go early.
 
 const RUN_SPEED := 140.0

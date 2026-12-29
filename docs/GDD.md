@@ -119,7 +119,7 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 | Swap power (small) | Y / LB | V |
 | Show controls | Back | H / F1 |
 
-**Jump reach.** A held jump rises about 56 px and the flutter adds about 43 px, so ledges up to about 100 px above the ground are reachable; letting go early shortens only the ground jump, never the flutter (a quick tap on touch gives the full flutter). A ledge assist lifts Feebus onto a ledge whose top is up to 12 px above his feet when he presses into its face in the air. Level design keeps required climbs under 95 px.
+**Jump reach.** A held jump plus a flutter tapped near the top rises about 92 to 97 px (was 78 to 83), so with the assist ledges up to about 105 px above the ground are reachable; letting go early shortens only the ground jump, never the flutter (a quick tap on touch gives the full flutter). A ledge assist lifts Feebus onto a ledge whose top is up to 12 px above his feet when he presses into its face in the air. Level design keeps required climbs under 90 px.
 
 Touch hit areas are 25% larger than the drawn buttons. The movement pair is the largest (76 px medallions with big arrows): the thumb rests there all game. Their touch areas are tall rectangles (92 x 140 px) that meet in the middle, so a thumb that drifts between, above or below the medallions still steers, and sliding across switches direction.
 
