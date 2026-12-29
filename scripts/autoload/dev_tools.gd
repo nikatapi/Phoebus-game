@@ -350,7 +350,10 @@ func _selftest_pause() -> void:
 	menu.call("_to_nest")
 	for i in 6:
 		await get_tree().process_frame
-	_check(_scene_is(NEST) and not get_tree().paused and GameState.entry == "catacombs_door", "Return to the Nest lands at that world's door, unpaused")
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var spawn: Vector2 = get_tree().current_scene.get("SPAWNS")["catacombs_door"] if _scene_is(NEST) else Vector2.INF
+	_check(_scene_is(NEST) and not get_tree().paused and p != null and p.global_position.distance_to(spawn) < 24.0,
+		"Return to the Nest lands at that world's door, unpaused")
 	await _physics_frames(4)
 	await _tap("pause")
 	_pause_menu().call("_to_title")
