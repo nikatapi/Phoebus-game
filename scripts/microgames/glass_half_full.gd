@@ -63,7 +63,7 @@ var new_best := false
 var time_left := ROUND_TIME
 var fill := 0
 var streak := 0
-var falling: Array = [] # [pos: Vector2, speed: float, kind: 0 drop / 1 germ / 2 gold, wobble phase]
+var falling: Array = [] # [pos: Vector2, speed: float, kind: 0 drop / 1 germ / 2 gold, age, spawn x]
 var bursts: Array = []  # [pos, t, kind]
 var _state_t := 0.0
 var _spawn_t := 0.8
@@ -168,8 +168,8 @@ func _play(delta: float) -> void:
 	for f in falling:
 		f[0].y += f[1] * delta
 		f[3] += delta
-		if f[2] == 1: # germs wobble sideways
-			f[0].x = clampf(f[0].x + sin(f[3] * 5.0) * 20.0 * delta, 4.0, LCD.x - 4.0)
+		if f[2] == 1: # germs wobble around where they started
+			f[0].x = clampf(float(f[4]) + sin(float(f[3]) * 4.0) * 5.0, 4.0, LCD.x - 4.0)
 		if absf(f[0].y - (GLASS_Y - 4.0)) < 4.0 and absf(f[0].x - glass_x) < CATCH_R:
 			_catch(int(f[2]), f[0])
 			continue
@@ -180,7 +180,7 @@ func _play(delta: float) -> void:
 	falling = keep
 
 func spawn(kind: int, x: float, speed: float) -> void:
-	falling.append([Vector2(x, 6), speed, kind, _rng.randf() * TAU])
+	falling.append([Vector2(x, 6), speed, kind, 0.0, x])
 
 func _catch(kind: int, at: Vector2) -> void:
 	if kind == 1:
