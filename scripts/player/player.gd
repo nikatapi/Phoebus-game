@@ -320,7 +320,7 @@ func _swing() -> void:
 		var t := target as Node2D
 		var tip := global_position + Vector2(facing * 22.0, -12.0)
 		var spot := t.global_position + Vector2(0, -8) if t else tip
-		Pow.spawn(tip.lerp(spot, 0.5) + Vector2(0, -6))
+		Pow.spawn(tip.lerp(spot, 0.8) + Vector2(facing * 6.0, -10.0)) # clear of Feebus's face
 	if hits > 0:
 		Fx.shake(1.5, 0.08)
 	Sfx.play("stick_hit" if hits > 0 else "stick")
