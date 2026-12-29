@@ -47,7 +47,9 @@
 - [ ] More sound effects: Feebus hurt, enemy attacks, doors, menus, Ram Dash; microgame music
 - [x] Controls: key and pad hints that follow the device in use (key legend, prompt key caps, microgame text), on-screen buttons only during touch play, rebindable keys on the title's Controls screen
 - [x] Pause menu in the Nest and levels: Resume, Controls, Return to the Nest, Title screen; touch pause button
-- [ ] Settings (music and sound volume) in the pause menu and on the title screen; pad rebinding
+- [x] Music and Sound volume sliders in the pause menu (saved)
+- [x] Level-clear celebration at every level exit: Lasso twirled overhead, "Rikse Lasso!", fanfare
+- [ ] Volume on the title screen too; pad rebinding
 - [x] Chained level exits: Nave → Catacombs → Spires → Crypt → Stage → Nest, Nest doors locked until reached
 - [x] Root Catacombs (earth): new backdrop, tiles, crumbling bone bridges, Skull Roller and Root Snapper, music, Root Runner cartridge, Nest door and banner
 - [x] Bell Spires (air): new backdrop, tiles, wind gusts over broken bridges, Storm Crow and Bell Mimic, music, Bell Bounce cartridge, Nest door and banner; Nest widened for five doors

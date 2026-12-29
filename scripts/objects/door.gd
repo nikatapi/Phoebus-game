@@ -11,6 +11,9 @@ const ART := preload("res://assets/nest/door.png")
 ## Non-empty = locked; this is the toast line telling where the way in is.
 @export var locked_hint := ""
 @export var place := "" # destination name, for the locked toast
+## A level's far-end exit: play the "Rikse Lasso!" celebration first.
+@export var celebrate := false
+var _leaving := false
 
 const IRON := Color("2a2428")
 const IRON_LIT := Color("6a6068")
@@ -45,13 +48,20 @@ func unlock() -> void:
 	_bubble.text = prompt if prompt != "" else "ENTER"
 	queue_redraw()
 
-func interact(_player: Player) -> void:
+func interact(player: Player) -> void:
 	if is_locked():
 		Sfx.play("door_locked")
 		var hud := get_tree().current_scene.get_node_or_null("HUD")
 		if hud and hud.has_method("toast"):
 			hud.call("toast", "LOCKED: " + place, locked_hint)
 		return
+	if _leaving:
+		return
+	_leaving = true
+	if celebrate:
+		var level := get_tree().current_scene
+		var name_text := String(level.get("level_name")) if level.get("level_name") != null else ""
+		await LevelClear.celebrate(player, name_text.trim_prefix("THE "))
 	GameState.go_to(target_scene, target_entry)
 
 ## Two iron bands and a padlock across a locked door.

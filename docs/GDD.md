@@ -125,6 +125,10 @@ Touch hit areas are 25% larger than the drawn buttons.
 
 **Pause menu** (Nest and levels): Esc / P, the pad's Start, or a small pause medallion at the top right on touch. Pauses the game and offers Resume, Controls (not on phones), Return to the Nest (from a level, arriving at that world's door) and Title screen. Collected items are already saved, so leaving costs only the checkpoint. Microgames keep Esc / Start as "leave the cartridge".
 
+The pause menu also holds **Music** and **Sound** volume sliders (0 to 100% in steps of 10; 0 mutes), saved to `user://settings.cfg` and applied to the Music and SFX buses at start.
+
+**Level clear.** Using a level's far-end exit plays a short celebration before the next level loads (2.6 s): Feebus stops, raises his wing and twirls the Lasso in a wide loop over his head like a cowboy, "Rikse Lasso!" pops up in gold blackletter with a ring of sparks and falling gold stars, the level's name and "CLEARED" underneath, to a whip crack and a galloping fanfare. The Concert Stage plays it after the drum solo, before returning to the Nest. Feebus can't be hurt and pause is unavailable while it plays.
+
 **Rebinding.** The title screen has a Controls screen (not on phones) listing each action with its key and pad button. Choosing a key and pressing a new one rebinds it; taking a key another action uses swaps the two, so nothing is ever left unbound or doubled. Esc cancels. The arrow keys and IJKL stay as spare keys unless rebound to something else. Saved to `user://controls.cfg`; Reset keys restores the defaults. Pad buttons are fixed for now.
 
 ## Music

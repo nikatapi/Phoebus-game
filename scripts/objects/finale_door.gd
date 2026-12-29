@@ -54,6 +54,7 @@ func interact(player: Player) -> void:
 
 func _perform(player: Player) -> void:
 	var tree := get_tree()
+	var stood_at := player.global_position
 	player.cutscene = true
 	player.velocity = Vector2.ZERO
 	player.facing = -1
@@ -87,8 +88,10 @@ func _perform(player: Player) -> void:
 		hud.call("toast", "ENCORE!", "The crowd goes wild")
 	await tree.create_timer(CRASH_HOLD).timeout
 	player.visible = true
-	player.cutscene = false
 	player.anim_override = ""
+	player.global_position = stood_at # back by the door, off the stool
+	player.facing = 1
+	await LevelClear.celebrate(player, "Concert Stage")
 	GameState.go_to(target_scene, target_entry)
 
 func _set_frame(f: int) -> void:

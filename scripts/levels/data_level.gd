@@ -138,6 +138,7 @@ func _ready() -> void:
 		door.target_scene = d[2]
 		door.target_entry = d[3]
 		door.prompt = String(d[4]) if d.size() > 4 else "ENTER: THE NEST"
+		door.celebrate = String(d[0]).ends_with("_end")
 		add_child(door)
 		if GameState.entry == d[0]:
 			at = d[1] + Vector2(24, -20) # step out beside the door

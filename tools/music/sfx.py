@@ -229,6 +229,27 @@ def wind_gust():
     whistle = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.15 * (t / 0.9)
     return (whoosh + whistle) * np.clip((0.9 - t) / 0.05, 0, 1)
 
+def level_clear():
+    """Rikse Lasso! A whip crack, then a galloping cowboy fanfare in G
+    (pulse brass over a twangy low string) ending on a held chord."""
+    crack = highpass(RNG.uniform(-1, 1, int(0.05 * SR)), 0.6) * np.exp(-t_axis(0.05) / 0.006) * 1.4
+    tune = [("D5", 0.12), ("D5", 0.12), ("G5", 0.12), ("B5", 0.24), ("A5", 0.12), ("B5", 0.12), ("D6", 0.7)]
+    lead = np.zeros(int(1.9 * SR))
+    at = 0.12
+    for n, d in tune:
+        x = note(midi(n), d + 0.05, duty=0.25, decay=0.35 if d > 0.5 else 0.1)
+        s = int(at * SR); lead[s:s + len(x)] += x[:len(lead) - s]
+        at += d
+    bass = np.zeros_like(lead)
+    for k, n in enumerate(("G2", "D3", "G2", "D3", "G2")):
+        x = note(midi(n), 0.2, duty=0.5, decay=0.08) * 0.6
+        s = int((0.12 + k * 0.24) * SR); bass[s:s + len(x)] += x[:len(bass) - s]
+    chord = sum(bell(hz(midi(n)), 0.9)[:int(0.9 * SR)] for n in ("G4", "B4", "D5"))
+    out = lead * 0.7 + bass
+    s = int((at - 0.7) * SR); out[s:s + len(chord)] += 0.5 * chord[:len(out) - s]
+    out[:len(crack)] += crack
+    return fade(out, 0.1)
+
 # name: (generator, loudness). Frequent sounds sit lower so they never tire.
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
@@ -242,6 +263,7 @@ SOUNDS = {
     "skull_bonk": (skull_bonk, 0.5), "root_rumble": (root_rumble, 0.5), "bone_crack": (bone_crack, 0.45),
     "crow_caw": (crow_caw, 0.45), "bell_clang": (bell_clang, 0.4), "bell_ding": (bell_ding, 0.5),
     "wind_gust": (wind_gust, 0.4),
+    "level_clear": (level_clear, 0.5),
 }
 
 if __name__ == "__main__":

@@ -87,6 +87,9 @@ var _peck_cooldown := 0.0
 ## Feebus can't be hurt, and anim_override (if set) picks the animation.
 var cutscene := false
 var anim_override := ""
+## Level-clear celebration: the Lasso's loop twirls over his head.
+var twirl := false
+var _twirl_t := 0.0
 
 ## Every few controllers collected adds a feather (hit point).
 func max_hearts() -> int:
@@ -102,6 +105,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_animation()
+	if twirl:
+		_twirl_t += delta
+		_rope.queue_redraw()
+	elif _twirl_t > 0.0:
+		_twirl_t = 0.0
+		_rope.queue_redraw()
 	if _invuln > 0.0:
 		_invuln -= delta
 		modulate.a = 0.35 if fmod(_invuln, 0.12) < 0.06 else 1.0
@@ -481,6 +490,17 @@ class _Rope extends Node2D:
 	func _build() -> void:
 		var f := float(player.facing)
 		var hand := Vector2(HAND.x * f, HAND.y)
+		if player.twirl:
+			# a wide loop spinning flat over his head, rope looping up to it
+			var c := Vector2(SPIN_AT.x * f, SPIN_AT.y - 3.0)
+			var a := player._twirl_t * TAU * 2.2
+			var bob := roundf(sin(a * 2.0) * 0.6)
+			_loop(c + Vector2(0, bob), Vector2(13, 4), sin(a) * 0.08)
+			var knot := c + Vector2(cos(a) * 13.0, sin(a) * 4.0 + bob)
+			_rope(hand, knot, (hand + knot) / 2.0 + Vector2(f * 2.0, -2.0))
+			_px(knot, KNOT)
+			_px(knot + Vector2(0, 1), KNOT)
+			return
 		if player.lasso_windup > 0.0:
 			var t := 1.0 - player.lasso_windup / Player.LASSO_WINDUP
 			var c := Vector2(SPIN_AT.x * f, SPIN_AT.y)

@@ -242,6 +242,7 @@ func _selftest() -> void:
 	p.call("_peck")
 	_check(_sfx_is("headbutt"), "a head-butt that misses whooshes")
 	await _selftest_hub()
+	await _selftest_level_clear()
 	await _selftest_pause()
 	GameState.reset_progress() # leave a clean save for the screenshot runs
 	print("SELFTEST DONE fails=%d" % _fails)
@@ -313,6 +314,32 @@ func _selftest_controls(title: Node) -> void:
 	_check(InputSetup.hint("jump") == "" and not InputSetup.shows_hints(), "touch play shows no key hints")
 	InputSetup.set_device("keys")
 
+## A level's exit plays the celebration: Feebus twirls the Lasso overhead,
+## "Rikse Lasso!" and a fanfare, then the next level loads.
+func _selftest_level_clear() -> void:
+	await _change_scene(NAVE)
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var door := _door_tagged("nave_end")
+	if p == null or door == null:
+		_check(false, "the Nave has its exit door")
+		return
+	p.global_position = door.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	await _press("attack")
+	await get_tree().create_timer(0.5).timeout
+	var clear := get_tree().get_nodes_in_group("level_clear")
+	_check(not clear.is_empty() and bool(p.get("twirl")) and bool(p.get("cutscene")) and String(p.get("anim_override")) == "lasso",
+		"a level's exit starts the celebration: Feebus twirls the Lasso overhead")
+	_check(_sfx_is("level_clear"), "the celebration plays its fanfare")
+	_check(not clear.is_empty() and String(clear[0].get_script().get_script_constant_map().get("TEXT", "")) == "Rikse Lasso!" and String(clear[0].get("subtitle")) == "BURNING NAVE CLEARED",
+		"the celebration says Rikse Lasso! and names the level")
+	_check(_scene_is(NAVE), "the next level waits for the celebration")
+	for i in 25:
+		if _scene_is(CATACOMBS):
+			break
+		await get_tree().create_timer(0.2).timeout
+	_check(_scene_is(CATACOMBS), "after the celebration the next level loads")
+
 func _pause_menu() -> Node:
 	return get_tree().get_first_node_in_group("pause_menu")
 
@@ -333,6 +360,22 @@ func _selftest_pause() -> void:
 	if menu == null:
 		return
 	_check(_pause_labels() == ["Resume", "Controls", "Title screen"], "the Nest's pause menu has Resume, Controls and Title screen (got %s)" % [_pause_labels()])
+	var music: HSlider = menu.call("slider", "Music")
+	var sound: HSlider = menu.call("slider", "SFX")
+	_check(music != null and sound != null, "the pause menu has Music and Sound sliders")
+	if music and sound:
+		music.value = 5
+		var bus := AudioServer.get_bus_index("Music")
+		_check(is_equal_approx(Music.volume("Music"), 0.5) and absf(AudioServer.get_bus_volume_db(bus) - linear_to_db(0.5)) < 0.1,
+			"the Music slider sets the music volume")
+		sound.value = 0
+		_check(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "Sound at 0 mutes sound effects")
+		var cfg := ConfigFile.new()
+		_check(cfg.load(Music.SETTINGS) == OK and is_equal_approx(float(cfg.get_value("volume", "Music", 0.0)), 0.5),
+			"volumes are saved")
+		music.value = 8
+		sound.value = 8
+		_check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "raising Sound unmutes it")
 	await _tap("pause")
 	_check(not bool(menu.call("is_open")) and not get_tree().paused, "pause again resumes")
 	GameState.reach("catacombs")
@@ -452,6 +495,11 @@ func _use_door(tag: String, to: String) -> bool:
 	await _press("attack")
 	for i in 6:
 		await get_tree().process_frame
+	# Level exits celebrate first ("Rikse Lasso!"), so allow a few seconds.
+	for i in 25:
+		if _scene_is(to):
+			break
+		await get_tree().create_timer(0.2).timeout
 	await get_tree().create_timer(0.3).timeout
 	return _scene_is(to)
 
@@ -600,7 +648,10 @@ func _selftest_stage() -> void:
 	await _press("attack")
 	await get_tree().create_timer(2.8).timeout
 	_check(bool(p.get("cutscene")) and _sfx_is("drum_solo"), "the exit door starts the drum solo")
-	await get_tree().create_timer(7.5).timeout
+	await get_tree().create_timer(5.0).timeout
+	_check(not get_tree().get_nodes_in_group("level_clear").is_empty() and bool(p.get("twirl")),
+		"after the solo Feebus twirls the Lasso (Rikse Lasso!)")
+	await get_tree().create_timer(3.5).timeout
 	_check(_scene_is(NEST), "after the solo Feebus is back in the Nest")
 	await _selftest_microgames()
 
