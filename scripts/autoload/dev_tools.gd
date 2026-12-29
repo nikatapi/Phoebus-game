@@ -191,6 +191,7 @@ func _selftest() -> void:
 			await _physics_frames(2)
 			await get_tree().create_timer(0.32).timeout # peck cooldown
 		_check(not is_instance_valid(enemy) or bool(enemy.get("_dead")), "head-butt kills %s" % e[0])
+		_check(not get_tree().get_nodes_in_group("fx_confetti").is_empty(), "a defeated %s bursts into confetti" % e[0])
 		_check(_sfx_is("headbutt_hit"), "head-butt on a %s thunks" % e[0])
 		if is_instance_valid(enemy):
 			enemy.queue_free()
@@ -341,6 +342,19 @@ func _selftest_jump() -> void:
 		await get_tree().physics_frame
 		top = minf(top, p.global_position.y)
 	_check(y0 - top >= 92.0, "a held jump plus a tapped flutter rises over 90 px (rose %d)" % int(y0 - top))
+	# Landing from that height squashes the sprite and kicks up dust.
+	var squashed := false
+	var dusty := false
+	for i in 90:
+		await get_tree().physics_frame
+		var sq: Vector2 = p.get("squash")
+		if sq.y < 0.9 and sq.x > 1.1:
+			squashed = true
+		if not get_tree().get_nodes_in_group("fx").is_empty():
+			dusty = true
+		if p.is_on_floor() and squashed:
+			break
+	_check(squashed and dusty, "Feebus squashes and kicks up dust when he lands")
 	await _physics_frames(60)
 	var block := StaticBody2D.new()
 	var shape := CollisionShape2D.new()

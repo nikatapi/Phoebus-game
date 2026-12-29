@@ -149,6 +149,23 @@ class _Counter extends Control:
 	]
 	var counts := [0, 0, 0]
 	var season := ""
+	var _shown := [-1, -1, -1]
+	var _pop := [0.0, 0.0, 0.0]   # 1 when a count just went up, decays to 0
+
+	func _process(delta: float) -> void:
+		var busy := false
+		for i in 3:
+			if _shown[i] >= 0 and int(counts[i]) > int(_shown[i]):
+				_pop[i] = 1.0
+			_shown[i] = counts[i]
+			if _pop[i] > 0.0:
+				_pop[i] = maxf(float(_pop[i]) - delta * 3.0, 0.0)
+				busy = true
+		if busy:
+			queue_redraw()
+
+	func popping(i: int) -> bool:
+		return float(_pop[i]) > 0.0
 
 	func _draw() -> void:
 		var r := Rect2(0, 0, 150, 22)
@@ -159,10 +176,12 @@ class _Counter extends Control:
 		for i in ICONS.size():
 			var tex: Texture2D = ICONS[i][0]
 			var cell: Vector2 = ICONS[i][1]
-			var dest := Rect2(Vector2(x, 11 - cell.y * 0.375), cell * 0.75)
+			var p: float = _pop[i]
+			var hop := sin(p * PI) * 4.0 # icon and number hop when the count goes up
+			var dest := Rect2(Vector2(x, 11 - cell.y * 0.375 - hop), cell * 0.75)
 			draw_texture_rect_region(tex, dest, Rect2(Vector2.ZERO, cell))
-			draw_string(font, Vector2(x + cell.x * 0.75 + 2, 16), str(counts[i]),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
+			draw_string(font, Vector2(x + cell.x * 0.75 + 2, 16 - hop), str(counts[i]),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11 + int(round(p * 4.0)), ink.lerp(Color("ffe08a"), p))
 			x += cell.x * 0.75 + 20
 		draw_string(font, Vector2(118, 15), season.substr(0, 3).to_upper(),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)

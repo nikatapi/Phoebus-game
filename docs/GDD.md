@@ -164,9 +164,11 @@ The logo uses Jacquard (pixel blackletter, SIL Open Font License, `assets/fonts/
 
 Buttons sit on the ground strip at the bottom: **Continue** and **New Game** when a save has progress (New Game asks before erasing), otherwise one **Start**. Touch, keys and pads all work; the Android back button quits.
 
-## 9. Art direction (Locked: gothic pixel art)
+## 9. Art direction (gothic pixel art, moving to "spooky-cute")
 
 Reference: the owner's mockup (ruined cathedral, dead trees, crimson dusk, ornate gilded HUD).
+
+**Spooky-cute (owner direction, in progress).** Same gothic settings, played brighter and bouncier. Each world gets a deliberate palette: a warm candy sky, cool hazy silhouettes behind (so warm characters and pickups stand out), bright ground. Colour comes per layer, never as a global tint (a global tint was tried and made Feebus blend into the backdrop). Motion carries the playfulness: Feebus squashes on landing and stretches on jumps with dust puffs, enemies wobble when hit and burst into confetti, pickups glow and twinkle, stomps and kills shake the camera a little, HUD counters hop when they rise. Done so far: the motion pass and the Burning Nave (magenta-to-tangerine sky, lilac cathedral, teal ruins, indigo graveyard, coral cobbles on plum earth). The notes below describe the original gothic palette, which the other worlds still use.
 
 - **Palette:** blood-red to bruised-purple skies, desaturated browns and stone, gold reserved for UI and collectibles so pickups pop.
 - **Layers:** 3 to 4 parallax background layers (far cathedral, ruins, dead trees), a playfield of cobbled stone and earth, occasional foreground silhouettes.

@@ -34,6 +34,13 @@ const HURT_LOCK := 0.25
 const KNOCKBACK := Vector2(170, -190)
 const STOMP_BOUNCE := -260.0
 
+## Squash and stretch (sprite scale, pivoting at the feet) and dust.
+const JUMP_STRETCH := Vector2(0.8, 1.22)
+const LAND_SQUASH := Vector2(1.26, 0.76)
+const SQUASH_RETURN := 14.0   # how fast the sprite springs back to normal
+const LAND_MIN_SPEED := 140.0 # falls slower than this land without a squash
+const RUN_DUST_EVERY := 0.24
+
 const PECK_TIME := 0.12
 const PECK_COOLDOWN := 0.28
 ## Tall enough to reach from head height down to the ground, so low
@@ -77,6 +84,9 @@ var facing := 1
 var max_flutters := 1
 
 var _cuttable := false # the current rise came from a ground jump
+var squash := Vector2.ONE
+var _was_floor := true
+var _run_dust := 0.0
 var _coyote := 0.0
 var _buffer := 0.0
 var _flutters := 0
@@ -167,8 +177,13 @@ func _physics_process(delta: float) -> void:
 
 	_horizontal(delta)
 	_vertical(delta)
+	var fall_speed := velocity.y
+	var turning := is_on_floor() and absf(velocity.x) > 60.0 \
+		and signf(velocity.x) != signf(Input.get_axis("move_left", "move_right")) \
+		and absf(Input.get_axis("move_left", "move_right")) > 0.1
 	move_and_slide()
 	_ledge_assist()
+	_motion_fx(delta, fall_speed, turning)
 
 	if global_position.y > KILL_Y:
 		_fell_in_pit()
@@ -193,6 +208,22 @@ func _ledge_assist() -> void:
 			velocity.y = 0.0
 			return
 		h += 2.0
+
+## Landing squash and dust, running dust, skid dust on a turn.
+func _motion_fx(delta: float, fall_speed: float, turning: bool) -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not _was_floor and fall_speed > LAND_MIN_SPEED:
+		var k := clampf((fall_speed - LAND_MIN_SPEED) / (MAX_FALL - LAND_MIN_SPEED), 0.35, 1.0)
+		squash = Vector2.ONE.lerp(LAND_SQUASH, k)
+		Fx.puff(global_position, 4 if k > 0.6 else 2)
+	_was_floor = on_floor
+	if on_floor and absf(velocity.x) > RUN_SPEED * 0.6:
+		_run_dust -= delta
+		if _run_dust <= 0.0:
+			_run_dust = RUN_DUST_EVERY
+			Fx.puff(global_position + Vector2(-facing * 6.0, 0.0), 1, 4.0)
+	if turning:
+		Fx.puff(global_position + Vector2(facing * 4.0, 0.0), 2, 6.0)
 
 func push_wind(speed: float) -> void:
 	wind = speed
@@ -230,12 +261,15 @@ func _vertical(delta: float) -> void:
 			_coyote = 0.0
 			_buffer = 0.0
 			_cuttable = true
+			squash = JUMP_STRETCH
+			Fx.puff(global_position, 2, 6.0)
 			Sfx.play("jump")
 		elif _flutters > 0:
 			velocity.y = FLUTTER_VELOCITY
 			_flutters -= 1
 			_buffer = 0.0
 			_cuttable = false # a tapped flutter keeps its full height
+			squash = Vector2(0.88, 1.14)
 			Sfx.play("flutter")
 
 	if Input.is_action_just_released("jump") and velocity.y < 0.0 and _cuttable:
@@ -376,6 +410,8 @@ func take_damage(amount: int, from: Vector2) -> bool:
 ## Called by enemies when Feebus lands on them.
 func stomp_bounce() -> void:
 	velocity.y = STOMP_BOUNCE
+	squash = JUMP_STRETCH
+	Fx.shake(2.5, 0.14)
 	Sfx.play("headbutt_hit")
 	_flutters = max_flutters # reward: stomping refreshes the flutter
 
@@ -491,6 +527,8 @@ func _update_animation() -> void:
 		anim = "jump" if velocity.y < 0.0 else "fall"
 	if _sprite.animation != anim:
 		_sprite.play(anim)
+	squash = squash.lerp(Vector2.ONE, clampf(SQUASH_RETURN * get_process_delta_time(), 0.0, 1.0))
+	_sprite.scale = squash
 	_sprite.speed_scale = 2.0 if is_dashing() else 1.0
 
 ## The Lasso's rope: a pixel-stepped line from the beak to a loop at the tip,

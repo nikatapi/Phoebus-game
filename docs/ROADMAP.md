@@ -50,6 +50,8 @@
 - [x] Music and Sound volume sliders in the pause menu (saved)
 - [x] Level-clear celebration at every level exit: Lasso twirled overhead, "Rikse Lasso!", fanfare
 - [x] Bigger movement buttons with tall, touching touch areas
+- [x] Spooky-cute pass, part 1: motion (squash and stretch, dust, confetti, twinkling pickups, screen shake, bouncing counters) and the Nave recolor (`tools/sprites/nave_theme.py`)
+- [ ] Spooky-cute pass, part 2: brighter Feebus plumage, recolor the other worlds, friendlier HUD (owner to review part 1 on a phone first)
 - [x] Microgame touch steering: hold-to-steer side panels instead of drag
 - [x] Easier double jump: higher jump and flutter, a tapped flutter keeps its full height, ledge assist
 - [x] Stage music remade as 80s synth-pop, one style per stage

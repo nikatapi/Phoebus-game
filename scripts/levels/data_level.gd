@@ -4,14 +4,15 @@ extends Node2D
 ## The defaults below are the Burning Nave; other levels extend this script
 ## and replace the arrays and theme in _init() (see drowned_crypt.gd).
 
-## Theme: tile and backdrop folders (crypt variants come from
-## tools/sprites/crypt_theme.py), clear colour, and optional deep water.
+## Theme: tile and backdrop folders (the Nave's candy colors come from
+## tools/sprites/nave_theme.py, the crypt's from crypt_theme.py), clear
+## colour, and optional deep water.
 var level_name := "THE BURNING NAVE"
 var level_hint := "Find the cartridge, mind the drakes"
-var tile_folder := "res://assets/tiles/"
-var backdrop_folder := "res://assets/backdrop/"
-var sky_top := Color("2a1420")
-var clear_color := Color("3b1a1f")
+var tile_folder := "res://assets/tiles/nave/"        # tools/sprites/nave_theme.py
+var backdrop_folder := "res://assets/backdrop/nave/"
+var sky_top := Color("3a1a5c")
+var clear_color := Color("1e0c2a")
 var water_y := 0.0 # world y of the water surface; 0 = no water
 var music := "nave" # track name in Music.TRACKS
 var level_id := "nave" # for GameState.reach(): opens this level's Nest door

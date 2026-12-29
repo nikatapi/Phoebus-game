@@ -99,6 +99,11 @@ func hurt(amount: int, _from: Vector2) -> void:
 	modulate = Color(3, 3, 3)
 	if hp <= 0:
 		_die()
+	elif _sprite: # wobble: squash and spring back
+		_sprite.scale = Vector2(1.3, 0.75)
+		var tw := create_tween()
+		tw.tween_property(_sprite, "scale", Vector2(0.9, 1.12), 0.08)
+		tw.tween_property(_sprite, "scale", Vector2.ONE, 0.12)
 
 func stun(seconds: float) -> void:
 	_stun = maxf(_stun, seconds)
@@ -107,6 +112,8 @@ func _die() -> void:
 	_dead = true
 	collision_layer = 0
 	_hurtbox.set_deferred("monitoring", false)
+	Fx.confetti(global_position - Vector2(0, body_size.y / 2.0))
+	Fx.shake(2.0, 0.12)
 	var tw := create_tween()
 	tw.tween_property(self, "scale", Vector2(1.4, 0.2), 0.12)
 	tw.tween_callback(queue_free)
