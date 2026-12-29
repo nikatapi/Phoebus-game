@@ -38,17 +38,21 @@ const GLASS := [
 	"...xxxxx...",
 ]
 const DROP := [
-	".x.",
-	"xxx",
-	"xox",
-	".x.",
-]
-const GERM := [
-	"x.x.x",
+	"..x..",
+	"..x..",
 	".xxx.",
 	"xxoxx",
+	"xxxxx",
 	".xxx.",
-	"x.x.x",
+]
+const GERM := [
+	"x..x..x",
+	".x.x.x.",
+	"..xxx..",
+	"xxxoxxx",
+	"..xxx..",
+	".x.x.x.",
+	"x..x..x",
 ]
 
 enum State { READY, PLAY, OVER }
