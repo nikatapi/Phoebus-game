@@ -251,6 +251,8 @@ ANIMS = [  # name, frames, fps, loop  (row order = sheet row order)
     ("glide", [frame("tuck", wing="glide"), frame("tuck", wing="glide", wing_dy=1)], 6, True),
     ("attack", [frame(head_dx=2, lean=1, flash=True), frame(head_dx=1)], 14, False),
     ("hurt", [frame("dangle", head=HEAD_HURT, head_dx=-2, wing="up")], 1, False),
+    # Lasso: wing raised to swing the loop overhead, then the throw.
+    ("lasso", [frame(wing="up", head_dy=0), frame(wing="up", wing_dy=1, lean=1)], 10, True),
     # Concert Stage finale: a strutting dance, wing up on the off-beats.
     ("dance", [frame("run0", wing="up", lean=-1), frame(head_dy=1, body_dy=1),
                frame("run2", wing="up", lean=1, head_dx=1), frame(head_dy=1, body_dy=1)], 8, True),

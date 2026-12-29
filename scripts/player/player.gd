@@ -39,6 +39,7 @@ const PECK_RANGE := Vector2(24, 24)
 ## body lengths, stops at walls, lassoes the nearest enemy (1 damage) and
 ## reels in any collectible it touches. Slower than the head-butt.
 const LASSO_RANGE := 76.0
+const LASSO_WINDUP := 0.12   # seconds the loop spins overhead before the throw
 const LASSO_OUT := 0.13      # seconds to full reach
 const LASSO_BACK := 0.11     # seconds to reel back from full reach
 const LASSO_COOLDOWN := 0.55
@@ -59,6 +60,7 @@ signal died
 var spawn_point := Vector2.ZERO
 var interactable: Interactable = null
 var lasso_reach := 0.0       # current rope length, 0 = not out (drawn by _Rope)
+var lasso_windup := 0.0      # > 0 while the loop spins overhead (drawn by _Rope)
 var _lasso_out := false      # extending (true) or reeling back
 var _lasso_max := 0.0
 var _lasso_cooldown := 0.0
@@ -227,6 +229,7 @@ func _throw_lasso() -> void:
 	_lasso_cooldown = LASSO_COOLDOWN
 	_lasso_out = true
 	lasso_reach = 0.0
+	lasso_windup = LASSO_WINDUP
 	# Walls stop the rope.
 	var from := global_position + Vector2(facing * LASSO_HAND, LASSO_Y)
 	var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(facing * LASSO_RANGE, 0), MASK_WORLD)
@@ -236,6 +239,10 @@ func _throw_lasso() -> void:
 
 func _update_lasso(delta: float) -> void:
 	if lasso_reach <= 0.0 and not _lasso_out:
+		return
+	if lasso_windup > 0.0:
+		lasso_windup = maxf(lasso_windup - delta, 0.0)
+		_rope.queue_redraw()
 		return
 	if _lasso_out:
 		lasso_reach = minf(lasso_reach + LASSO_RANGE / LASSO_OUT * delta, _lasso_max)
@@ -381,6 +388,7 @@ const ANIMS := [ # name, frames, fps, loop
 	["glide", 2, 6.0, true],
 	["attack", 2, 14.0, false],
 	["hurt", 1, 1.0, false],
+	["lasso", 2, 10.0, true],
 	["dance", 4, 8.0, true],
 ]
 
@@ -407,6 +415,7 @@ func _build_sprite() -> void:
 	add_child(_sprite)
 	_sprite.play("idle")
 	_rope = _Rope.new()
+	_rope.z_index = -1 # behind Feebus: the rope leaves from behind his raised wing
 	_rope.player = self
 	add_child(_rope)
 
@@ -417,8 +426,10 @@ func _update_animation() -> void:
 		anim = anim_override
 	elif _hurt_lock > 0.0:
 		anim = "hurt"
-	elif _peck_time > 0.0 or lasso_reach > 0.0:
+	elif _peck_time > 0.0:
 		anim = "attack"
+	elif lasso_windup > 0.0 or lasso_reach > 0.0:
+		anim = "lasso"
 	elif is_dashing():
 		anim = "run"
 	elif is_on_floor():
@@ -433,23 +444,69 @@ func _update_animation() -> void:
 
 ## The Lasso's rope: a pixel-stepped line from the beak to a loop at the tip,
 ## sagging a little while it flies.
+## The Lasso, drawn like a cowboy's (behind the sprite, so it never crosses his face): during the wind-up the loop spins
+## flat over Feebus's head; on the throw the rope arcs out of his raised
+## wing to an open hoop (with a knot where it joins), and the hoop pulls
+## shut as it reels back. Thin pixel rope with a dark underside.
 class _Rope extends Node2D:
-	const ROPE := Color("c8a070")
+	const ROPE := Color("d8b078")
 	const ROPE_DARK := Color("4a3020")
+	const KNOT := Color("f0d8a8")
+	const HAND := Vector2(-2, -33)      # top of the raised wing, behind the head (facing right)
+	const SPIN_AT := Vector2(1, -44)    # loop centre over the head
 	var player: Player
+	var _pts: Array[Vector2] = []
+	var _cols: Array[Color] = []
 
 	func _draw() -> void:
+		_pts.clear()
+		_cols.clear()
+		_build()
+		for q in _pts: # dark underside first, so it never covers rope
+			draw_rect(Rect2(q + Vector2(0, 1), Vector2(1, 1)), ROPE_DARK)
+		for i in _pts.size():
+			draw_rect(Rect2(_pts[i], Vector2(1, 1)), _cols[i])
+
+	func _build() -> void:
+		var f := float(player.facing)
+		var hand := Vector2(HAND.x * f, HAND.y)
+		if player.lasso_windup > 0.0:
+			var t := 1.0 - player.lasso_windup / Player.LASSO_WINDUP
+			var c := Vector2(SPIN_AT.x * f, SPIN_AT.y)
+			_loop(c, Vector2(9, 3), 0.0)
+			var a := t * TAU * 1.5
+			var knot := c + Vector2(cos(a) * 9.0, sin(a) * 3.0)
+			_rope(hand, knot, (hand + knot) / 2.0 + Vector2(f * 3.0, 0))
+			_px(knot, KNOT)
+			return
 		var reach := player.lasso_reach
 		if reach <= 0.0:
 			return
-		var f := float(player.facing)
-		var start := Vector2(f * 6.0, Player.LASSO_Y - 2.0)
-		var tip := Vector2(f * (Player.LASSO_HAND + reach), Player.LASSO_Y)
-		var steps := int(reach / 2.0) + 2
-		for i in steps + 1:
-			var k := float(i) / steps
-			var p := start.lerp(tip, k) + Vector2(0, sin(k * PI) * 3.0)
-			draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(2, 3)), ROPE_DARK)
-			draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(2, 2)), ROPE)
-		draw_arc(tip.round(), 4.0, 0.0, TAU, 12, ROPE_DARK, 3.0)
-		draw_arc(tip.round(), 4.0, 0.0, TAU, 12, ROPE, 1.0)
+		var out := player._lasso_out
+		var k := clampf(reach / 34.0, 0.0, 1.0)
+		var r := Vector2(4.0 + 4.0 * k, 6.0 + 4.0 * k) if out else Vector2(3, 4)
+		var centre := Vector2(f * (Player.LASSO_HAND + reach), Player.LASSO_Y - 2.0)
+		var knot := centre - Vector2(f * r.x, 0)
+		var lift := -(8.0 + reach * 0.18) if out else -9.0  # thrown arc, flatter on the way back
+		_rope(hand, knot, (hand + knot) / 2.0 + Vector2(0, lift))
+		_loop(centre, r, f * 0.25)
+		_px(knot, KNOT)
+		_px(knot + Vector2(0, 1), KNOT)
+
+	func _rope(a: Vector2, b: Vector2, ctrl: Vector2) -> void:
+		var n := int(a.distance_to(b) * 1.5) + 2
+		for i in n + 1:
+			var t := float(i) / n
+			var p := a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t) # quadratic curve
+			_px(p, ROPE)
+
+	func _loop(c: Vector2, r: Vector2, tilt: float) -> void:
+		var n := int((r.x + r.y) * 3.0) + 8
+		for i in n:
+			var a := TAU * i / n
+			var p := Vector2(cos(a) * r.x, sin(a) * r.y).rotated(tilt)
+			_px(c + p, ROPE)
+
+	func _px(p: Vector2, col: Color) -> void:
+		_pts.append(p.round())
+		_cols.append(col)

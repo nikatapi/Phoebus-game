@@ -35,7 +35,7 @@ Base moveset (no signs needed):
 | Flutter | One mid-air jump. Birds can fly, so this is capped on purpose |
 | Glide | Hold jump while falling: slow descent |
 | Head-butt | Short melee in front; also knocks embers out of the air |
-| Lasso | A rope thrown straight ahead, about three body lengths, stopped by walls. Lassoes the nearest enemy or ember (1 damage) and reels in any collectible it passes. Slower than the head-butt (0.55 s cooldown): reach for safety, the head-butt for speed |
+| Lasso | A cowboy throw: the loop spins over Feebus's head for 0.12 s (wing raised), then the rope arcs out from behind him to an open hoop, which pulls shut as it reels back. Reaches about three body lengths, stopped by walls. Lassoes the nearest enemy or ember (1 damage) and reels in any collectible it passes. Slower than the head-butt (0.55 s cooldown): reach for safety, the head-butt for speed |
 | Stomp | Land on an enemy to hurt it; bounces and refreshes the flutter |
 
 Forgiveness: 0.12s coyote time, 0.15s jump buffer.
