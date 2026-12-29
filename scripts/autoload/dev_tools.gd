@@ -345,19 +345,23 @@ func _selftest_jump() -> void:
 	var block := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(60, 104)
+	var ledge := roundf(y0 - top) + 8.0 # just out of reach of the jump itself
+	rect.size = Vector2(60, ledge)
 	shape.shape = rect
 	shape.position = rect.size / 2.0
 	block.add_child(shape)
-	block.position = Vector2(p.global_position.x + 14.0, y0 - 104.0)
+	p.global_position = Vector2(-150, y0)
+	p.velocity = Vector2.ZERO
+	await _physics_frames(10)
+	block.position = Vector2(p.global_position.x + 14.0, y0 - ledge)
 	level.add_child(block)
 	await _physics_frames(2)
 	Input.action_press("move_right")
 	await _jump_and_flutter()
 	await get_tree().create_timer(1.2).timeout
 	Input.action_release("move_right")
-	_check(p.is_on_floor() and p.global_position.y <= y0 - 103.0,
-		"the ledge assist lifts Feebus onto a ledge just out of reach (y %d, top %d)" % [int(p.global_position.y - y0), -104])
+	_check(p.is_on_floor() and p.global_position.y <= y0 - ledge + 1.0,
+		"the ledge assist lifts Feebus onto a ledge just out of reach (y %d, top %d)" % [int(p.global_position.y - y0), -int(ledge)])
 	block.queue_free()
 	await _physics_frames(2)
 
