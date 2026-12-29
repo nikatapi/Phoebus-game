@@ -11,8 +11,8 @@ func _init() -> void:
 	level_hint = "Mind the water and what floats above it"
 	tile_folder = "res://assets/tiles/crypt/"
 	backdrop_folder = "res://assets/backdrop/crypt/"
-	sky_top = Color("060a14")
-	clear_color = Color("0a1018")
+	sky_top = Color("0a1440")
+	clear_color = Color("0c1430")
 	water_y = 24.0
 	music = "crypt"
 	level_id = "crypt"

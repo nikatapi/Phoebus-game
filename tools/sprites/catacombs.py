@@ -412,6 +412,28 @@ def sheet(rows, cw, ch):
             im.alpha_composite(f, (i * cw, j * ch))
     return im
 
+# Spooky-cute palette: every layer is drawn as above, then gradient-mapped
+# by brightness (crypt_theme.remap). Cool green-teal backdrop with glowing
+# accents kept; warm ground (lime moss on terracotta earth, bone bridges).
+from crypt_theme import remap as _remap, hx as _hx
+CANDY = {
+    "sky":  ([(0, _hx("0a2a2e")), (.4, _hx("14504a")), (.75, _hx("2a9a80")), (1, _hx("c8ffd8"))], 1.6),
+    "sun":  ([(0, _hx("6ae0b0")), (.6, _hx("d0ffe0")), (1, _hx("ffffff"))], 1.0),
+    "far":  ([(0, _hx("1a4a48")), (.5, _hx("3a8a78")), (1, _hx("b0f0d0"))], 1.5),
+    "mid":  ([(0, _hx("12343a")), (.5, _hx("2a7068")), (1, _hx("8ae8c8"))], 1.5),
+    "near": ([(0, _hx("0a1e24")), (.5, _hx("1e4a48")), (1, _hx("6ad0b0"))], 1.5),
+    "earth":      ([(0, _hx("2a120c")), (.4, _hx("6a2e1a")), (.75, _hx("b8603a")), (1, _hx("ffb080"))], 1.6),
+    "cobble_top": ([(0, _hx("1e3a10")), (.45, _hx("5aa030")), (.8, _hx("b0f060")), (1, _hx("f0ffc0"))], 1.4),
+    "slab":       ([(0, _hx("4a3020")), (.45, _hx("c8a070")), (.8, _hx("f8e8c0")), (1, _hx("ffffff"))], 1.3),
+    "crumble":    ([(0, _hx("4a3020")), (.45, _hx("c8a070")), (.8, _hx("f8e8c0")), (1, _hx("ffffff"))], 1.3),
+    "brick":      ([(0, _hx("3a2a20")), (.45, _hx("a88a68")), (.8, _hx("f0e0c0")), (1, _hx("ffffff"))], 1.3),
+    "cracked_wall": ([(0, _hx("3a2a20")), (.45, _hx("a88a68")), (.8, _hx("f0e0c0")), (1, _hx("ffffff"))], 1.3),
+}
+
+def candy(name, im):
+    stops, gain = CANDY[name]
+    return _remap(im, stops, gain, accents=name in ("far", "mid", "near"))
+
 if __name__ == "__main__":
     out_b = os.path.join(ROOT, "assets", "backdrop", "catacombs"); out_t = os.path.join(ROOT, "assets", "tiles", "catacombs")
     out_s = os.path.join(ROOT, "assets", "sprites"); out_n = os.path.join(ROOT, "assets", "nest")
@@ -419,10 +441,12 @@ if __name__ == "__main__":
         os.makedirs(o, exist_ok=True)
     random.seed(1)
     layers = {"sky": sky(), "sun": moon(), "far": far(), "mid": mid(), "near": near()}
+    layers = {n: candy(n, im) for n, im in layers.items()}
     for n, im in layers.items():
         im.save(os.path.join(out_b, n + ".png"))
     tiles = {"earth": tile_earth(), "cobble_top": tile_moss(), "slab": tile_bone_bridge(), "brick": tile_skulls(),
              "cracked_wall": cracked_skulls(), "crumble": tile_bone_bridge(True)}
+    tiles = {n: candy(n, im) for n, im in tiles.items()}
     for n, im in tiles.items():
         im.save(os.path.join(out_t, n + ".png"))
     roller = sheet([[skull_roller(k) for k in range(4)], [skull_roller(k, True) for k in range(2)]], 16, 16)

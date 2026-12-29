@@ -44,7 +44,7 @@ var _leaving := false
 
 func _ready() -> void:
 	Music.play("title")
-	RenderingServer.set_default_clear_color(Color("060a14"))
+	RenderingServer.set_default_clear_color(Color("0a1440"))
 	_font = load(FONT_PATH)
 	_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	_font.hinting = TextServer.HINTING_NONE
@@ -52,7 +52,7 @@ func _ready() -> void:
 
 	var bd := GothicBackdrop.new()
 	bd.folder = "res://assets/backdrop/crypt/"
-	bd.sky_top = Color("060a14")
+	bd.sky_top = Color("0a1440")
 	bd.auto_scroll = 14.0
 	add_child(bd)
 

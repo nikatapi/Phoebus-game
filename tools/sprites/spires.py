@@ -368,16 +368,39 @@ def sheet(rows, cw, ch):
             im.alpha_composite(f, (i * cw, j * ch))
     return im
 
+# Spooky-cute palette: every layer is drawn as above, then gradient-mapped
+# by brightness (crypt_theme.remap). Sky blue and lilac backdrop (roofs and
+# pennants kept as accents); warm rose masonry and honey planks in front.
+from crypt_theme import remap as _remap, hx as _hx
+CANDY = {
+    "sky":  ([(0, _hx("2a3a8a")), (.35, _hx("4a70d0")), (.7, _hx("9ab8ff")), (.9, _hx("e0d8ff")), (1, _hx("fff4fa"))], 1.3),
+    "sun":  ([(0, _hx("ffd0e8")), (.6, _hx("fff0f8")), (1, _hx("ffffff"))], 1.0),
+    "far":  ([(0, _hx("4a4a9a")), (.5, _hx("9a90d8")), (1, _hx("ece6ff"))], 1.4),
+    "mid":  ([(0, _hx("383a80")), (.5, _hx("7a70c0")), (1, _hx("d8d0ff"))], 1.4),
+    "near": ([(0, _hx("1e2058")), (.5, _hx("4a4a98")), (1, _hx("a8a8f0"))], 1.4),
+    "earth":      ([(0, _hx("4a2040")), (.45, _hx("b06a88")), (.8, _hx("ffc0d0")), (1, _hx("fff0f4"))], 1.3),
+    "brick":      ([(0, _hx("4a2040")), (.45, _hx("b06a88")), (.8, _hx("ffc0d0")), (1, _hx("fff0f4"))], 1.3),
+    "cracked_wall": ([(0, _hx("4a2040")), (.45, _hx("b06a88")), (.8, _hx("ffc0d0")), (1, _hx("fff0f4"))], 1.3),
+    "cobble_top": ([(0, _hx("5a2a50")), (.5, _hx("e090b0")), (1, _hx("fff4f8"))], 1.3),
+    "slab":       ([(0, _hx("5a2a10")), (.45, _hx("d08a3a")), (.8, _hx("ffd890")), (1, _hx("fff6d8"))], 1.4),
+}
+
+def candy(name, im):
+    stops, gain = CANDY[name]
+    return _remap(im, stops, gain, accents=name in ("far", "mid", "near"))
+
 if __name__ == "__main__":
     out_b = os.path.join(ROOT, "assets", "backdrop", "spires"); out_t = os.path.join(ROOT, "assets", "tiles", "spires")
     out_s = os.path.join(ROOT, "assets", "sprites"); out_n = os.path.join(ROOT, "assets", "nest")
     for o in (out_b, out_t):
         os.makedirs(o, exist_ok=True)
     layers = {"sky": sky(), "sun": pale_sun(), "far": far(), "mid": mid(), "near": near()}
+    layers = {n: candy(n, im) for n, im in layers.items()}
     for n, im in layers.items():
         im.save(os.path.join(out_b, n + ".png"))
     tiles = {"earth": tile_ashlar(), "cobble_top": tile_coping(), "slab": tile_planks(), "brick": tile_column(),
              "cracked_wall": cracked_masonry()}
+    tiles = {n: candy(n, im) for n, im in tiles.items()}
     for n, im in tiles.items():
         im.save(os.path.join(out_t, n + ".png"))
     crows = sheet([[crow("perch", 0), crow("perch", 1)], [crow("caw")], [crow("dive", 0), crow("dive", 1)]], CR_W, CR_H)

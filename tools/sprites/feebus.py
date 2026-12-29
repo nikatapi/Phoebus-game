@@ -12,9 +12,11 @@ PAL = {
     "H": hexc("3f3129"), "h": hexc("6b5646"), "g": hexc("a39a90"),
     "S": hexc("dba17c"), "s": hexc("b27855"), "e": hexc("1a1012"),
     "B": hexc("3a2b23"), "b": hexc("5c4636"),
-    "F": hexc("7d6c48"), "f": hexc("574a31"), "L": hexc("a8946a"),
-    "C": hexc("cdb88e"), "c": hexc("a8925f"),
-    "K": hexc("c08550"), "k": hexc("8a5a33"),
+    # plumage: goldfinch gold (spooky-cute pass; was olive tan)
+    "F": hexc("f0b42a"), "f": hexc("b8701c"), "L": hexc("ffe27a"),
+    "C": hexc("fff2c8"), "c": hexc("f2c66a"),
+    "N": hexc("3a2e44"), "n": hexc("221a2a"),  # wings: dark, with the light L as a gold bar
+    "K": hexc("ff8a3a"), "k": hexc("c0541e"),
     "W": hexc("fff1d6"),  # impact flash
     # trophy cartridge in the title pose
     "q": hexc("4a4450"), "Q": hexc("6a6470"), "r": hexc("c0302a"), "y": hexc("ffd25a"),
@@ -87,40 +89,40 @@ ff.....
 
 WING_FOLD = parse("""
 ..LLLL...
-.LLFFFF..
-LFFFFFFF.
-FfFFFFFFf
-.ffFFFFff
-..ffFfFf.
-...fffff.
-.....ff..
+.LLNNNN..
+LNNNNNNN.
+NnNNNNNNn
+.nnNNNNnn
+..nnNnNn.
+...nnnnn.
+.....nn..
 """)
 
 WING_UP = parse("""
 .....LL.
-....LFF.
-...LFFf.
-..LFFff.
-.LFFfff.
-LFFFfff.
-FFFffff.
-.FFfff..
-..fff...
+....LNN.
+...LNNn.
+..LNNnn.
+.LNNnnn.
+LNNNnnn.
+NNNnnnn.
+.NNnnn..
+..nnn...
 """)
 
 WING_GLIDE_FAR = parse("""
-.......ff
-....fffF.
-.fffFFf..
-ffff.....
+.......nn
+....nnnN.
+.nnnNNn..
+nnnn.....
 """)
 
 WING_GLIDE = parse("""
 LLLLLLLLL.....
-FFFFFFFFFFLL..
-.ffFfFfFFFFFFL
-...fffffFFFFFF
-.......ffffff.
+NNNNNNNNNNLL..
+.nnNnNnNNNNNNL
+...nnnnnNNNNNN
+.......nnnnnn.
 """)
 
 LEGS = {
@@ -200,22 +202,22 @@ qryyyrq.......
 qrrrrrq.......
 qqqqqqq.......
 .qq.qq........
-..LF..........
-..LFF.........
-..LFF.........
-..LFFf........
-...LFf........
-...LFFf.......
-...LFFf.......
-....LFFf......
-....LFFf......
-.....LFFf.....
-.....LFFff....
-......LFFff...
-......LFFfff..
-.......LFFfff.
-........FFfff.
-.........Ffff.
+..LN..........
+..LNN.........
+..LNN.........
+..LNNn........
+...LNn........
+...LNNn.......
+...LNNn.......
+....LNNn......
+....LNNn......
+.....LNNn.....
+.....LNNnn....
+......LNNnn...
+......LNNnnn..
+.......LNNnnn.
+........NNnnn.
+.........Nnnn.
 """)
 LEGS_WIDE = parse("""
 .K.......K..

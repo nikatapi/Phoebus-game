@@ -18,8 +18,8 @@ func _init() -> void:
 	level_hint = "Mind the wind on the bridges"
 	tile_folder = "res://assets/tiles/spires/"
 	backdrop_folder = "res://assets/backdrop/spires/"
-	sky_top = Color("1a1e30")
-	clear_color = Color("1a1e30")
+	sky_top = Color("2a3a8a")
+	clear_color = Color("4a2040")
 	music = "spires"
 	level_id = "spires"
 

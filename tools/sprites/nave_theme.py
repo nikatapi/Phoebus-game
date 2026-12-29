@@ -29,7 +29,7 @@ if __name__ == "__main__":
     bd = os.path.join(ROOT, "assets", "backdrop")
     out = {}
     for n in ("sky", "far", "mid", "near", "sun"):
-        out[n] = remap(Image.open(os.path.join(bd, f"{n}.png")), RAMPS[n], GAINS[n])
+        out[n] = remap(Image.open(os.path.join(bd, f"{n}.png")), RAMPS[n], GAINS[n], accents=n in ("far", "mid", "near"))
         out[n].save(os.path.join(bd, "nave", f"{n}.png"))
     td = os.path.join(ROOT, "assets", "tiles")
     tiles = {}
