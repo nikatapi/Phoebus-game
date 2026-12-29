@@ -5,6 +5,7 @@ extends Node
 ##   --act=2                 before shot 2, use whatever Feebus stands at (door, console)
 ##   --wait=3                seconds before the first shot (default 1)
 ##   --act-wait=3            seconds between the --act and its shot (default 1.6)
+##   --swing                 the --act shot swings the drumstick at the nearest enemy
 ##   godot --headless ++ --selftest   prints SELFTEST PASS/FAIL lines, exit 1 on failure Does nothing unless user args ask:
 ##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,leo]
 ## Teleports Feebus to each x, waits for the camera and animations to settle,
@@ -13,6 +14,7 @@ extends Node
 var _act := -1
 var _wait := 1.0
 var _act_wait := 1.6
+var _swing_shot := false
 var _controls := false
 var _pause := false
 
@@ -32,6 +34,8 @@ func _ready() -> void:
 			_act = int(a.substr(6))
 		elif a.begins_with("--wait="):
 			_wait = float(a.substr(7))
+		elif a == "--swing":
+			_swing_shot = true
 		elif a.begins_with("--act-wait="):
 			_act_wait = float(a.substr(11))
 		if a.begins_with("--shots="):
@@ -72,7 +76,17 @@ func _run(xs: Array[float], dir: String) -> void:
 		if i == _act and p:
 			await get_tree().create_timer(0.5).timeout
 			var obj = p.get("interactable")
-			if obj:
+			if _swing_shot:
+				var near: Node2D = null
+				for e in get_tree().get_nodes_in_group("enemy"):
+					if near == null or (e as Node2D).global_position.distance_to(p.global_position) < near.global_position.distance_to(p.global_position):
+						near = e
+				if near:
+					p.global_position = near.global_position + Vector2(-24, 0)
+					p.set("facing", 1)
+					await _physics_frames(2)
+					p.call("_swing")
+			elif obj:
 				obj.call("interact", p)
 		await get_tree().create_timer(_act_wait if i == _act else 1.6).timeout
 		var img := get_viewport().get_texture().get_image()
