@@ -11,6 +11,7 @@ assets/tiles/stage/     earth (stage skirt), cobble_top (deck edge with
                         brick (speaker cabinet), cracked_wall (cracked amp stack)
 assets/stage/plane.png  40x22 x2 frames (propeller), nose right; rotated in game
 assets/stage/drumkit.png  72x52 kit on a riser, bottom = floor
+assets/stage/door.png   36x56 the stage's doors (start and finale), bottom = floor
 No real brands: cabinets, kit and plane are generic shapes.
 """
 import math, os, random, sys
@@ -182,6 +183,22 @@ def near():
     ground(p, base, SLATE_D)
     return im
 
+def door():
+    """The stage's exit, 36x56 like the Nest door: a flat painted door in a
+    cream frame, slate panel with three tall bars like the skyline, a rust
+    band across, a round brass knob."""
+    im = Image.new("RGBA", (36, 56), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 35, 55), fill=CREAM_D)
+    d.rectangle((1, 1, 34, 55), fill=CREAM)
+    d.rectangle((4, 4, 31, 55), fill=hx("24303a"))
+    for x, top, col in ((7, 10, "5a8a8a"), (14, 6, "d8c8a0"), (21, 14, "c89a4a")):
+        d.rectangle((x, top, x + 5, 55), fill=hx(col))
+        d.line((x, top, x, 55), fill=mix(hx(col), hx("ffffff"), 0.18))
+    d.rectangle((4, 32, 31, 35), fill=hx("b0482e"))
+    d.ellipse((27, 37, 31, 41), fill=hx("e8dcc0"), outline=hx("10161c"))
+    d.line((4, 55, 31, 55), fill=hx("10161c"))
+    return grain(im, 5, 13)
+
 # ---------------------------------------------------------------- tiles
 def tile_earth():
     im = Image.new("RGBA", (32, 32)); p = im.load()
@@ -332,6 +349,7 @@ if __name__ == "__main__":
     pl = Image.new("RGBA", (PLANE_W * 2, PLANE_H)); pl.paste(plane(0), (0, 0)); pl.paste(plane(1), (PLANE_W, 0))
     pl.save(os.path.join(out_s, "plane.png"))
     kit = drumkit(); kit.save(os.path.join(out_s, "drumkit.png"))
+    door().save(os.path.join(out_s, "door.png"))
     if len(sys.argv) > 1:
         comp = layers["sky"].copy()
         sun = layers["sun"]; comp.alpha_composite(sun, (int(W * 0.73) - sun.width // 2, 95 - sun.height // 2))

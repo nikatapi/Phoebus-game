@@ -108,8 +108,9 @@ func _process(delta: float) -> void:
 
 ## Spotlights, cymbal flash and confetti, drawn over the stage.
 class _Show extends Node2D:
-	const BEAMS := [Color(1.0, 0.24, 0.67, 0.16), Color(0.24, 0.85, 1.0, 0.16), Color(1.0, 0.69, 0.24, 0.16)]
-	const CONFETTI := [Color("ff3cac"), Color("3cd8ff"), Color("ffd25a"), Color("f2fbff")]
+	# The stage's constructivist palette: cream, rust and teal light, paper confetti.
+	const BEAMS := [Color(0.85, 0.78, 0.63, 0.18), Color(0.69, 0.28, 0.18, 0.18), Color(0.35, 0.54, 0.54, 0.18)]
+	const CONFETTI := [Color("d8c8a0"), Color("b0482e"), Color("c89a4a"), Color("5a8a8a")]
 	var on := false
 	var target := Vector2.ZERO
 	var kit_tl := Vector2.ZERO

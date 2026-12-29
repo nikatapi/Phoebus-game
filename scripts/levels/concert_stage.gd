@@ -22,6 +22,7 @@ func _init() -> void:
 	backdrop_folder = "res://assets/backdrop/stage/"
 	sky_top = Color("1e2a34")
 	clear_color = Color("141c24")
+	door_art = "res://assets/stage/door.png"
 	music = "stage"
 	level_id = "stage"
 
@@ -77,4 +78,5 @@ func _ready() -> void:
 	finale.target_entry = "stage_door"
 	finale.prompt = "ENTER: THE NEST"
 	finale.position = Vector2(FINALE_X, 0)
+	finale.art = load(door_art)
 	add_child(finale)

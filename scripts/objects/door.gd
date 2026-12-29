@@ -4,6 +4,8 @@ extends Interactable
 ## can place Feebus here when he arrives through it.
 
 const ART := preload("res://assets/nest/door.png")
+## Door picture; a level with its own look sets this (bottom = floor).
+var art: Texture2D = ART
 
 @export var tag := ""
 @export var target_scene := ""
@@ -28,9 +30,9 @@ func _ready() -> void:
 	icon = "door"
 	area_size = Vector2(30, 48)
 	var s := Sprite2D.new()
-	s.texture = ART
+	s.texture = art
 	s.centered = false
-	s.position = Vector2(-ART.get_width() / 2.0, -ART.get_height())
+	s.position = Vector2(-art.get_width() / 2.0, -art.get_height())
 	s.z_index = -2 # behind Feebus and his Lasso (drawn at -1)
 	add_child(s)
 	if is_locked():

@@ -16,6 +16,7 @@ var clear_color := Color("1e0c2a")
 var water_y := 0.0 # world y of the water surface; 0 = no water
 var music := "nave" # track name in Music.TRACKS
 var level_id := "nave" # for GameState.reach(): opens this level's Nest door
+var door_art := "" # res:// path to this level's own door picture; "" = the gothic door
 
 ## Solid platforms: Rect2(x, y, width, height). Gothic ruins palette.
 @export var platforms: Array[Rect2] = [
@@ -140,6 +141,8 @@ func _ready() -> void:
 		door.target_entry = d[3]
 		door.prompt = String(d[4]) if d.size() > 4 else "ENTER: THE NEST"
 		door.celebrate = String(d[0]).ends_with("_end")
+		if door_art != "":
+			door.art = load(door_art)
 		add_child(door)
 		if GameState.entry == d[0]:
 			at = d[1] + Vector2(24, -20) # step out beside the door
