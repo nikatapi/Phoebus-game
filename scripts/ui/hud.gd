@@ -16,6 +16,7 @@ var _player: Player
 var _top_left: _TopLeft
 var _counter: _Counter
 var _toast: _Toast
+var _keys: KeyLegend
 
 func _ready() -> void:
 	layer = 5
@@ -27,6 +28,8 @@ func _ready() -> void:
 	add_child(_counter)
 	_toast = _Toast.new()
 	add_child(_toast)
+	_keys = KeyLegend.new()
+	add_child(_keys)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 
@@ -44,6 +47,7 @@ func _layout() -> void:
 	_top_left.position = safe.position
 	_counter.position = Vector2(safe.end.x - 160, safe.position.y + 8)
 	_toast.position = Vector2(round(safe.get_center().x), safe.position.y + 58)
+	_keys.position = Vector2(round(safe.get_center().x), safe.end.y - 14)
 
 func toast(title: String, line: String) -> void:
 	_toast.show_message(title, line)
@@ -65,7 +69,7 @@ func _on_collected(kind: String, id: String) -> void:
 		"zodiac":
 			var d: Dictionary = Zodiac.SIGNS.get(id, {})
 			_toast.show_message("%s: %s" % [String(d.get("name", id)).to_upper(), String(d.get("power", "")).to_upper()],
-				String(d.get("desc", "")) + " Use the power button.")
+				String(d.get("desc", "")) + (" Press %s." % InputSetup.hint("power") if InputSetup.shows_hints() else " Use the power button."))
 func _process(_delta: float) -> void:
 	if _player:
 		_top_left.set_power(_player.power_ready_ratio())

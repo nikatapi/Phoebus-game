@@ -117,8 +117,13 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 | Lasso | RB | F |
 | Power | B | C |
 | Swap power (small) | Y / LB | V |
+| Show controls | Back | H / F1 |
 
 Touch hit areas are 25% larger than the drawn buttons.
+
+**Hints follow the device.** The game tracks whether the player last used touch, keys or a pad. The on-screen buttons show only while touch is in use; keyboard and pad players get a key legend along the bottom of the screen instead (a key cap and a label per control: Move, Jump, Head-butt, Lasso, then Power and Swap once they exist). It shows for 8 s when a room loads and whenever the device changes, and the help key pins or hides it; when hidden a faint "H Controls" reminder stays. Door and console prompts carry the use key's cap ("X ENTER: BURNING NAVE"), the zodiac toast names the power key, and microgames say "PRESS SPACE TO START" and how to steer.
+
+**Rebinding.** The title screen has a Controls screen (not on phones) listing each action with its key and pad button. Choosing a key and pressing a new one rebinds it; taking a key another action uses swaps the two, so nothing is ever left unbound or doubled. Esc cancels. The arrow keys and IJKL stay as spare keys unless rebound to something else. Saved to `user://controls.cfg`; Reset keys restores the defaults. Pad buttons are fixed for now.
 
 ## Music
 

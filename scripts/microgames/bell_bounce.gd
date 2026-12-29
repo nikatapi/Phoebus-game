@@ -309,16 +309,18 @@ func _draw() -> void:
 		State.READY:
 			_center("BELL BOUNCE", screen, -10, 16, ink)
 			_center("Ring every bell", screen, 12, 9, ink)
-			_center("TAP TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 32, 10, ink)
+			_center(InputSetup.press_word() + " TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 32, 10, ink)
+			if InputSetup.shows_hints():
+				_center(InputSetup.steer_hint(), screen, 48, 9, ink)
 		State.PLAY:
 			if held:
-				_center("TAP TO LAUNCH", screen, 30, 9, ink)
+				_center(InputSetup.press_word() + " TO LAUNCH", screen, 30, 9, ink)
 		State.OVER:
 			_center("SILENCE", screen, -10, 16, ink)
 			_center("SCORE %d" % score, screen, 10, 12, ink)
 			_center("NEW BEST!" if new_best else "BEST %d" % best, screen, 28, 10, ink)
 			if _state_t > 0.8:
-				_center("TAP TO RETURN", screen, 46, 9, ink)
+				_center(InputSetup.press_word() + " TO RETURN", screen, 46, 9, ink)
 
 func _pattern(rows: Array, center: Vector2, ink: Color, hi: Color) -> void:
 	var w: int = String(rows[0]).length()

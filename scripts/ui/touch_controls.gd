@@ -1,5 +1,5 @@
 extends CanvasLayer
-## On-screen buttons, visible only on touchscreens. Each button fires a
+## On-screen buttons, visible only while the player is using touch. Each button fires a
 ## regular input action, so gameplay code never knows about touch.
 ##
 ## Gilded pixel-art medallions (tools/sprites/ui.py) with an icon for what
@@ -28,6 +28,7 @@ var _buttons := {} # action -> {btn, icon, label, art}
 var _player: Node
 
 func _ready() -> void:
+	add_to_group("touch_controls")
 	layer = 10
 	for b in LAYOUT:
 		_make_button(b[0], b[1], b[4], b[5], b[6])
@@ -35,6 +36,10 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	GameState.loadout_changed.connect(_refresh_power)
 	_refresh_power()
+	# Shown while the player uses touch; keyboard and pad players get the
+	# key legend instead. Any touch brings the buttons back.
+	visible = InputSetup.device == "touch"
+	InputSetup.device_changed.connect(func(d: String) -> void: visible = d == "touch")
 
 func _layout() -> void:
 	var safe := Screen.safe_rect(get_viewport())

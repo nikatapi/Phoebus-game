@@ -266,13 +266,15 @@ func _draw() -> void:
 		State.READY:
 			_center("GLASS HALF FULL", screen, -24, 16, ink)
 			_center("Catch the drips, dodge the germs", screen, 0, 9, ink)
-			_center("TAP TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 22, 10, ink)
+			_center(InputSetup.press_word() + " TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 22, 10, ink)
+			if InputSetup.shows_hints():
+				_center(InputSetup.steer_hint(), screen, 38, 9, ink)
 		State.OVER:
 			_center("TIME UP" if lives > 0 else "SHATTERED", screen, -26, 16, ink)
 			_center("SCORE %d" % score, screen, -4, 12, ink)
 			_center("NEW BEST!" if new_best else "BEST %d" % best, screen, 14, 10, ink)
 			if _state_t > 0.8:
-				_center("TAP TO RETURN", screen, 34, 9, ink)
+				_center(InputSetup.press_word() + " TO RETURN", screen, 34, 9, ink)
 
 func _pattern(rows: Array, center: Vector2, ink: Color, hi: Color) -> void:
 	var w: int = String(rows[0]).length()

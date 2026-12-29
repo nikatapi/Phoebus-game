@@ -37,6 +37,7 @@ var _drop_t := 0.0
 var _ui: CanvasLayer
 var _buttons: Array[Button] = []
 var _confirm: Control
+var _controls: ControlsMenu
 var _fade: ColorRect
 var _t := 0.0
 var _leaving := false
@@ -137,6 +138,8 @@ func _build_menu() -> void:
 		_buttons.append(_button("New Game", _ask_new_game))
 	else:
 		_buttons.append(_button("Start", start_new))
+	if not OS.has_feature("mobile"): # phones use the on-screen buttons
+		_buttons.append(_button("Controls", open_controls))
 	_buttons[0].grab_focus.call_deferred()
 
 func _layout_menu(vis: Vector2) -> void:
@@ -150,6 +153,8 @@ func _layout_menu(vis: Vector2) -> void:
 		x += w + gap
 	if _confirm:
 		_confirm.position = ((vis - _confirm.size) / 2.0).round()
+	if _controls:
+		_controls.position = ((vis - _controls.size) / 2.0).round()
 
 func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
@@ -173,7 +178,7 @@ func _button(text: String, action: Callable) -> Button:
 	return b
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _leaving:
+	if _leaving or _controls:
 		return
 	if event.is_action_pressed("jump") or event.is_action_pressed("attack"):
 		var f := get_viewport().gui_get_focus_owner()
@@ -187,6 +192,23 @@ func continue_game() -> void:
 func start_new() -> void:
 	GameState.reset_progress()
 	_leave()
+
+func open_controls() -> ControlsMenu:
+	if _controls == null and _confirm == null:
+		_controls = ControlsMenu.new()
+		_controls.title_font = _font
+		_ui.add_child(_controls)
+		for b in _buttons:
+			b.visible = false
+		_controls.closed.connect(_close_controls)
+		_layout()
+	return _controls
+
+func _close_controls() -> void:
+	_controls = null
+	for b in _buttons:
+		b.visible = true
+	_buttons[_buttons.size() - 1].grab_focus()
 
 func _ask_new_game() -> void:
 	if _confirm:

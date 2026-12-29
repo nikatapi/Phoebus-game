@@ -3,7 +3,7 @@
 Android 2D action platformer in Godot 4.3. This is a Claude-driven project: the owner sets direction, Claude writes the code and docs. Read `docs/GDD.md` before design work and update `docs/ROADMAP.md` when finishing a task.
 
 ## Layout
-- `scripts/autoload/` `InputSetup` (all input actions, defined in code) and `GameState` (progress + save).
+- `scripts/autoload/` `InputSetup` (all input actions, defined in code; tracks the device in use for hints via `InputSetup.hint(action)`, rebinds and saves main keys; the title's `scripts/ui/controls_menu.gd` edits them, `scripts/ui/key_legend.gd` and `scripts/ui/key_cap.gd` draw key hints; any on-screen text that names a control must use `hint()` so it matches the player's keys) and `GameState` (progress + save).
 - `scripts/data/zodiac.gd` sign table and season-from-date logic.
 - `scripts/player/player.gd` movement and powers. Powers dispatch in `_use_power()` by sign id.
 - `scripts/levels/data_level.gd` builds levels from exported arrays (platforms, pickups, enemies, checkpoints, doors). A new level extends it and sets its arrays and theme (tile/backdrop folders, water) in `_init()`, as `drowned_crypt.gd` does. `scripts/ui/title_screen.gd` (`scenes/title.tscn`) is the main scene; it leads to `scripts/levels/nest.gd`, the hub. Move between scenes only with `GameState.go_to(path, door_tag)`; the target scene places Feebus at the door with that tag ("" = its spawn). Levels chain: each level's far-end door leads to the next level's start (Nave, Root Catacombs, Bell Spires, Drowned Crypt, Concert Stage, then the Nest); a level sets `level_id` in `_init()`, `GameState.reach()` records it, and the Nest locks a world's door (`Door.locked_hint`) until it has been reached.

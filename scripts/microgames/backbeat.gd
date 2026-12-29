@@ -271,14 +271,16 @@ func _draw() -> void:
 		State.READY:
 			_center("BACKBEAT", screen, -24, 16, INK)
 			_center("Hit the drums as the notes cross the pads", screen, 0, 9, INK)
-			_center("TAP TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 22, 10, INK)
+			_center(InputSetup.press_word() + " TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 22, 10, INK)
+			if InputSetup.shows_hints():
+				_center(("%s  %s  %s  for the three drums" % [InputSetup.hint("move_left"), InputSetup.hint("jump"), InputSetup.hint("move_right")]), screen, 38, 9, INK)
 		State.OVER:
 			_center("ENCORE!" if crowd > 0.0 else "BOOED OFF", screen, -30, 16, INK)
 			_center("SCORE %d" % score, screen, -8, 12, INK)
 			_center("BEST COMBO %d" % best_combo, screen, 8, 9, INK)
 			_center("NEW BEST!" if new_best else "BEST %d" % best, screen, 22, 10, INK)
 			if _state_t > 0.8:
-				_center("TAP TO RETURN", screen, 38, 9, INK)
+				_center(InputSetup.press_word() + " TO RETURN", screen, 38, 9, INK)
 
 func _text(t: String, at: Vector2, size: int, col: Color) -> void:
 	draw_string(ThemeDB.fallback_font, at.round(), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)

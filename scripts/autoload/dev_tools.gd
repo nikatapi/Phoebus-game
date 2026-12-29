@@ -13,6 +13,7 @@ extends Node
 var _act := -1
 var _wait := 1.0
 var _act_wait := 1.6
+var _controls := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # keeps running while menus pause the tree
@@ -37,6 +38,10 @@ func _ready() -> void:
 				xs.append(float(part))
 		elif a.begins_with("--shot-dir="):
 			dir = a.substr(11)
+		elif a.begins_with("--device="): # touch, keys or pad: which hints to show
+			InputSetup.set_device(a.substr(9))
+		elif a == "--controls": # open the title's Controls screen before the shots
+			_controls = true
 		elif a.begins_with("--unlock="): # preview UI states, e.g. --unlock=aries,leo
 			for id in a.substr(9).split(","):
 				GameState.unlock_sign(id)
@@ -48,6 +53,9 @@ func _ready() -> void:
 func _run(xs: Array[float], dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	await get_tree().create_timer(_wait).timeout
+	if _controls and get_tree().current_scene.has_method("open_controls"):
+		get_tree().current_scene.call("open_controls")
+		await get_tree().create_timer(0.3).timeout
 	for i in xs.size():
 		# Untyped on purpose: an autoload must not reference game classes that
 		# preload textures, or a fresh --import parses them before the PNGs exist.
@@ -117,7 +125,7 @@ func _selftest() -> void:
 	var labels: Array = []
 	for b in title.get("_buttons"):
 		labels.append(b.text)
-	_check(labels == ["Start"], "fresh save shows only Start (got %s)" % [labels])
+	_check(labels == ["Start", "Controls"], "fresh save shows Start and Controls (got %s)" % [labels])
 	title.call("start_new")
 	await get_tree().create_timer(0.6).timeout
 	for i in 4:
@@ -130,10 +138,12 @@ func _selftest() -> void:
 	labels.clear()
 	for b in title.get("_buttons"):
 		labels.append(b.text)
-	_check(labels == ["Continue", "New Game"], "a save with progress shows Continue and New Game")
+	_check(labels == ["Continue", "New Game", "Controls"], "a save with progress shows Continue, New Game and Controls")
 	title.call("_ask_new_game")
 	await get_tree().process_frame
 	_check(title.get("_confirm") != null, "New Game asks before erasing the save")
+	title.call("_close_confirm")
+	await _selftest_controls(title)
 	GameState.reset_progress()
 	await _change_scene(NAVE)
 	var level := get_tree().current_scene
@@ -244,6 +254,55 @@ const ROOT_RUNNER := "res://scenes/microgames/root_runner.tscn"
 const BELL_BOUNCE := "res://scenes/microgames/bell_bounce.tscn"
 
 ## Nest hub: console menu, launching a cartridge, returning, and doors.
+func _key_event(key: Key) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	ev.pressed = true
+	return ev
+
+func _triggers(key: Key, action: String) -> bool:
+	return InputMap.event_is_action(_key_event(key), action)
+
+## Controls screen: rebinding, swapping on conflict, saving, reset, hints.
+func _selftest_controls(title: Node) -> void:
+	InputSetup.reset_defaults()
+	var menu: Node = title.call("open_controls")
+	await get_tree().process_frame
+	_check(menu != null, "the title opens the Controls screen")
+	if menu == null:
+		return
+	menu.call("_start_rebind", "jump")
+	_check(bool(menu.call("is_waiting")), "choosing a key waits for the new one")
+	menu.call("take_key", KEY_Q)
+	_check(_triggers(KEY_Q, "jump") and not _triggers(KEY_SPACE, "jump"), "jump rebinds to Q")
+	_check(InputSetup.key_for("jump") != "" and InputSetup.key_for("jump") != "Space", "the hint shows the new jump key (%s)" % InputSetup.key_for("jump"))
+	menu.call("_start_rebind", "attack")
+	menu.call("take_key", KEY_Q)
+	_check(_triggers(KEY_Q, "attack") and _triggers(KEY_X, "jump") and not _triggers(KEY_Q, "jump"),
+		"taking another action's key swaps the two")
+	menu.call("_start_rebind", "lasso")
+	menu.call("take_key", KEY_UP)
+	_check(_triggers(KEY_UP, "lasso") and not _triggers(KEY_UP, "jump"), "a spare key taken as a main key leaves its old action")
+	menu.call("_start_rebind", "power")
+	menu.call("take_key", KEY_ESCAPE)
+	_check(_triggers(KEY_C, "power"), "Esc cancels a rebind")
+	var cfg := ConfigFile.new()
+	_check(cfg.load(InputSetup.SAVE_PATH) == OK and int(cfg.get_value("keys", "jump", 0)) == KEY_X, "rebinds are saved")
+	InputSetup.reset_defaults()
+	_check(_triggers(KEY_SPACE, "jump") and _triggers(KEY_UP, "jump") and _triggers(KEY_X, "attack") and _triggers(KEY_F, "lasso"),
+		"Reset restores the default keys")
+	menu.call("close")
+	await get_tree().process_frame
+	_check(title.get("_controls") == null, "Back closes the Controls screen")
+	Input.parse_input_event(_key_event(KEY_A))
+	await get_tree().process_frame
+	_check(InputSetup.device == "keys" and InputSetup.hint("jump") == InputSetup.key_for("jump"), "keyboard play shows key hints")
+	InputSetup.set_device("pad")
+	_check(InputSetup.hint("jump") == "A" and InputSetup.hint("lasso") == "RB", "gamepad play shows pad buttons")
+	InputSetup.set_device("touch")
+	_check(InputSetup.hint("jump") == "" and not InputSetup.shows_hints(), "touch play shows no key hints")
+	InputSetup.set_device("keys")
+
 func _press(action: String) -> void:
 	Input.action_press(action)
 	await get_tree().physics_frame
@@ -255,6 +314,10 @@ func _selftest_hub() -> void:
 	GameState.collect("cartridge", "cart_lava_blaster")
 	await _change_scene(NEST)
 	_check(_scene_is(NEST), "nest loads")
+	var legends := get_tree().get_nodes_in_group("key_legend")
+	_check(not legends.is_empty() and bool(legends[0].call("is_showing")), "the key legend shows when a room loads on a keyboard")
+	var touch := get_tree().get_nodes_in_group("touch_controls")
+	_check(not touch.is_empty() and not bool(touch[0].get("visible")), "on-screen buttons hide during keyboard play")
 	var p: Node2D = get_tree().get_first_node_in_group("player")
 	var console: Node2D = get_tree().get_first_node_in_group("console")
 	if p == null or console == null:
