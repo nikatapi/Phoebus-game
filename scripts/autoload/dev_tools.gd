@@ -648,10 +648,10 @@ func _selftest_stage() -> void:
 	await _press("attack")
 	await get_tree().create_timer(2.8).timeout
 	_check(bool(p.get("cutscene")) and _sfx_is("drum_solo"), "the exit door starts the drum solo")
-	await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(7.0).timeout # the solo ends 9.15 s in
 	_check(not get_tree().get_nodes_in_group("level_clear").is_empty() and bool(p.get("twirl")),
 		"after the solo Feebus twirls the Lasso (Rikse Lasso!)")
-	await get_tree().create_timer(3.5).timeout
+	await get_tree().create_timer(3.0).timeout
 	_check(_scene_is(NEST), "after the solo Feebus is back in the Nest")
 	await _selftest_microgames()
 
