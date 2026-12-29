@@ -1,8 +1,13 @@
-name: Android debug APK
+name: Android APK and web build
 
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
 env:
   GODOT_VERSION: "4.3"
@@ -100,6 +105,22 @@ jobs:
           ~/godot/godot --headless --verbose --export-debug "Android" build/feebus-debug.apk 2>&1 | tee export.log
           test -f build/feebus-debug.apk
 
+      # Web build: single-threaded, so any static host works (no
+      # cross-origin isolation headers). Published to GitHub Pages from main.
+      - name: Export web build
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --export-release "Web" build/web/index.html 2>&1 | tee web_export.log
+          test -f build/web/index.html && test -f build/web/index.wasm && test -f build/web/index.pck
+          ls -la build/web
+
+      - name: Web smoke test in Chrome
+        run: |
+          (cd build/web && python3 -m http.server 8060 > /dev/null 2>&1 &)
+          npm install --no-save --silent playwright-core@1.47.2
+          mkdir -p shots
+          timeout 180 node tools/web/smoke.mjs shots | tail -60
+
       - name: In-game screenshots
         run: |
           mkdir -p shots
@@ -162,6 +183,33 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
+          name: feebus-web
+          path: build/web
+          retention-days: 14
+
+      - name: Package web build for GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - uses: actions/upload-artifact@v4
+        with:
           name: feebus-debug-apk
           path: build/feebus-debug.apk
           retention-days: 14
+
+  # Publishes the web build at https://nikatapi.github.io/Phoebus-game/.
+  # Needs Settings > Pages > Source: GitHub Actions (once). Until then this
+  # job fails without failing the run.
+  pages:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

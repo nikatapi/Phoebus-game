@@ -50,5 +50,7 @@
 - [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch
 - [ ] Android export, test on a real phone, tune touch controls
+- [x] Web build: single-threaded export, Chrome smoke test in CI, GitHub Pages from `main`
+- [ ] Web: check Backbeat sync in browsers (sample playback); add a fixed offset if needed
 
 ## M2+: Worlds two to four, story, audio, polish, store release
