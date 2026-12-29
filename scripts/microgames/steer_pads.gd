@@ -73,7 +73,6 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		print("PADDBG touch at %s pressed=%s side=%d" % [t.position, t.pressed, _side(t.position)])
 		if t.pressed and _side(t.position) != 0:
 			_touches[t.index] = _side(t.position)
 		else:
