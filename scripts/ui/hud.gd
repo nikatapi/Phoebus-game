@@ -30,6 +30,7 @@ func _ready() -> void:
 	add_child(_toast)
 	_keys = KeyLegend.new()
 	add_child(_keys)
+	add_child(PauseMenu.new())
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 

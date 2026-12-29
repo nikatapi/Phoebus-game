@@ -48,6 +48,7 @@ func entries() -> Array:
 		out.append([InputSetup.hint("power"), "Power"])
 	if GameState.unlocked_signs.size() >= 2:
 		out.append([InputSetup.hint("swap_power"), "Swap"])
+	out.append([InputSetup.hint("pause"), "Pause"])
 	out.append([InputSetup.hint("help"), "Hide" if _pinned else "Controls"])
 	return out
 

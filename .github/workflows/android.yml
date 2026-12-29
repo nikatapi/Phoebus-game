@@ -145,6 +145,11 @@ jobs:
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --wait=2.5 --controls --shots=-9999 --shot-dir=$PWD/shots/controls 2>&1 | grep -E "DevTools|ERROR" || true
           mv shots/controls/shot_0.png shots/controls.png 2>/dev/null || true
+          # Pause menu in a level.
+          timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            ++ --scene=res://scenes/levels/root_catacombs.tscn --pause --shots=-9999 --shot-dir=$PWD/shots/pause 2>&1 | grep -E "DevTools|ERROR" || true
+          mv shots/pause/shot_0.png shots/pause.png 2>/dev/null || true
           # Drowned Crypt.
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \

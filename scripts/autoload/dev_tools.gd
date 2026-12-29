@@ -14,6 +14,7 @@ var _act := -1
 var _wait := 1.0
 var _act_wait := 1.6
 var _controls := false
+var _pause := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # keeps running while menus pause the tree
@@ -42,6 +43,8 @@ func _ready() -> void:
 			InputSetup.set_device(a.substr(9))
 		elif a == "--controls": # open the title's Controls screen before the shots
 			_controls = true
+		elif a == "--pause": # open the pause menu before the shots
+			_pause = true
 		elif a.begins_with("--unlock="): # preview UI states, e.g. --unlock=aries,leo
 			for id in a.substr(9).split(","):
 				GameState.unlock_sign(id)
@@ -55,6 +58,9 @@ func _run(xs: Array[float], dir: String) -> void:
 	await get_tree().create_timer(_wait).timeout
 	if _controls and get_tree().current_scene.has_method("open_controls"):
 		get_tree().current_scene.call("open_controls")
+		await get_tree().create_timer(0.3).timeout
+	if _pause and _pause_menu():
+		_pause_menu().call("open")
 		await get_tree().create_timer(0.3).timeout
 	for i in xs.size():
 		# Untyped on purpose: an autoload must not reference game classes that
@@ -236,6 +242,7 @@ func _selftest() -> void:
 	p.call("_peck")
 	_check(_sfx_is("headbutt"), "a head-butt that misses whooshes")
 	await _selftest_hub()
+	await _selftest_pause()
 	GameState.reset_progress() # leave a clean save for the screenshot runs
 	print("SELFTEST DONE fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
@@ -305,6 +312,51 @@ func _selftest_controls(title: Node) -> void:
 	InputSetup.set_device("touch")
 	_check(InputSetup.hint("jump") == "" and not InputSetup.shows_hints(), "touch play shows no key hints")
 	InputSetup.set_device("keys")
+
+func _pause_menu() -> Node:
+	return get_tree().get_first_node_in_group("pause_menu")
+
+func _pause_labels() -> Array:
+	var out: Array = []
+	for b in _pause_menu().get("_buttons"):
+		out.append(b.text)
+	return out
+
+## Pause menu: opens on the pause action, pauses the game, resumes, and
+## leaves for the Nest (at the world's door) or the title screen.
+func _selftest_pause() -> void:
+	await _change_scene(NEST)
+	await _physics_frames(4)
+	await _press("pause")
+	var menu := _pause_menu()
+	_check(menu != null and bool(menu.call("is_open")) and get_tree().paused, "pause opens the pause menu and pauses the game")
+	if menu == null:
+		return
+	_check(_pause_labels() == ["Resume", "Controls", "Title screen"], "the Nest's pause menu has Resume, Controls and Title screen (got %s)" % [_pause_labels()])
+	await _press("pause")
+	_check(not bool(menu.call("is_open")) and not get_tree().paused, "pause again resumes")
+	GameState.reach("catacombs")
+	await _change_scene(CATACOMBS)
+	await _physics_frames(4)
+	await _press("pause")
+	menu = _pause_menu()
+	_check(_pause_labels() == ["Resume", "Controls", "Return to the Nest", "Title screen"], "a level's pause menu can return to the Nest")
+	menu.call("_open_controls")
+	await get_tree().process_frame
+	_check(menu.get("_controls") != null, "the pause menu opens Controls")
+	(menu.get("_controls") as Node).call("close")
+	await get_tree().process_frame
+	_check(bool(menu.call("is_open")) and menu.get("_controls") == null, "closing Controls returns to the pause menu")
+	menu.call("_to_nest")
+	for i in 6:
+		await get_tree().process_frame
+	_check(_scene_is(NEST) and not get_tree().paused and GameState.entry == "catacombs_door", "Return to the Nest lands at that world's door, unpaused")
+	await _physics_frames(4)
+	await _press("pause")
+	_pause_menu().call("_to_title")
+	for i in 6:
+		await get_tree().process_frame
+	_check(_scene_is(TITLE) and not get_tree().paused, "Title screen leaves to the title, unpaused")
 
 func _press(action: String) -> void:
 	Input.action_press(action)

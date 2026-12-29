@@ -22,6 +22,7 @@ const LAYOUT := [
 	["power", "star", "bottom_right", Vector2(-110, -118), 26, "POWER", 2],
 	["lasso", "lasso", "bottom_right", Vector2(-196, -88), 26, "LASSO", 2],
 	["swap_power", "swap", "bottom_right", Vector2(-40, -170), 17, "SWAP", 1],
+	["pause", "pause", "top_right", Vector2(-24, 52), 17, "", 1],
 ]
 
 var _buttons := {} # action -> {btn, icon, label, art}
@@ -44,7 +45,10 @@ func _ready() -> void:
 func _layout() -> void:
 	var safe := Screen.safe_rect(get_viewport())
 	for b in LAYOUT:
-		var corner := Vector2(safe.position.x, safe.end.y) if b[2] == "bottom_left" else safe.end
+		var corner := safe.end
+		match b[2]:
+			"bottom_left": corner = Vector2(safe.position.x, safe.end.y)
+			"top_right": corner = Vector2(safe.end.x, safe.position.y)
 		var btn: TouchScreenButton = _buttons[b[0]]["btn"]
 		btn.position = (corner + b[3] - btn.texture_normal.get_size() / 2.0).round()
 

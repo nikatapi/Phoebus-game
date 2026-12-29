@@ -46,7 +46,8 @@
 - [x] Sound effects: jump, flutter, head-butt (whoosh / thunk on hit, also on stomps), one pickup sound per collectible kind
 - [ ] More sound effects: Feebus hurt, enemy attacks, doors, menus, Ram Dash; microgame music
 - [x] Controls: key and pad hints that follow the device in use (key legend, prompt key caps, microgame text), on-screen buttons only during touch play, rebindable keys on the title's Controls screen
-- [ ] Settings (music and sound volume) on the title screen; Controls reachable from a pause menu in levels; pad rebinding
+- [x] Pause menu in the Nest and levels: Resume, Controls, Return to the Nest, Title screen; touch pause button
+- [ ] Settings (music and sound volume) in the pause menu and on the title screen; pad rebinding
 - [x] Chained level exits: Nave → Catacombs → Spires → Crypt → Stage → Nest, Nest doors locked until reached
 - [x] Root Catacombs (earth): new backdrop, tiles, crumbling bone bridges, Skull Roller and Root Snapper, music, Root Runner cartridge, Nest door and banner
 - [x] Bell Spires (air): new backdrop, tiles, wind gusts over broken bridges, Storm Crow and Bell Mimic, music, Bell Bounce cartridge, Nest door and banner; Nest widened for five doors

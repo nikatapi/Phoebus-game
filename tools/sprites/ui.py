@@ -128,6 +128,17 @@ yyyxxxrrrxxxyyy
 ...y...y...y...
 .......y.......
 """,
+    "pause": """
+xxx...xxx
+xXx...xXx
+xXx...xXx
+xXx...xXx
+xXx...xXx
+xXx...xXx
+xXx...xXx
+xXx...xXx
+xxx...xxx
+""",
     "swap": """
 ...xxxxxx..
 ..xx....xx.
