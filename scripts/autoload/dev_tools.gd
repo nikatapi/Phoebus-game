@@ -327,18 +327,18 @@ func _pause_labels() -> Array:
 func _selftest_pause() -> void:
 	await _change_scene(NEST)
 	await _physics_frames(4)
-	await _press("pause")
+	await _tap("pause")
 	var menu := _pause_menu()
 	_check(menu != null and bool(menu.call("is_open")) and get_tree().paused, "pause opens the pause menu and pauses the game")
 	if menu == null:
 		return
 	_check(_pause_labels() == ["Resume", "Controls", "Title screen"], "the Nest's pause menu has Resume, Controls and Title screen (got %s)" % [_pause_labels()])
-	await _press("pause")
+	await _tap("pause")
 	_check(not bool(menu.call("is_open")) and not get_tree().paused, "pause again resumes")
 	GameState.reach("catacombs")
 	await _change_scene(CATACOMBS)
 	await _physics_frames(4)
-	await _press("pause")
+	await _tap("pause")
 	menu = _pause_menu()
 	_check(_pause_labels() == ["Resume", "Controls", "Return to the Nest", "Title screen"], "a level's pause menu can return to the Nest")
 	menu.call("_open_controls")
@@ -352,11 +352,24 @@ func _selftest_pause() -> void:
 		await get_tree().process_frame
 	_check(_scene_is(NEST) and not get_tree().paused and GameState.entry == "catacombs_door", "Return to the Nest lands at that world's door, unpaused")
 	await _physics_frames(4)
-	await _press("pause")
+	await _tap("pause")
 	_pause_menu().call("_to_title")
 	for i in 6:
 		await get_tree().process_frame
 	_check(_scene_is(TITLE) and not get_tree().paused, "Title screen leaves to the title, unpaused")
+
+## Sends an action as a real input event (as the touch buttons do), so
+## _unhandled_input handlers see it; _press only sets the polled state.
+func _tap(action: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	var up := InputEventAction.new()
+	up.action = action
+	Input.parse_input_event(up)
+	await get_tree().process_frame
 
 func _press(action: String) -> void:
 	Input.action_press(action)

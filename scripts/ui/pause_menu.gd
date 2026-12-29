@@ -109,7 +109,9 @@ func _open_controls() -> void:
 	_controls.closed.connect(func() -> void:
 		_controls = null
 		_panel.visible = true
-		_buttons[1].grab_focus())
+		for b in _buttons:
+			if b.text == "Controls":
+				b.grab_focus())
 	_layout()
 
 func _add(text: String, action: Callable) -> void:
