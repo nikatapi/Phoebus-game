@@ -20,7 +20,7 @@ FAR_RAMP = [(0.0, hx("2a3a8a")), (0.5, hx("5a7ad0")), (1.0, hx("d8e8ff"))]
 MID_RAMP = [(0.0, hx("123a5a")), (0.5, hx("1a7a8a")), (1.0, hx("8afff0"))]
 NEAR_RAMP = [(0.0, hx("0a1430")), (0.45, hx("1a4a6a")), (1.0, hx("5affe0"))]
 STONE_RAMP = [(0.0, hx("1a2a4a")), (0.35, hx("2a6a7a")), (0.65, hx("3ab0a8")), (0.85, hx("9affe0")), (1.0, hx("f0fff8"))]
-EARTH_RAMP = [(0.0, hx("0c1430")), (0.4, hx("1a2a5a")), (1.0, hx("4a6aaa"))]
+EARTH_RAMP = [(0.0, hx("1c3e44")), (0.35, hx("32705e")), (0.7, hx("56a084")), (1.0, hx("a6e0c0"))]   # mossy teal: lighter and greener than the blue water
 
 def lum(r, g, b):
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
