@@ -357,13 +357,13 @@ func _selftest_jump() -> void:
 	level.add_child(block)
 	await _physics_frames(2)
 	Input.action_press("move_right")
-	print("LEDGEDBG start x=%.1f y=%.1f block_x=%.1f top=%.1f" % [p.global_position.x, p.global_position.y, block.position.x, block.position.y])
 	_jump_and_flutter()
-	for i in 72:
+	for i in 72: # stop pushing once he is up, so he doesn't run off the far side
 		await get_tree().physics_frame
-		if i % 3 == 0:
-			print("LEDGEDBG f%d x=%.1f y=%.1f vy=%.0f wall=%s floor=%s" % [i, p.global_position.x, p.global_position.y - y0, p.velocity.y, p.is_on_wall(), p.is_on_floor()])
+		if p.is_on_floor() and p.global_position.y < y0 - 20.0:
+			break
 	Input.action_release("move_right")
+	await _physics_frames(10)
 	_check(p.is_on_floor() and p.global_position.y <= y0 - ledge + 1.0,
 		"the ledge assist lifts Feebus onto a ledge just out of reach (y %d, top %d)" % [int(p.global_position.y - y0), -int(ledge)])
 	block.queue_free()
