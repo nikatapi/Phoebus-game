@@ -172,6 +172,15 @@ def pickup_zodiac():
     out = chord.copy(); out[:len(sparkle)] += 0.5 * sparkle
     return out
 
+def door_locked():
+    """Two dull iron clunks: a locked door rattled against its bands."""
+    def clunk():
+        n = int(0.09 * SR); t = np.arange(n) / SR
+        body = np.sin(2 * np.pi * 95 * t) * np.exp(-t / 0.03)
+        click = lowpass(RNG.uniform(-1, 1, n), 0.25) * np.exp(-t / 0.012)
+        return body + 0.6 * click
+    return seq([clunk(), clunk()], 0.11)
+
 # name: (generator, loudness). Frequent sounds sit lower so they never tire.
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
@@ -181,6 +190,7 @@ SOUNDS = {
     "drum_kick": (drum_kick, 0.75), "drum_snare": (drum_snare, 0.6), "drum_cymbal": (drum_cymbal, 0.4),
     "pickup_cd": (pickup_cd, 0.40), "pickup_cartridge": (pickup_cartridge, 0.55),
     "pickup_controller": (pickup_controller, 0.55), "pickup_zodiac": (pickup_zodiac, 0.60),
+    "door_locked": (door_locked, 0.55),
 }
 
 if __name__ == "__main__":

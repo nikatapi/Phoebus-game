@@ -295,21 +295,42 @@ func _door_tagged(tag: String) -> Node2D:
 			return d
 	return null
 
-## Drowned Crypt: reachable from the Nest, deep water costs a feather.
-func _selftest_crypt() -> void:
-	await _change_scene(NEST)
+## Use the door with this tag in the current scene; true if it led to `to`.
+func _use_door(tag: String, to: String) -> bool:
 	var p: Node2D = get_tree().get_first_node_in_group("player")
-	var door := _door_tagged("crypt_door")
+	var door := _door_tagged(tag)
 	if p == null or door == null:
-		_check(false, "nest has a door to the Drowned Crypt")
-		return
+		return false
 	p.global_position = door.global_position + Vector2(0, -1)
 	await _physics_frames(6)
 	await _press("attack")
 	for i in 6:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
-	_check(_scene_is(CRYPT), "nest door leads to the Drowned Crypt")
+	return _scene_is(to)
+
+## A level's Nest door is locked until the chain of exits reaches it, then
+## opens as a shortcut.
+func _selftest_chain(nest_tag: String, level_id: String, from_scene: String, from_tag: String, to: String, name: String) -> void:
+	await _change_scene(NEST)
+	var door := _door_tagged(nest_tag)
+	_check(door != null and bool(door.call("is_locked")), "the %s's Nest door starts locked" % name)
+	var stayed := not await _use_door(nest_tag, to)
+	_check(stayed and _scene_is(NEST) and _sfx_is("door_locked"), "a locked Nest door rattles and stays shut")
+	await _change_scene(from_scene)
+	_check(await _use_door(from_tag, to), "the previous level's exit leads into the %s" % name)
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	_check(p != null and absf(p.global_position.x) < 30.0, "arrive at the %s's start" % name)
+	_check(GameState.has_reached(level_id), "reaching the %s is saved" % name)
+	await _change_scene(NEST)
+	door = _door_tagged(nest_tag)
+	_check(door != null and not bool(door.call("is_locked")), "the %s's Nest door is now open" % name)
+
+## Drowned Crypt: reached from the Nave's exit, deep water costs a feather.
+func _selftest_crypt() -> void:
+	await _selftest_chain("crypt_door", "crypt", NAVE, "nave_end", CRYPT, "Drowned Crypt")
+	_check(await _use_door("crypt_door", CRYPT), "nest door leads to the Drowned Crypt")
+	var p: Node2D
 	_check(_music_is("crypt"), "the Drowned Crypt plays its track")
 	var m := get_node("/root/Music")
 	m.call("play", "nest")
@@ -333,19 +354,9 @@ func _selftest_crypt() -> void:
 ## Concert Stage: planes hurt, a truss shields, the finale plays the solo
 ## and returns to the Nest.
 func _selftest_stage() -> void:
-	await _change_scene(NEST)
-	var p: Node2D = get_tree().get_first_node_in_group("player")
-	var door := _door_tagged("stage_door")
-	if p == null or door == null:
-		_check(false, "nest has a door to the Concert Stage")
-		return
-	p.global_position = door.global_position + Vector2(0, -1)
-	await _physics_frames(6)
-	await _press("attack")
-	for i in 6:
-		await get_tree().process_frame
-	await get_tree().create_timer(0.3).timeout
-	_check(_scene_is(STAGE), "nest door leads to the Concert Stage")
+	await _selftest_chain("stage_door", "stage", CRYPT, "crypt_end", STAGE, "Concert Stage")
+	_check(await _use_door("stage_door", STAGE), "nest door leads to the Concert Stage")
+	var p: Node2D
 	_check(_music_is("stage"), "the Concert Stage plays its track")
 	_check(_has_pickup("cart_backbeat"), "the Backbeat cartridge is on the Concert Stage")
 	p = get_tree().get_first_node_in_group("player")

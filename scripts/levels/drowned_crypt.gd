@@ -15,6 +15,7 @@ func _init() -> void:
 	clear_color = Color("0a1018")
 	water_y = 24.0
 	music = "crypt"
+	level_id = "crypt"
 
 	platforms = [
 		Rect2(-200, 0, 520, 200),    # start; door to the Nest at -80
@@ -57,6 +58,6 @@ func _init() -> void:
 	cracked_walls = [Vector2(2020, -48)]
 	doors = [
 		["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "crypt_door"],
-		["crypt_end", Vector2(1960, 0), "res://scenes/levels/nest.tscn", "crypt_door"],
+		["crypt_end", Vector2(1960, 0), "res://scenes/levels/concert_stage.tscn", "", "ENTER: CONCERT STAGE"],
 	]
 	spawn = Vector2(0, -20)

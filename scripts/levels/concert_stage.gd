@@ -23,6 +23,7 @@ func _init() -> void:
 	sky_top = Color("07040e")
 	clear_color = Color("0b0612")
 	music = "stage"
+	level_id = "stage"
 
 	platforms = [
 		Rect2(-200, 0, 700, 200),    # backstage and the first stretch; Nest door at -80

@@ -16,6 +16,11 @@ var cartridges: Array[String] = []
 var cds: Array[String] = []
 var controllers: Array[String] = []
 var microgame_best := {} # cartridge id -> best score
+## Levels Feebus has set foot in ("nave", "crypt", "stage"). A level's Nest
+## door stays locked until it has been reached through the chain of exits.
+var reached: Array[String] = []
+## Nest shortcuts whose opening has been announced.
+var shortcuts_seen: Array[String] = []
 
 ## Door tag the next scene should place Feebus at ("" = the scene's default).
 var entry := ""
@@ -26,7 +31,17 @@ func _ready() -> void:
 ## True once the player has anything worth continuing.
 func has_progress() -> bool:
 	return not (cartridges.is_empty() and cds.is_empty() and controllers.is_empty()
-		and unlocked_signs.is_empty() and microgame_best.is_empty())
+		and unlocked_signs.is_empty() and microgame_best.is_empty() and reached.is_empty())
+
+# --- Level chain -------------------------------------------------------------
+
+func reach(level_id: String) -> void:
+	if level_id != "" and not level_id in reached:
+		reached.append(level_id)
+		save_game()
+
+func has_reached(level_id: String) -> bool:
+	return level_id in reached
 
 # --- Scene routing -----------------------------------------------------------
 
@@ -108,7 +123,7 @@ func is_birth_sign(id: String) -> bool:
 
 func save_game() -> void:
 	var data := {
-		"version": 3,
+		"version": 4,
 		"birth_sign": birth_sign,
 		"unlocked_signs": unlocked_signs,
 		"equipped": equipped,
@@ -116,6 +131,8 @@ func save_game() -> void:
 		"cds": cds,
 		"controllers": controllers,
 		"microgame_best": microgame_best,
+		"reached": reached,
+		"shortcuts_seen": shortcuts_seen,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -140,6 +157,23 @@ func load_game() -> void:
 	controllers.assign(data.get("controllers", []))
 	var best = data.get("microgame_best", {})
 	microgame_best = best if typeof(best) == TYPE_DICTIONARY else {}
+	shortcuts_seen.assign(data.get("shortcuts_seen", []))
+	if data.has("reached"):
+		reached.assign(data["reached"])
+	else: # saves from before the chain: anything found in a level means it was reached
+		reached.clear()
+		var found: Array[String] = []
+		found.append_array(cartridges)
+		found.append_array(cds)
+		found.append_array(controllers)
+		for id in found:
+			for lvl in ["nave", "crypt", "stage"]:
+				if lvl in id and not lvl in reached:
+					reached.append(lvl)
+		if "cart_glass_half_full" in cartridges and not "crypt" in reached:
+			reached.append("crypt")
+		if "cart_backbeat" in cartridges and not "stage" in reached:
+			reached.append("stage")
 
 func reset_progress() -> void:
 	birth_sign = ""
@@ -150,5 +184,7 @@ func reset_progress() -> void:
 	cds.clear()
 	controllers.clear()
 	microgame_best.clear()
+	reached.clear()
+	shortcuts_seen.clear()
 	save_game()
 	loadout_changed.emit()

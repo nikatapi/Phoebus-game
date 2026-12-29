@@ -46,7 +46,8 @@
 - [x] Sound effects: jump, flutter, head-butt (whoosh / thunk on hit, also on stomps), one pickup sound per collectible kind
 - [ ] More sound effects: Feebus hurt, enemy attacks, doors, menus, Ram Dash; microgame music
 - [ ] Settings (music and sound volume, controls) on the title screen
-- [ ] Gate the Drowned Crypt door until the fire world is finished
+- [x] Chained level exits: Nave → Crypt → Stage → Nest, Nest doors locked until reached
+- [ ] One cross-level key item (found in one level, opens a secret in another)
 - [ ] Nest: loadout altar, CD jukebox, controller rack
 - [ ] Birth sign picker at first launch
 - [ ] Android export, test on a real phone, tune touch controls

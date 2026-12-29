@@ -45,9 +45,11 @@ func _ready() -> void:
 	console.position = Vector2(CONSOLE_X, 0)
 	add_child(console)
 	_build_shelf()
-	_door("nave_door", DOOR_X, LEVEL_NAVE, "BURNING NAVE", "nave")
-	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT", "crypt")
-	_door("stage_door", STAGE_DOOR_X, LEVEL_STAGE, "CONCERT STAGE", "stage")
+	_door("nave_door", DOOR_X, LEVEL_NAVE, "BURNING NAVE", "nave", "")
+	_door("crypt_door", CRYPT_DOOR_X, LEVEL_CRYPT, "DROWNED CRYPT", "crypt",
+		"The way in is at the far end of the Burning Nave")
+	_door("stage_door", STAGE_DOOR_X, LEVEL_STAGE, "CONCERT STAGE", "stage",
+		"The way in is at the far end of the Drowned Crypt")
 
 	var player: Player = $Player
 	var at: Vector2 = SPAWNS.get(GameState.entry, SPAWNS[""])
@@ -69,7 +71,9 @@ func _ready() -> void:
 
 ## A door plus the banner above it: the emblem of the world it leads to
 ## (assets/nest/banner_<world>.png, from tools/sprites/nest.py).
-func _door(tag: String, x: float, scene: String, place: String, world: String) -> void:
+## A world's door is locked until GameState.has_reached(world); the first
+## Nest visit after that announces the shortcut.
+func _door(tag: String, x: float, scene: String, place: String, world: String, hint: String) -> void:
 	var banner := Sprite2D.new()
 	banner.texture = load("res://assets/nest/banner_%s.png" % world)
 	banner.centered = false
@@ -81,8 +85,20 @@ func _door(tag: String, x: float, scene: String, place: String, world: String) -
 	door.target_scene = scene
 	door.target_entry = "nest_door"
 	door.prompt = "ENTER: " + place
+	door.place = place
 	door.position = Vector2(x, 0)
+	if hint != "" and not GameState.has_reached(world):
+		door.locked_hint = hint
+	elif hint != "" and not world in GameState.shortcuts_seen:
+		GameState.shortcuts_seen.append(world)
+		GameState.save_game()
+		_announce.call_deferred("SHORTCUT OPEN: " + place, "Its Nest door now opens from this side")
 	add_child(door)
+
+func _announce(title: String, line: String) -> void:
+	var hud := get_node_or_null("HUD")
+	if hud and hud.has_method("toast"):
+		hud.call("toast", title, line)
 
 func _build_shelf() -> void:
 	var shelf := Sprite2D.new()

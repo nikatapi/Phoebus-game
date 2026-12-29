@@ -14,6 +14,7 @@ var sky_top := Color("2a1420")
 var clear_color := Color("3b1a1f")
 var water_y := 0.0 # world y of the water surface; 0 = no water
 var music := "nave" # track name in Music.TRACKS
+var level_id := "nave" # for GameState.reach(): opens this level's Nest door
 
 ## Solid platforms: Rect2(x, y, width, height). Gothic ruins palette.
 @export var platforms: Array[Rect2] = [
@@ -58,10 +59,12 @@ var music := "nave" # track name in Music.TRACKS
 ## Breakable walls: top-left positions.
 @export var cracked_walls: Array[Vector2] = [Vector2(1100, -48)]
 
-## Doors: [tag, ground position, target scene, target door tag].
+## Doors: [tag, ground position, target scene, target door tag, prompt].
+## The far-end door leads on to the next level (target tag "" = its start);
+## the prompt defaults to "ENTER: THE NEST".
 @export var doors: Array = [
 	["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "nave_door"],
-	["nave_end", Vector2(1820, 0), "res://scenes/levels/nest.tscn", "nave_door"],
+	["nave_end", Vector2(1820, 0), "res://scenes/levels/drowned_crypt.tscn", "", "ENTER: DROWNED CRYPT"],
 ]
 
 @export var spawn := Vector2(0, -20)
@@ -129,11 +132,12 @@ func _ready() -> void:
 		door.position = d[1]
 		door.target_scene = d[2]
 		door.target_entry = d[3]
-		door.prompt = "ENTER: THE NEST"
+		door.prompt = String(d[4]) if d.size() > 4 else "ENTER: THE NEST"
 		add_child(door)
 		if GameState.entry == d[0]:
 			at = d[1] + Vector2(24, -20) # step out beside the door
 	GameState.entry = ""
+	GameState.reach(level_id)
 	var player: Player = $Player
 	player.global_position = at
 	player.spawn_point = at
