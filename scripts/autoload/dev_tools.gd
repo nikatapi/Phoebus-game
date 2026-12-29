@@ -338,22 +338,17 @@ func _selftest_jump() -> void:
 	var y0 := p.global_position.y
 	await _jump_and_flutter()
 	var top := y0
-	for i in 60:
-		await get_tree().physics_frame
-		top = minf(top, p.global_position.y)
-	_check(y0 - top >= 92.0, "a held jump plus a tapped flutter rises over 90 px (rose %d)" % int(y0 - top))
 	# Landing from that height squashes the sprite and kicks up dust.
 	var squashed := false
 	var dusty := false
-	for i in 90:
+	for i in 120:
 		await get_tree().physics_frame
+		top = minf(top, p.global_position.y)
 		var sq: Vector2 = p.get("squash")
-		if sq.y < 0.9 and sq.x > 1.1:
+		if top < y0 - 40.0 and sq.y < 0.9 and sq.x > 1.1:
 			squashed = true
-		if not get_tree().get_nodes_in_group("fx").is_empty():
-			dusty = true
-		if p.is_on_floor() and squashed:
-			break
+			dusty = dusty or not get_tree().get_nodes_in_group("fx").is_empty()
+	_check(y0 - top >= 92.0, "a held jump plus a tapped flutter rises over 90 px (rose %d)" % int(y0 - top))
 	_check(squashed and dusty, "Feebus squashes and kicks up dust when he lands")
 	await _physics_frames(60)
 	var block := StaticBody2D.new()
