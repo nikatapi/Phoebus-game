@@ -1,8 +1,9 @@
 """The Concert Stage: backdrop layers, tiles, falling plane, drum kit.
 Run: python3 tools/sprites/stage.py [preview.png]
 
-assets/backdrop/stage/  sky, sun (mirror ball), far (arena stands full of
-                        phone lights), mid (lighting truss, LED screens),
+assets/backdrop/stage/  constructivist night: sky (flat slate, light beam),
+                        sun (a disc of concentric lines), far (skyline of tall
+                        muted bars), mid (truss towers, faceless audience),
                         near (amp stacks, monitors, mic stands); 640x360,
                         world floor at y 216 like backdrop.py
 assets/tiles/stage/     earth (stage skirt), cobble_top (deck edge with
@@ -47,63 +48,25 @@ def outline(im, col=INK):
     return im
 
 # ---------------------------------------------------------------- backdrop
-def sky():
-    im = Image.new("RGBA", (W, H)); p = im.load()
-    stops = [(0, hx("07040e")), (120, hx("140a24")), (190, hx("2c0f38")), (230, hx("4a1446")), (H, hx("4a1446"))]
-    for y in range(H):
-        for i in range(len(stops) - 1):
-            if stops[i][0] <= y < stops[i + 1][0] or i == len(stops) - 2:
-                y0, c0 = stops[i]; y1, c1 = stops[i + 1]; break
-        t = (y - y0) / max(1, y1 - y0)
-        for x in range(W):
-            tt = t + (BAYER[y % 4][x % 4] / 16 - 0.5) / 4     # dithered bands
-            p[x, y] = mix(c0, c1, min(1, max(0, round(tt * 4) / 4)))
-    # light beams from the rig, fanning down (periodic in x so the layer tiles)
-    for k, (bx, col, lean) in enumerate([(70, MAGENTA, 0.35), (210, CYAN, -0.25), (350, AMBER, 0.2), (500, MAGENTA, -0.35), (600, CYAN, 0.15)]):
-        for y in range(30, FLOOR + 10):
-            d = (y - 30)
-            cx = bx + lean * d
-            half = 3 + d * 0.16
-            fade = 0.30 * (1 - d / (FLOOR + 10)) + 0.06
-            for x in range(int(cx - half), int(cx + half) + 1):
-                edge = 1 - abs(x - cx) / half
-                if edge * fade * 16 * 2.2 > BAYER[y % 4][x % 4] + 4:
-                    blend_px(p, x % W, y, col, 0.32 + 0.3 * edge)
-    rnd = random.Random(7)
-    for _ in range(60):                                  # arena ceiling lights
-        x, y = rnd.randrange(W), rnd.randrange(4, 110)
-        p[x, y] = hx("ffe8b0") if rnd.random() < 0.3 else hx("8a6aa0")
-    return im
+# Constructivist night (owner direction): flat geometry, a muted palette of
+# slate-teal, ochre, cream, grey-green and one rust red, a fine paper grain.
+# A sun disc drawn in concentric lines hangs behind a skyline of tall
+# coloured bars; faceless figures watch from the floor; Feebus's gold and
+# the red plane are the warm accents.
+SLATE, SLATE_L, SLATE_D = hx("1e2a34"), hx("2a3a46"), hx("141c24")
+CREAM, CREAM_D = hx("d8c8a0"), hx("8f8a78")
+BAR_COLS = ["4a6a6a", "c89a4a", "8a9a9a", "5a8a8a", "d8c8a0", "b0482e", "6a8080", "a08a5a"]
+FACE, HAIR = hx("d8d0c0"), hx("10161c")
 
-def mirror_ball():
-    im = Image.new("RGBA", (100, 100), (0, 0, 0, 0)); d = ImageDraw.Draw(im); p = im.load()
-    cx, cy, r = 50, 30, 18
-    d.line((cx, 0, cx, cy - r), fill=hx("6a6a78"))
-    for y in range(cy - r, cy + r + 1):
-        for x in range(cx - r, cx + r + 1):
-            dx, dy = x - cx, y - cy
-            if dx * dx + dy * dy > r * r:
-                continue
-            light = 1 - (math.hypot(dx + 8, dy + 8) / (r * 1.8))      # lit from upper left
-            tile = ((x // 3) + (y // 3)) % 3
-            v = max(0, min(1, light + (0.12 if tile == 0 else -0.08 if tile == 1 else 0)))
-            col = mix(hx("2a2838"), hx("d8dcf0"), v)
-            if x % 3 == 0 or y % 3 == 0:
-                col = mix(col, hx("14121c"), 0.45)                    # mirror grout
-            p[x, y] = col
-    rnd = random.Random(3)
-    for _ in range(7):                                                 # glints
-        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(4, r - 4)
-        x, y = int(cx + rr * math.cos(a)), int(cy + rr * math.sin(a))
-        p[x, y] = hx("ffffff")
-    for k in range(10):                                                # sparkles around it
-        a = k * 2 * math.pi / 10 + 0.3; rr = r + 9 + (k % 3) * 6
-        x, y = int(cx + rr * math.cos(a)), int(cy + rr * math.sin(a))
-        col = [MAGENTA, CYAN, AMBER, hx("ffffff")][k % 4]
-        if 1 <= x < 99 and 1 <= y < 99:
-            p[x, y] = col
-            for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                p[x + ddx, y + ddy] = col[:3] + (150,)
+def grain(im, amount=7, seed=5):
+    """Fine paper grain: nudge every opaque pixel's brightness a little."""
+    rnd = random.Random(seed); p = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = p[x, y]
+            if a:
+                n = rnd.randint(-amount, amount)
+                p[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)), a)
     return im
 
 def ground(p, y0, col):
@@ -111,66 +74,75 @@ def ground(p, y0, col):
         for x in range(W):
             p[x, y] = col
 
-def far():
-    """Arena stands curving round, dotted with phone lights."""
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); p = im.load()
-    rnd = random.Random(11)
-    for x in range(W):
-        top = int(128 + 10 * math.sin(2 * math.pi * x / W) + 4 * math.sin(6 * math.pi * x / W))
-        for y in range(top, H):
-            tier = (y - top) // 18
-            p[x, y] = hx("140a20") if (y - top) % 18 else hx("1e1030")
-    for y in range(132, 206, 3):
-        for x in range(W):
-            top = 128 + 10 * math.sin(2 * math.pi * x / W) + 4 * math.sin(6 * math.pi * x / W)
-            if y > top + 2 and rnd.random() < 0.05 + 0.1 * (y - 130) / 80:
-                p[x, y] = rnd.choice([hx("f2fbff"), hx("9ae8ff"), hx("ffe08a"), hx("6a4a8a"), hx("6a4a8a")])
-    ground(p, 206, hx("0e0818"))
+def sky():
+    """Flat slate night with a pale diagonal light beam and faint scratches."""
+    im = Image.new("RGBA", (W, H), SLATE); d = ImageDraw.Draw(im)
+    d.polygon([(W, 0), (W, 70), (250, 200), (330, 0)], fill=SLATE_L)
+    rnd = random.Random(2); p = im.load()
+    for _ in range(26):                                                   # long vertical scratches
+        x = rnd.randrange(W); y0 = rnd.randrange(0, 120); ln = rnd.randrange(40, 160)
+        for y in range(y0, min(H, y0 + ln), 1):
+            if rnd.random() < 0.7:
+                blend_px(p, x, y, CREAM, 0.08)
+    return grain(im, 6, 1)
+
+def sun_disc(r=118):
+    """The sun: a disc of concentric cream lines, every other one fainter."""
+    size = 2 * r + 2
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for k in range(0, r, 3):
+        col = CREAM if (k // 3) % 2 == 0 else CREAM_D
+        d.ellipse((1 + k, 1 + k, size - 2 - k, size - 2 - k), outline=col, width=1)
     return im
 
-def truss_v(d, x, y0, y1, w=12):
-    d.rectangle((x, y0, x + w, y1), outline=hx("4a4a58"))
-    d.line((x + 1, y0, x + 1, y1), fill=hx("8a8a98")); d.line((x + w - 1, y0, x + w - 1, y1), fill=hx("5a5a68"))
-    for y in range(y0, y1 - w, w):
-        d.line((x + 1, y, x + w - 1, y + w), fill=hx("5a5a68")); d.line((x + w - 1, y + w, x + 1, y + 2 * w), fill=hx("5a5a68"))
+def far():
+    """A skyline of tall flat bars in muted colours, each with a light edge;
+    the layer tiles, so the bars repeat every 640 px."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    rnd = random.Random(7)
+    x = 4
+    while x < W - 26:
+        w = rnd.choice((16, 20, 22, 26))
+        top = int(40 + 110 * (0.5 + 0.5 * math.sin(x / 95.0 + 1.3)) + rnd.randint(-20, 20))
+        col = hx(rnd.choice(BAR_COLS))
+        d.rectangle((x, top, x + w, 210), fill=col)
+        d.rectangle((x, top, x + 1, 210), fill=mix(col, hx("ffffff"), 0.18))
+        d.rectangle((x + w - 1, top, x + w, 210), fill=mix(col, hx("000000"), 0.25))
+        if rnd.random() < 0.3:                                            # a few with a band across
+            by = top + rnd.randint(10, 40); d.rectangle((x, by, x + w, by + 3), fill=SLATE_D)
+        x += w + rnd.choice((2, 6, 10, 24))
+    ground(im.load(), 210, SLATE_D)
+    return grain(im, 6, 2)
+
+def figure(d, x, base, h, body):
+    """A faceless figure: angular dark hair, a blank pale face, sloped
+    shoulders, a long plain coat, pale hands."""
+    hw, hh = h * 0.10, h * 0.20
+    top = base - h
+    d.polygon([(x - hw, top + hh * 0.25), (x - hw * 0.6, top), (x + hw * 0.6, top), (x + hw, top + hh * 0.25),
+               (x + hw * 0.85, top + hh), (x - hw * 0.85, top + hh)], fill=HAIR)
+    d.polygon([(x - hw * 0.8, top + hh * 0.32), (x + hw * 0.8, top + hh * 0.32), (x + hw * 0.72, top + hh),
+               (x - hw * 0.72, top + hh)], fill=FACE)
+    d.rectangle((x - hw * 0.35, top + hh, x + hw * 0.35, top + hh * 1.25), fill=mix(FACE, HAIR, 0.3))
+    sy = top + hh * 1.2
+    d.polygon([(x - hw * 0.5, sy), (x + hw * 0.5, sy), (x + hw * 2.3, sy + h * 0.07), (x + hw * 2.1, base),
+               (x - hw * 2.1, base), (x - hw * 2.3, sy + h * 0.07)], fill=body)
+    for hx_ in (x - hw * 2.25, x + hw * 1.85):
+        d.rectangle((hx_, base - h * 0.32, hx_ + hw * 0.4, base - h * 0.32 + hw * 0.5), fill=FACE)
 
 def mid():
-    """Lighting rig: towers, a top truss with lamps, LED screens."""
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); p = im.load()
-    # LED screens with an equaliser
-    for sx0, sx1 in ((150, 330), (450, 600)):
-        d.rectangle((sx0 - 3, 100, sx1 + 3, 190), fill=hx("16141e"), outline=hx("3a3a48"))
-        for x in range(sx0, sx1 + 1, 2):
-            level = 0.5 + 0.35 * math.sin(x * 0.11) + 0.15 * math.sin(x * 0.37 + 1)
-            top = int(186 - level * 80)
-            for y in range(102, 188, 2):
-                if y >= top:
-                    t = (y - 102) / 86
-                    p[x, y] = mix(MAGENTA, CYAN, t)
-                else:
-                    p[x, y] = hx("221c2c")
-        d.line((sx0 + (sx1 - sx0) // 2, 190, sx0 + (sx1 - sx0) // 2, 214), fill=hx("3a3a48"), width=3)
-    # towers and top truss (top truss spans the full width so the layer tiles)
+    """Two thin cream truss towers and a quiet audience of faceless
+    figures, one of them in a rust-red sweater."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for tx in (60, 380):
-        truss_v(d, tx, 40, 214)
-    d.rectangle((0, 38, W - 1, 50), fill=None, outline=hx("4a4a58"))
-    d.line((0, 39, W - 1, 39), fill=hx("8a8a98")); d.line((0, 49, W - 1, 49), fill=hx("5a5a68"))
-    for x in range(0, W, 12):
-        d.line((x, 39, x + 6, 49), fill=hx("5a5a68")); d.line((x + 6, 49, x + 12, 39), fill=hx("5a5a68"))
-    # lamps hanging from the truss, each with a glow
-    cols = [MAGENTA, CYAN, AMBER, hx("f2fbff")]
-    for k, lx in enumerate(range(20, W, 40)):
-        col = cols[k % 4]
-        for y in range(52, 80):
-            for x in range(lx - 12, lx + 13):
-                dist = math.hypot(x - (lx + 2), y - 61)
-                if dist < 12 and (1 - dist / 12) * 10 > BAYER[y % 4][x % 4] + 3:
-                    blend_px(p, x % W, y, col, 0.35)
-        d.rectangle((lx - 1, 50, lx + 5, 51), fill=hx("2a2a34"))
-        d.rectangle((lx - 2, 52, lx + 6, 60), fill=hx("1a1a22"), outline=hx("3a3a48"))
-        d.rectangle((lx, 60, lx + 4, 61), fill=col)
-    ground(p, 214, hx("0b0612"))
-    return im
+        d.rectangle((tx, 60, tx + 8, 212), outline=CREAM_D)
+        for y in range(60, 204, 8):
+            d.line((tx + 1, y, tx + 7, y + 8), fill=CREAM_D)
+    for x, h, col in ((110, 70, hx("1a242c")), (150, 64, hx("24303a")), (250, 74, hx("b0482e")),
+                      (470, 68, hx("1a242c")), (520, 62, hx("24303a")), (600, 72, hx("1a242c"))):
+        figure(d, x, 214, h, col)
+    ground(im.load(), 214, SLATE_D)
+    return grain(im, 5, 3)
 
 def amp_stack(d, p, x, base, rows=2):
     for r in range(rows):
@@ -207,7 +179,7 @@ def near():
     for k in range(0, W, 2):                                              # cables on the floor
         y = base - 1 + int(1.5 * math.sin(k * 0.05))
         p[k, y] = hx("1c1424")
-    ground(p, base, INK)
+    ground(p, base, SLATE_D)
     return im
 
 # ---------------------------------------------------------------- tiles
@@ -344,10 +316,17 @@ def drumkit():
 if __name__ == "__main__":
     out_b = os.path.join(ROOT, "assets", "backdrop", "stage"); out_t = os.path.join(ROOT, "assets", "tiles", "stage")
     out_s = os.path.join(ROOT, "assets", "stage")
-    layers = {"sky": sky(), "sun": mirror_ball(), "far": far(), "mid": mid(), "near": near()}
+    layers = {"sky": sky(), "sun": sun_disc(), "far": far(), "mid": mid(), "near": near()}
     for n, im in layers.items():
         im.save(os.path.join(out_b, n + ".png"))
     tiles = {"earth": tile_earth(), "cobble_top": tile_deck(), "slab": tile_truss(), "brick": tile_speaker(), "cracked_wall": cracked_stack()}
+    from crypt_theme import remap, hx as h3
+    MUTED = {"earth": ([(0, h3("141c24")), (.5, h3("24343e")), (1, h3("5a6a70"))], 1.6),
+             "cobble_top": ([(0, h3("141c24")), (.35, h3("4a6a6a")), (.7, h3("c89a4a")), (1, h3("f0e4c0"))], 1.2),
+             "slab": ([(0, h3("1e2a34")), (.5, h3("8f8a78")), (1, h3("e8dcc0"))], 1.2),
+             "brick": ([(0, h3("10161c")), (.5, h3("2a3a46")), (1, h3("8a9a9a"))], 1.4),
+             "cracked_wall": ([(0, h3("10161c")), (.5, h3("2a3a46")), (1, h3("c89a4a"))], 1.4)}
+    tiles = {n: grain(remap(im, *MUTED[n]), 5, 9) for n, im in tiles.items()}
     for n, im in tiles.items():
         im.save(os.path.join(out_t, n + ".png"))
     pl = Image.new("RGBA", (PLANE_W * 2, PLANE_H)); pl.paste(plane(0), (0, 0)); pl.paste(plane(1), (PLANE_W, 0))
@@ -355,7 +334,7 @@ if __name__ == "__main__":
     kit = drumkit(); kit.save(os.path.join(out_s, "drumkit.png"))
     if len(sys.argv) > 1:
         comp = layers["sky"].copy()
-        comp.alpha_composite(layers["sun"], (int(W * 0.73) - 50, 95 - 50))
+        sun = layers["sun"]; comp.alpha_composite(sun, (int(W * 0.73) - sun.width // 2, 95 - sun.height // 2))
         for n in ("far", "mid", "near"):
             comp.alpha_composite(layers[n])
         for x in range(0, W, 32):                                       # stage deck

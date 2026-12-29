@@ -20,8 +20,8 @@ func _init() -> void:
 	level_hint = "Planes incoming: watch for the red marks"
 	tile_folder = "res://assets/tiles/stage/"
 	backdrop_folder = "res://assets/backdrop/stage/"
-	sky_top = Color("07040e")
-	clear_color = Color("0b0612")
+	sky_top = Color("1e2a34")
+	clear_color = Color("141c24")
 	music = "stage"
 	level_id = "stage"
 
