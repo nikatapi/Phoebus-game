@@ -220,9 +220,9 @@ func press_word() -> String:
 		return "TAP"
 	return "PRESS " + hint("jump").to_upper()
 
-## How to steer in the microgames on the device in use; "" on touch.
+## How to steer in the microgames on the device in use.
 func steer_hint() -> String:
 	match device:
 		"keys": return "%s / %s to steer" % [key_for("move_left"), key_for("move_right")]
 		"pad": return "Stick or D-pad to steer"
-	return ""
+	return "Hold a side panel to steer"

@@ -747,12 +747,40 @@ func _launch_cart(cart_id: String, scene: String) -> Node:
 	return get_tree().current_scene if _scene_is(scene) else null
 
 ## The two newer cartridges: each launches, plays, saves a best and returns.
+func _touch(at: Vector2, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.position = at
+	t.pressed = down
+	Input.parse_input_event(t)
+
 func _selftest_microgames() -> void:
 	var game := await _launch_cart("cart_glass_half_full", GLASS)
 	_check(game != null, "menu launches Glass Half Full")
 	if game:
 		game.call("_start")
 		game.set("_spawn_t", 999.0) # only the test's own drops fall
+		# Touch steering: holding the left panel moves the glass left, the
+		# right panel right, and a tap in the middle doesn't steer.
+		var prev_device: String = InputSetup.device
+		var pads: SteerPads = game.get("_pads")
+		var x0: float = game.get("glass_x")
+		_touch(pads.left_rect().get_center(), true)
+		await get_tree().create_timer(0.4).timeout
+		_touch(pads.left_rect().get_center(), false)
+		var x1: float = game.get("glass_x")
+		_check(x1 < x0 - 10.0 and pads.visible, "Glass Half Full: holding the left panel steers left (moved %d)" % int(x1 - x0))
+		_touch(pads.right_rect().get_center(), true)
+		await get_tree().create_timer(0.4).timeout
+		_touch(pads.right_rect().get_center(), false)
+		var x2: float = game.get("glass_x")
+		_check(x2 > x1 + 10.0, "Glass Half Full: holding the right panel steers right (moved %d)" % int(x2 - x1))
+		var mid := Screen.visible_size(get_viewport()) / 2.0
+		_touch(mid, true)
+		await get_tree().create_timer(0.3).timeout
+		_touch(mid, false)
+		_check(absf(float(game.get("glass_x")) - x2) < 0.5, "Glass Half Full: a touch in the middle doesn't steer")
+		InputSetup.set_device(prev_device)
 		var gx: float = game.get("glass_x")
 		game.call("spawn", 0, gx, 60.0)
 		await get_tree().create_timer(2.4).timeout

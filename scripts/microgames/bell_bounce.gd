@@ -5,9 +5,9 @@ extends Node2D
 ## bronze clapper bouncing off a wooden beam and ring every bell. Each bell
 ## rung before the clapper comes back to the beam is worth more than the
 ## last. Gusts sweep the belfry now and then (streaks warn first) and push
-## the clapper sideways. Clear the bells for a faster round. Drag anywhere
+## the clapper sideways. Clear the bells for a faster round. Hold the side panels
 ## to steer the beam on touch, left/right on keys or a pad; tap or jump
-## launches. 3 clappers; best score saved.
+## (the middle of the screen on touch) launches. 3 clappers; best score saved.
 ## Drawn at 160x144 and scaled by a whole number to fit any screen.
 
 const LCD := Vector2i(160, 144)
@@ -49,7 +49,7 @@ enum State { READY, PLAY, OVER }
 
 var state := State.READY
 var beam_x := 80.0
-var target_x := -1.0
+var _pads: SteerPads
 var balls := BALLS
 var score := 0
 var best := 0
@@ -73,6 +73,8 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("0c0e16"))
 	best = int(GameState.microgame_best.get(CART_ID, 0))
 	_hang_bells()
+	_pads = SteerPads.new()
+	add_child(_pads)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 
@@ -80,6 +82,7 @@ func _layout() -> void:
 	var vis := Screen.visible_size(get_viewport())
 	_scale = maxi(1, int(min((vis.x - 24.0) / LCD.x, (vis.y - 40.0) / LCD.y)))
 	_origin = ((vis - Vector2(LCD) * _scale) / 2.0 + Vector2(0, -6)).round()
+	_pads.set_body(Rect2(_origin, Vector2(LCD) * _scale).grow_individual(14, 14, 14, 26))
 	queue_redraw()
 
 func _hang_bells() -> void:
@@ -97,35 +100,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		finish()
 		return
 	var tap := false
-	var pointer := Vector2(-1, -1)
+	var at := Vector2(-1, -1)
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
 		tap = t.pressed
-		pointer = t.position if t.pressed else Vector2(-1, -1)
-		if not t.pressed:
-			target_x = -1.0
-	elif event is InputEventScreenDrag:
-		pointer = (event as InputEventScreenDrag).position
+		at = t.position
 	elif event is InputEventMouseButton:
 		var m := event as InputEventMouseButton
 		tap = m.pressed and m.button_index == MOUSE_BUTTON_LEFT
-		if tap:
-			pointer = m.position
-		elif m.button_index == MOUSE_BUTTON_LEFT:
-			target_x = -1.0
-	elif event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		if mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			pointer = mm.position
-	if pointer.x >= 0.0:
-		target_x = (pointer.x - _origin.x) / _scale
+		at = m.position
 	var confirm := tap or event.is_action_pressed("jump") or event.is_action_pressed("attack")
 	if confirm:
 		match state:
 			State.READY:
 				_start()
 			State.PLAY:
-				if held:
+				# A press on a steering panel steers; launch with a tap
+				# in the middle of the screen (or jump / head-butt).
+				if held and not (tap and _pads.has_point(at)):
 					launch()
 			State.OVER:
 				if _state_t > 0.8:
@@ -179,8 +171,8 @@ func _play(delta: float) -> void:
 	if gust_phase() == 1 and was == 0:
 		_gust_dir = 1.0 if _rng.randf() < 0.5 else -1.0
 	var dir := Input.get_axis("move_left", "move_right")
-	if target_x >= 0.0 and absf(dir) < 0.1:
-		dir = clampf((target_x - beam_x) / 6.0, -1.0, 1.0)
+	if absf(dir) < 0.1:
+		dir = _pads.dir() # touch: the side panels
 	beam_x = clampf(beam_x + dir * BEAM_SPEED * delta, BEAM_HALF, LCD.x - BEAM_HALF)
 	if held:
 		ball = Vector2(beam_x, BEAM_Y - 3.0)
@@ -310,8 +302,7 @@ func _draw() -> void:
 			_center("BELL BOUNCE", screen, -10, 16, ink)
 			_center("Ring every bell", screen, 12, 9, ink)
 			_center(InputSetup.press_word() + " TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 32, 10, ink)
-			if InputSetup.shows_hints():
-				_center(InputSetup.steer_hint(), screen, 48, 9, ink)
+			_center(InputSetup.steer_hint(), screen, 48, 9, ink)
 		State.PLAY:
 			if held:
 				_center(InputSetup.press_word() + " TO LAUNCH", screen, 30, 9, ink)

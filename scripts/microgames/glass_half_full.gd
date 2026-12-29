@@ -5,7 +5,7 @@ extends Node2D
 ## glass to catch it. Five drops fill the glass and it is drunk for a bonus
 ## that grows with every glass in a row. Germs (little spiky motes) fall too:
 ## catch one and the glass shatters, costing a life and the streak. Golden
-## drops are worth five. Drag anywhere to steer on touch, left/right on keys
+## drops are worth five. Hold the side panels to steer on touch, left/right on keys
 ## or a pad. 60 seconds, 3 lives; best score saved.
 ## Drawn at 160x144 and scaled by a whole number to fit any screen.
 
@@ -59,7 +59,7 @@ enum State { READY, PLAY, OVER }
 
 var state := State.READY
 var glass_x := 80.0
-var target_x := -1.0
+var _pads: SteerPads
 var lives := LIVES
 var score := 0
 var best := 0
@@ -80,6 +80,8 @@ func _ready() -> void:
 	Music.stop()
 	RenderingServer.set_default_clear_color(Color("080c14"))
 	best = int(GameState.microgame_best.get(CART_ID, 0))
+	_pads = SteerPads.new()
+	add_child(_pads)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 
@@ -87,6 +89,7 @@ func _layout() -> void:
 	var vis := Screen.visible_size(get_viewport())
 	_scale = maxi(1, int(min((vis.x - 24.0) / LCD.x, (vis.y - 40.0) / LCD.y)))
 	_origin = ((vis - Vector2(LCD) * _scale) / 2.0 + Vector2(0, -6)).round()
+	_pads.set_body(Rect2(_origin, Vector2(LCD) * _scale).grow_individual(14, 14, 14, 26))
 	queue_redraw()
 
 # --- Input ---------------------------------------------------------------------
@@ -96,28 +99,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		finish()
 		return
 	var tap := false
-	var pointer := Vector2(-1, -1)
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
 		tap = t.pressed
-		pointer = t.position if t.pressed else Vector2(-1, -1)
-		if not t.pressed:
-			target_x = -1.0
-	elif event is InputEventScreenDrag:
-		pointer = (event as InputEventScreenDrag).position
 	elif event is InputEventMouseButton:
 		var m := event as InputEventMouseButton
 		tap = m.pressed and m.button_index == MOUSE_BUTTON_LEFT
-		if tap:
-			pointer = m.position
-		elif m.button_index == MOUSE_BUTTON_LEFT:
-			target_x = -1.0
-	elif event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		if mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			pointer = mm.position
-	if pointer.x >= 0.0:
-		target_x = (pointer.x - _origin.x) / _scale
 	var confirm := tap or event.is_action_pressed("jump") or event.is_action_pressed("attack")
 	if confirm:
 		if state == State.READY:
@@ -157,8 +144,8 @@ func _play(delta: float) -> void:
 		_game_over()
 		return
 	var dir := Input.get_axis("move_left", "move_right")
-	if target_x >= 0.0 and absf(dir) < 0.1:
-		dir = clampf((target_x - glass_x) / 6.0, -1.0, 1.0)
+	if absf(dir) < 0.1:
+		dir = _pads.dir() # touch: the side panels
 	glass_x = clampf(glass_x + dir * GLASS_SPEED * delta, 8.0, LCD.x - 8.0)
 	# More drips and more germs as the clock runs down.
 	var k := (ROUND_TIME - time_left) / ROUND_TIME
@@ -267,8 +254,7 @@ func _draw() -> void:
 			_center("GLASS HALF FULL", screen, -24, 16, ink)
 			_center("Catch the drips, dodge the germs", screen, 0, 9, ink)
 			_center(InputSetup.press_word() + " TO START" if int(_state_t * 2.0) % 2 == 0 else "", screen, 22, 10, ink)
-			if InputSetup.shows_hints():
-				_center(InputSetup.steer_hint(), screen, 38, 9, ink)
+			_center(InputSetup.steer_hint(), screen, 38, 9, ink)
 		State.OVER:
 			_center("TIME UP" if lives > 0 else "SHATTERED", screen, -26, 16, ink)
 			_center("SCORE %d" % score, screen, -4, 12, ink)

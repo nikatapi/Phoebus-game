@@ -178,13 +178,13 @@ jobs:
           for g in glass_half_full backbeat root_runner bell_bounce; do
             timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
               --rendering-driver opengl3 --rendering-method gl_compatibility \
-              ++ --scene=res://scenes/microgames/$g.tscn --wait=6 --shots=-9999 --shot-dir=$PWD/shots/$g 2>&1 | grep -E "DevTools|ERROR" || true
+              ++ --scene=res://scenes/microgames/$g.tscn --device=touch --wait=6 --shots=-9999 --shot-dir=$PWD/shots/$g 2>&1 | grep -E "DevTools|ERROR" || true
             mv shots/$g/shot_0.png shots/${g}_0.png 2>/dev/null || true
           done
           # Lava Blaster mid-game.
           timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --scene=res://scenes/microgames/lava_blaster.tscn --wait=6 --shots=-9999 --shot-dir=$PWD/shots/lava 2>&1 | grep -E "DevTools|ERROR" || true
+            ++ --scene=res://scenes/microgames/lava_blaster.tscn --device=touch --wait=6 --shots=-9999 --shot-dir=$PWD/shots/lava 2>&1 | grep -E "DevTools|ERROR" || true
           mv shots/lava/shot_0.png shots/lava_0.png 2>/dev/null || true
           # Other aspect ratios: 20:9 phone and 4:3 tablet.
           for res in 1600x720 1024x768; do

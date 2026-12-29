@@ -50,6 +50,7 @@
 - [x] Music and Sound volume sliders in the pause menu (saved)
 - [x] Level-clear celebration at every level exit: Lasso twirled overhead, "Rikse Lasso!", fanfare
 - [x] Bigger movement buttons with tall, touching touch areas
+- [x] Microgame touch steering: hold-to-steer side panels instead of drag
 - [x] Easier double jump: higher jump and flutter, a tapped flutter keeps its full height, ledge assist
 - [x] Stage music remade as 80s synth-pop, one style per stage
 - [ ] Volume on the title screen too; pad rebinding
