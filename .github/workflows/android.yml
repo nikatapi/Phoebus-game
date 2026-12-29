@@ -148,11 +148,11 @@ jobs:
           # Root Catacombs and Bell Spires.
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --scene=res://scenes/levels/root_catacombs.tscn --shots=150,640,1460,2260 --shot-dir=$PWD/shots/catacombs 2>&1 | grep -E "DevTools|ERROR" || true
+            ++ --scene=res://scenes/levels/root_catacombs.tscn --shots=150,640,1290,2260 --shot-dir=$PWD/shots/catacombs 2>&1 | grep -E "DevTools|ERROR" || true
           for i in 0 1 2 3; do mv shots/catacombs/shot_$i.png shots/catacombs_$i.png 2>/dev/null || true; done
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --scene=res://scenes/levels/bell_spires.tscn --shots=150,560,1100,1900 --shot-dir=$PWD/shots/spires 2>&1 | grep -E "DevTools|ERROR" || true
+            ++ --scene=res://scenes/levels/bell_spires.tscn --shots=150,700,1300,1900 --shot-dir=$PWD/shots/spires 2>&1 | grep -E "DevTools|ERROR" || true
           for i in 0 1 2 3; do mv shots/spires/shot_$i.png shots/spires_$i.png 2>/dev/null || true; done
           # Concert Stage: three plane zones, then the drum-solo finale (act on shot 3).
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
