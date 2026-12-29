@@ -16,7 +16,9 @@ const LEVEL_STAGE := "res://scenes/levels/concert_stage.tscn"
 const ROOM_ORIGIN := Vector2(-24, -260) # top-left of room.png in world space
 const WIDTH := 600.0
 const CONSOLE_X := 296.0
-const SHELF_AT := Vector2(380, -60)
+const SHELF_AT := Vector2(380, -90) # two planks; cartridge i at column i % 3, row i / 3
+const SHELF_COLS := 3
+const SHELF_ROW_H := 30
 const DOOR_X := 560.0       # to the Burning Nave
 const CRYPT_DOOR_X := 214.0 # to the Drowned Crypt (clear of the window above)
 const STAGE_DOOR_X := 508.0 # to the Concert Stage, between the shelf and the Nave door
@@ -98,7 +100,7 @@ func _build_shelf() -> void:
 			var s := Sprite2D.new()
 			s.texture = t
 			s.centered = false
-			s.position = SHELF_AT + Vector2(9 + slot * 26, 8)
+			s.position = SHELF_AT + Vector2(9 + (slot % SHELF_COLS) * 26, 8 + (slot / SHELF_COLS) * SHELF_ROW_H)
 			s.z_index = -1
 			add_child(s)
 		slot += 1

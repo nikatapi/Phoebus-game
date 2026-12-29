@@ -136,16 +136,22 @@ def console(frame=0):
     d.line((41, 25, 49, 25), fill=hx("c0302a"))
     return im
 
-def shelf(slots=3):
-    w = 14 + slots * 26
-    im = Image.new("RGBA", (w, 34), (0, 0, 0, 0)); d = ImageDraw.Draw(im); o = hx("1a1012")
-    d.rectangle((0, 24, w - 1, 29), fill=WOOD[2], outline=o)
-    d.line((1, 25, w - 2, 25), fill=hx("8a6240"))
-    for bx in (6, w - 10):                                                    # brackets
-        d.polygon([(bx, 29), (bx + 4, 29), (bx + 4, 33), (bx, 31)], fill=hx("2a2228"))
+SHELF_COLS, SHELF_ROWS, SHELF_ROW_H = 3, 2, 30
+
+def shelf(slots=5):
+    """Two planks, three slots on the top one: cartridge i sits in column
+    i % 3 of row i // 3 (nest.gd places them the same way)."""
+    w = 14 + SHELF_COLS * 26
+    im = Image.new("RGBA", (w, 34 + SHELF_ROW_H * (SHELF_ROWS - 1)), (0, 0, 0, 0)); d = ImageDraw.Draw(im); o = hx("1a1012")
+    for r in range(SHELF_ROWS):
+        y = r * SHELF_ROW_H
+        d.rectangle((0, y + 24, w - 1, y + 29), fill=WOOD[2], outline=o)
+        d.line((1, y + 25, w - 2, y + 25), fill=hx("8a6240"))
+        for bx in (6, w - 10):                                                # brackets
+            d.polygon([(bx, y + 29), (bx + 4, y + 29), (bx + 4, y + 33), (bx, y + 31)], fill=hx("2a2228"))
     for i in range(slots):                                                    # empty slot marks
-        sx = 9 + i * 26
-        d.rectangle((sx, 8, sx + 19, 23), outline=hx("3a2626"))
+        sx = 9 + (i % SHELF_COLS) * 26; sy = 8 + (i // SHELF_COLS) * SHELF_ROW_H
+        d.rectangle((sx, sy, sx + 19, sy + 15), outline=hx("3a2626"))
     return im
 
 def door():
@@ -215,7 +221,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         prev = rm.copy()
         prev.alpha_composite(console(0), (OX + 290 - 26, 260 - 44))
-        prev.alpha_composite(sh, (OX + 380, 200))
+        prev.alpha_composite(sh, (OX + 380, 170))
         prev.alpha_composite(dr, (OX + 560 - 18, 260 - 56))
         prev.alpha_composite(banner("nave"), (OX + 560 - 12, 260 - 96))
         prev.alpha_composite(dr, (OX + 214 - 18, 260 - 56))

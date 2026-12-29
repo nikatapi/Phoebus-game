@@ -7,7 +7,7 @@ extends Node
 
 const DIR := "res://assets/sfx/"
 const NAMES := ["jump", "flutter", "headbutt", "headbutt_hit", "lasso",
-	"plane_whistle", "plane_crash", "drum_solo", "cheer",
+	"plane_whistle", "plane_crash", "drum_solo", "cheer", "drum_kick", "drum_snare", "drum_cymbal",
 	"pickup_cd", "pickup_cartridge", "pickup_controller", "pickup_zodiac"]
 const VARY := {"jump": 0.06, "flutter": 0.08, "headbutt": 0.08, "headbutt_hit": 0.06, "lasso": 0.05, "pickup_cd": 0.03, "plane_whistle": 0.08, "plane_crash": 0.06}
 const VOLUME_DB := -4.0

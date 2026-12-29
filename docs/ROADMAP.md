@@ -40,6 +40,7 @@
 - [x] Title screen: Feebus posing with a cartridge, giant broken glass leaking water, drifting Plague Motes, abandoned drum kit, Jacquard logo and subtitle; Continue / New Game (with confirm) or Start
 - [x] Music: original loops for the title, Nest (waltz), Burning Nave and Drowned Crypt, crossfaded by the Music autoload
 - [x] Concert Stage level: arena backdrop, truss and speaker tiles, diving planes with target marks (cover under trusses), rock track, Nest door and banner, dance + drum-solo finale at the exit
+- [x] Cartridges 2 and 3: Glass Half Full (Drowned Crypt; catch drips, dodge germs) and Backbeat (Concert Stage; three-lane drum rhythm game with its own backing track); two-tier Nest shelf for five cartridges
 - [x] Lasso: ranged rope attack on its own button; reels in collectibles
 - [x] Syringe Stalker replaces the Ash Serpent in the Burning Nave
 - [x] Sound effects: jump, flutter, head-butt (whoosh / thunk on hit, also on stomps), one pickup sound per collectible kind

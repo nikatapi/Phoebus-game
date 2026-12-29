@@ -127,8 +127,15 @@ jobs:
           # Concert Stage: three plane zones, then the drum-solo finale (act on shot 3).
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --scene=res://scenes/levels/concert_stage.tscn --shots=820,1500,2200,2620 --act=3 --act-wait=3.4 --shot-dir=$PWD/shots/stage 2>&1 | grep -E "DevTools|ERROR" || true
+            ++ --scene=res://scenes/levels/concert_stage.tscn --shots=820,1860,2200,2620 --act=3 --act-wait=3.4 --shot-dir=$PWD/shots/stage 2>&1 | grep -E "DevTools|ERROR" || true
           for i in 0 1 2 3; do mv shots/stage/shot_$i.png shots/stage_$i.png 2>/dev/null || true; done
+          # The other two microgames mid-game.
+          for g in glass_half_full backbeat; do
+            timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+              --rendering-driver opengl3 --rendering-method gl_compatibility \
+              ++ --scene=res://scenes/microgames/$g.tscn --wait=6 --shots=-9999 --shot-dir=$PWD/shots/$g 2>&1 | grep -E "DevTools|ERROR" || true
+            mv shots/$g/shot_0.png shots/${g}_0.png 2>/dev/null || true
+          done
           # Lava Blaster mid-game.
           timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \

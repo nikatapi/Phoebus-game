@@ -24,6 +24,7 @@ func _init() -> void:
 		Rect2(900, -90, 64, 12),     # CD trail up high
 		Rect2(1010, -150, 64, 12),
 		Rect2(1240, 0, 120, 200),    # water gap 1160..1240
+		Rect2(1176, -120, 44, 12),   # lone slab over the water: the cartridge
 		Rect2(1420, -30, 60, 12),    # long crossing 1360..1640 on slabs
 		Rect2(1540, -60, 60, 12),
 		Rect2(1640, 0, 520, 200),    # last stretch, exit door at 1960
@@ -39,6 +40,7 @@ func _init() -> void:
 		["cd", "cd_crypt_07", Vector2(1570, -85)],
 		["cd", "cd_crypt_08", Vector2(1800, -20)],
 		["controller", "pad_crypt_01", Vector2(2090, -20)],
+		["cartridge", "cart_glass_half_full", Vector2(1198, -140)], # glide over from the high CD trail
 	]
 	enemies = [
 		["glass", Vector2(220, 0)],

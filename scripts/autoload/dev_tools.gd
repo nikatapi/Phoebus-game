@@ -227,6 +227,8 @@ const NAVE := "res://scenes/levels/test_level.tscn"
 const LAVA := "res://scenes/microgames/lava_blaster.tscn"
 const CRYPT := "res://scenes/levels/drowned_crypt.tscn"
 const STAGE := "res://scenes/levels/concert_stage.tscn"
+const GLASS := "res://scenes/microgames/glass_half_full.tscn"
+const BACKBEAT := "res://scenes/microgames/backbeat.tscn"
 const TITLE := "res://scenes/title.tscn"
 
 ## Nest hub: console menu, launching a cartridge, returning, and doors.
@@ -319,6 +321,7 @@ func _selftest_crypt() -> void:
 	if p == null:
 		return
 	_check(get_tree().get_nodes_in_group("enemy").size() >= 8, "crypt has its tumblers and motes")
+	_check(_has_pickup("cart_glass_half_full"), "the Glass Half Full cartridge is in the Drowned Crypt")
 	var before := int(p.get("hearts"))
 	p.set("_invuln", 1000.0) # only the water should cost a feather
 	p.global_position = Vector2(360, 40) # in the first water gap
@@ -344,6 +347,7 @@ func _selftest_stage() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(_scene_is(STAGE), "nest door leads to the Concert Stage")
 	_check(_music_is("stage"), "the Concert Stage plays its track")
+	_check(_has_pickup("cart_backbeat"), "the Backbeat cartridge is on the Concert Stage")
 	p = get_tree().get_first_node_in_group("player")
 	if p == null:
 		return
@@ -391,3 +395,71 @@ func _selftest_stage() -> void:
 	_check(bool(p.get("cutscene")) and _sfx_is("drum_solo"), "the exit door starts the drum solo")
 	await get_tree().create_timer(7.5).timeout
 	_check(_scene_is(NEST), "after the solo Feebus is back in the Nest")
+	await _selftest_microgames()
+
+func _has_pickup(item_id: String) -> bool:
+	for c in get_tree().get_nodes_in_group("collectible"):
+		if c.get("item_id") == item_id:
+			return true
+	return false
+
+## Launches a cartridge from the console menu; returns the running game or null.
+func _launch_cart(cart_id: String, scene: String) -> Node:
+	GameState.collect("cartridge", cart_id)
+	await _change_scene(NEST)
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	var console: Node2D = get_tree().get_first_node_in_group("console")
+	if p == null or console == null:
+		return null
+	p.global_position = console.global_position + Vector2(0, -1)
+	await _physics_frames(6)
+	await _press("attack")
+	await _physics_frames(2)
+	var menus := get_tree().get_nodes_in_group("cartridge_menu")
+	if menus.is_empty():
+		return null
+	menus[0].call("launch", cart_id)
+	for i in 6:
+		await get_tree().process_frame
+	return get_tree().current_scene if _scene_is(scene) else null
+
+## The two newer cartridges: each launches, plays, saves a best and returns.
+func _selftest_microgames() -> void:
+	var game := await _launch_cart("cart_glass_half_full", GLASS)
+	_check(game != null, "menu launches Glass Half Full")
+	if game:
+		game.call("_start")
+		game.set("_spawn_t", 999.0) # only the test's own drops fall
+		var gx: float = game.get("glass_x")
+		game.call("spawn", 0, gx, 60.0)
+		await get_tree().create_timer(2.4).timeout
+		_check(int(game.get("fill")) == 1, "Glass Half Full: a caught drip fills the glass")
+		gx = game.get("glass_x")
+		game.call("spawn", 1, gx, 60.0)
+		await get_tree().create_timer(2.4).timeout
+		_check(int(game.get("lives")) == 2 and int(game.get("fill")) == 0, "Glass Half Full: a caught germ shatters the glass")
+		game.set("score", 77)
+		game.call("_game_over")
+		_check(int(GameState.microgame_best.get("cart_glass_half_full", 0)) == 77, "Glass Half Full saves its best")
+		game.call("finish")
+		for i in 6:
+			await get_tree().process_frame
+		_check(_scene_is(NEST), "Glass Half Full returns to the Nest")
+	game = await _launch_cart("cart_backbeat", BACKBEAT)
+	_check(game != null, "menu launches Backbeat")
+	if game:
+		game.call("_start")
+		var notes: Array = game.get("notes")
+		var first: Array = notes[0]
+		while float(game.get("song_t")) < float(first[0]) - 0.02:
+			await get_tree().process_frame
+		game.call("press_lane", int(first[1]))
+		_check(int(game.get("combo")) == 1 and int(game.get("score")) > 0, "Backbeat: a hit on the beat scores")
+		game.call("press_lane", (int(first[1]) + 1) % 3)
+		_check(int(game.get("combo")) == 1, "Backbeat: a stray hit doesn't count")
+		game.call("_game_over")
+		_check(int(GameState.microgame_best.get("cart_backbeat", 0)) > 0, "Backbeat saves its best")
+		game.call("finish")
+		for i in 6:
+			await get_tree().process_frame
+		_check(_scene_is(NEST), "Backbeat returns to the Nest")

@@ -36,6 +36,7 @@ func _init() -> void:
 		Rect2(1380, -72, 96, 12),
 		Rect2(1560, -40, 24, 40),
 		Rect2(1700, -64, 96, 12),
+		Rect2(1830, -136, 64, 12),   # high truss: the cartridge, in the plane zone
 		Rect2(1980, 0, 800, 200),    # pit 1900..1980; finale door at 2620
 		Rect2(2060, -64, 128, 12),
 		Rect2(2250, -40, 24, 40),
@@ -51,6 +52,7 @@ func _init() -> void:
 		["cd", "cd_stage_07", Vector2(1748, -90)],
 		["cd", "cd_stage_08", Vector2(2124, -90)],
 		["controller", "pad_stage_01", Vector2(2745, -20)],
+		["cartridge", "cart_backbeat", Vector2(1862, -156)], # jump and flutter up from the truss below
 	]
 	enemies = []
 	checkpoints = [Vector2(580, 0), Vector2(1220, 0), Vector2(2000, 0)]

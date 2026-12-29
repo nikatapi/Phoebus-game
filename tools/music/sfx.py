@@ -6,6 +6,7 @@ headbutt, headbutt_hit   the swing (whoosh) and the thunk when it connects
 lasso                    rope whirring out and cracking at full reach
 plane_whistle, plane_crash   the Concert Stage's falling planes
 drum_solo, cheer         the stage finale: a 3-bar solo ending on a crash, the crowd
+drum_kick, drum_snare, drum_cymbal   the three pads of the Backbeat microgame
 pickup_cd, pickup_cartridge, pickup_controller, pickup_zodiac
                          rising in importance: a coin-like chime up to a bell chord
 Short sounds stay WAV (Godot plays WAV with the lowest latency).
@@ -125,6 +126,16 @@ def drum_solo():
                 kk = kick(); out[at:at + len(kk)] += kk
     return out
 
+def drum_kick():
+    return kick()
+
+def drum_snare():
+    return snare()
+
+def drum_cymbal():
+    n = int(0.45 * SR); t = np.arange(n) / SR
+    return highpass(RNG.uniform(-1, 1, n), 0.65) * np.exp(-t / 0.15)
+
 def cheer():
     """Crowd roar: band-limited noise swelling, with whoops on top."""
     n = int(2.2 * SR); t = np.arange(n) / SR
@@ -167,6 +178,7 @@ SOUNDS = {
     "headbutt": (headbutt, 0.40), "headbutt_hit": (headbutt_hit, 0.70), "lasso": (lasso, 0.45),
     "plane_whistle": (plane_whistle, 0.30), "plane_crash": (plane_crash, 0.70),
     "drum_solo": (drum_solo, 0.85), "cheer": (cheer, 0.55),
+    "drum_kick": (drum_kick, 0.75), "drum_snare": (drum_snare, 0.6), "drum_cymbal": (drum_cymbal, 0.4),
     "pickup_cd": (pickup_cd, 0.40), "pickup_cartridge": (pickup_cartridge, 0.55),
     "pickup_controller": (pickup_controller, 0.55), "pickup_zodiac": (pickup_zodiac, 0.60),
 }

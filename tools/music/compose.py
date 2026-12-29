@@ -4,7 +4,8 @@ Writes assets/music/<track>.ogg (mono 32 kHz Vorbis), each a seamless loop.
 
 Tracks: title (C minor, heroic-gothic), nest (A minor waltz, harpsichord),
 nave (D minor, driving organ and drums), crypt (E minor, slow, echoing bells),
-stage (E minor rock: overdriven power chords, pulse lead, rock beat).
+stage (E minor rock: overdriven power chords, pulse lead, rock beat),
+backbeat (the Backbeat microgame's backing: no drums, the player adds them).
 Notation: "E5:1" = note and length in beats, "r:1" = rest, "A3+C4+E4:2" = chord.
 Needs numpy and ffmpeg with libvorbis.
 """
@@ -285,7 +286,22 @@ def stage():
             pulse, 0.12, duty=0.25)
     return tr
 
-TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt, "stage": stage}
+def backbeat():
+    """Backbeat microgame backing: bass, keys and a shaker, no kick, snare or
+    cymbal (the player plays those). 120 bpm, 24 bars = 48 s, played once.
+    Bars 1-2 are a count-in: four hats per bar so the beat is clear."""
+    prog = "Am F C G".split() * 6
+    tr = Track(120, 4, 24)
+    tr.line(chords_line(prog, 4, octave=4), organ, 0.06)
+    tr.line(bass_line(prog, ["r", "r", "o", "r", "r", "f", "o", "r"], 0.5), tri, 0.32)
+    tr.hits("x.x.x.x.", hat, 0.30, 0.5, 2, 4)                   # count-in
+    for b in range(2, 24):
+        for k, c in enumerate("xsxsxsxs"):
+            tr.add(hat(), b * 4 + k * 0.5, 0.06 if c == "x" else 0.03)
+    tr.line("r:8 " + arp_line(prog[2:], [0, 2, 4, 2, 3, 2, 4, 2], 0.5, octave=4), pluck, 0.07)
+    return tr
+
+TRACKS = {"title": title, "nest": nest, "nave": nave, "crypt": crypt, "stage": stage, "backbeat": backbeat}
 
 def write_ogg(name, x):
     os.makedirs(OUT, exist_ok=True)
