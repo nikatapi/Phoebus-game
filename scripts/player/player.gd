@@ -1,7 +1,12 @@
 class_name Player
 extends CharacterBody2D
 ## Feebus the goldfinch. Movement is tuned to forgive touch controls:
-## coyote time, jump buffering, variable jump height, one flutter, glide.
+## coyote time, jump buffering, variable jump height, one flutter, glide,
+## and a ledge assist that lifts him over a ledge he only just missed.
+## Reach: a held jump rises about 56 px, the flutter about 43 px more, so
+## ledges up to about 100 px above the ground are reachable (plus the
+## assist's 12 px). A quick tap of the flutter gives its full height: only
+## the ground jump is shortened by letting go early.
 
 const RUN_SPEED := 140.0
 const ACCEL := 1000.0
@@ -10,8 +15,9 @@ const FRICTION := 1200.0
 const GRAVITY := 950.0
 const MAX_FALL := 330.0
 const GLIDE_FALL := 55.0
-const JUMP_VELOCITY := -310.0
-const FLUTTER_VELOCITY := -250.0
+const JUMP_VELOCITY := -325.0
+const FLUTTER_VELOCITY := -285.0
+const LEDGE_ASSIST := 12.0  # px: how far below a ledge's top he can still be pulled up
 const JUMP_CUT := 0.45
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.15
@@ -71,6 +77,7 @@ var _lasso_cooldown := 0.0
 var facing := 1
 var max_flutters := 1
 
+var _cuttable := false # the current rise came from a ground jump
 var _coyote := 0.0
 var _buffer := 0.0
 var _flutters := 0
@@ -162,9 +169,31 @@ func _physics_process(delta: float) -> void:
 	_horizontal(delta)
 	_vertical(delta)
 	move_and_slide()
+	_ledge_assist()
 
 	if global_position.y > KILL_Y:
 		_fell_in_pit()
+
+## Pressing into a wall in the air with the top of it just below his feet:
+## lift him onto the ledge instead of sliding down its face.
+func _ledge_assist() -> void:
+	if is_on_floor() or not is_on_wall() or velocity.y < -80.0:
+		return
+	var dir := Input.get_axis("move_left", "move_right")
+	if absf(dir) < 0.1:
+		return
+	var side := 1.0 if dir > 0.0 else -1.0
+	var step := Vector2(side * 3.0, 0.0)
+	if not test_move(global_transform, step):
+		return # not pressing into anything
+	var h := 2.0
+	while h <= LEDGE_ASSIST:
+		var up := Vector2(0.0, -h)
+		if not test_move(global_transform, up) and not test_move(global_transform.translated(up), step):
+			global_position += up + step
+			velocity.y = 0.0
+			return
+		h += 2.0
 
 func push_wind(speed: float) -> void:
 	wind = speed
@@ -201,15 +230,18 @@ func _vertical(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			_coyote = 0.0
 			_buffer = 0.0
+			_cuttable = true
 			Sfx.play("jump")
 		elif _flutters > 0:
 			velocity.y = FLUTTER_VELOCITY
 			_flutters -= 1
 			_buffer = 0.0
+			_cuttable = false # a tapped flutter keeps its full height
 			Sfx.play("flutter")
 
-	if Input.is_action_just_released("jump") and velocity.y < 0.0:
+	if Input.is_action_just_released("jump") and velocity.y < 0.0 and _cuttable:
 		velocity.y *= JUMP_CUT
+		_cuttable = false
 
 	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
 

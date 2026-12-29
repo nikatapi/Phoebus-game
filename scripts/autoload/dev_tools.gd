@@ -241,6 +241,7 @@ func _selftest() -> void:
 	await get_tree().create_timer(0.35).timeout
 	p.call("_peck")
 	_check(_sfx_is("headbutt"), "a head-butt that misses whooshes")
+	await _selftest_jump()
 	await _selftest_hub()
 	await _selftest_level_clear()
 	await _selftest_pause()
@@ -313,6 +314,52 @@ func _selftest_controls(title: Node) -> void:
 	InputSetup.set_device("touch")
 	_check(InputSetup.hint("jump") == "" and not InputSetup.shows_hints(), "touch play shows no key hints")
 	InputSetup.set_device("keys")
+
+## Jump reach: a held jump plus a quick flutter tap clears about 100 px,
+## and the ledge assist lifts Feebus onto a ledge just above that.
+func _jump_and_flutter() -> void:
+	Input.action_press("jump")
+	await get_tree().create_timer(0.3).timeout
+	Input.action_release("jump")
+	await _physics_frames(1)
+	await _press("jump") # a quick tap, as on a touchscreen
+
+func _selftest_jump() -> void:
+	await _change_scene(NAVE)
+	var level := get_tree().current_scene
+	var p: CharacterBody2D = get_tree().get_first_node_in_group("player")
+	if p == null:
+		return
+	p.set("_invuln", 1000.0)
+	p.global_position = Vector2(-150, -2)
+	p.velocity = Vector2.ZERO
+	await _physics_frames(20)
+	var y0 := p.global_position.y
+	await _jump_and_flutter()
+	var top := y0
+	for i in 60:
+		await get_tree().physics_frame
+		top = minf(top, p.global_position.y)
+	_check(y0 - top >= 92.0, "a held jump plus a tapped flutter rises about 100 px (rose %d)" % int(y0 - top))
+	await _physics_frames(60)
+	var block := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(60, 104)
+	shape.shape = rect
+	shape.position = rect.size / 2.0
+	block.add_child(shape)
+	block.position = Vector2(p.global_position.x + 14.0, y0 - 104.0)
+	level.add_child(block)
+	await _physics_frames(2)
+	Input.action_press("move_right")
+	await _jump_and_flutter()
+	await get_tree().create_timer(1.2).timeout
+	Input.action_release("move_right")
+	_check(p.is_on_floor() and p.global_position.y <= y0 - 103.0,
+		"the ledge assist lifts Feebus onto a ledge just out of reach (y %d, top %d)" % [int(p.global_position.y - y0), -104])
+	block.queue_free()
+	await _physics_frames(2)
 
 ## A level's exit plays the celebration: Feebus twirls the Lasso overhead,
 ## "Rikse Lasso!" and a fanfare, then the next level loads.

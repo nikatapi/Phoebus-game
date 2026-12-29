@@ -119,6 +119,8 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 | Swap power (small) | Y / LB | V |
 | Show controls | Back | H / F1 |
 
+**Jump reach.** A held jump rises about 56 px and the flutter adds about 43 px, so ledges up to about 100 px above the ground are reachable; letting go early shortens only the ground jump, never the flutter (a quick tap on touch gives the full flutter). A ledge assist lifts Feebus onto a ledge whose top is up to 12 px above his feet when he presses into its face in the air. Level design keeps required climbs under 95 px.
+
 Touch hit areas are 25% larger than the drawn buttons. The movement pair is the largest (76 px medallions with big arrows): the thumb rests there all game. Their touch areas are tall rectangles (92 x 140 px) that meet in the middle, so a thumb that drifts between, above or below the medallions still steers, and sliding across switches direction.
 
 **Hints follow the device.** The game tracks whether the player last used touch, keys or a pad. The on-screen buttons show only while touch is in use; keyboard and pad players get a key legend along the bottom of the screen instead (a key cap and a label per control: Move, Jump, Head-butt, Lasso, then Power and Swap once they exist). It shows for 8 s when a room loads and whenever the device changes, and the help key pins or hides it; when hidden a faint "H Controls" reminder stays. Door and console prompts carry the use key's cap ("X ENTER: BURNING NAVE"), the zodiac toast names the power key, and microgames say "PRESS SPACE TO START" and how to steer.
