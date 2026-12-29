@@ -417,11 +417,11 @@ def sheet(rows, cw, ch):
 # accents kept; warm ground (lime moss on terracotta earth, bone bridges).
 from crypt_theme import remap as _remap, hx as _hx
 CANDY = {
-    "sky":  ([(0, _hx("0a2a2e")), (.4, _hx("14504a")), (.75, _hx("2a9a80")), (1, _hx("c8ffd8"))], 1.6),
-    "sun":  ([(0, _hx("6ae0b0")), (.6, _hx("d0ffe0")), (1, _hx("ffffff"))], 1.0),
-    "far":  ([(0, _hx("1a4a48")), (.5, _hx("3a8a78")), (1, _hx("b0f0d0"))], 1.5),
-    "mid":  ([(0, _hx("12343a")), (.5, _hx("2a7068")), (1, _hx("8ae8c8"))], 1.5),
-    "near": ([(0, _hx("0a1e24")), (.5, _hx("1e4a48")), (1, _hx("6ad0b0"))], 1.5),
+    "sky":  ([(0, _hx("1a5a5a")), (.35, _hx("2e8a7a")), (.7, _hx("6ad0a8")), (.9, _hx("c0f8d8")), (1, _hx("f4fff0"))], 2.4),
+    "sun":  ([(0, _hx("8af0c8")), (.6, _hx("e0fff0")), (1, _hx("ffffff"))], 1.0),
+    "far":  ([(0, _hx("3a8a78")), (.5, _hx("6ac0a0")), (1, _hx("d0fce8"))], 2.0),
+    "mid":  ([(0, _hx("24645e")), (.5, _hx("44a088")), (1, _hx("a8f4d4"))], 1.9),
+    "near": ([(0, _hx("123e40")), (.5, _hx("2a7068")), (1, _hx("7ae0c0"))], 1.8),
     "earth":      ([(0, _hx("2a120c")), (.4, _hx("6a2e1a")), (.75, _hx("b8603a")), (1, _hx("ffb080"))], 1.6),
     "cobble_top": ([(0, _hx("1e3a10")), (.45, _hx("5aa030")), (.8, _hx("b0f060")), (1, _hx("f0ffc0"))], 1.4),
     "slab":       ([(0, _hx("4a3020")), (.45, _hx("c8a070")), (.8, _hx("f8e8c0")), (1, _hx("ffffff"))], 1.3),

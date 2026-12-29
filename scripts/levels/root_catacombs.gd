@@ -21,7 +21,7 @@ func _init() -> void:
 	level_hint = "The bones give way. Keep moving"
 	tile_folder = "res://assets/tiles/catacombs/"
 	backdrop_folder = "res://assets/backdrop/catacombs/"
-	sky_top = Color("0a2a2e")
+	sky_top = Color("1a5a5a")
 	clear_color = Color("2a120c")
 	music = "catacombs"
 	level_id = "catacombs"
