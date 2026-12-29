@@ -532,7 +532,7 @@ class _Rope extends Node2D:
 			_px(p, ROPE)
 
 	func _loop(c: Vector2, r: Vector2, tilt: float) -> void:
-		var n := int((r.x + r.y) * 3.0) + 8
+		var n := int((r.x + r.y) * 6.0) + 8 # dense enough to stay unbroken at any size
 		for i in n:
 			var a := TAU * i / n
 			var p := Vector2(cos(a) * r.x, sin(a) * r.y).rotated(tilt)
