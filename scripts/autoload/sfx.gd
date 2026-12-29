@@ -6,11 +6,11 @@ extends Node
 ## Sounds are made by tools/music/sfx.py.
 
 const DIR := "res://assets/sfx/"
-const NAMES := ["jump", "flutter", "headbutt", "headbutt_hit", "lasso",
+const NAMES := ["jump", "flutter", "stick", "stick_hit", "thunk", "lasso",
 	"plane_whistle", "plane_crash", "drum_solo", "cheer", "drum_kick", "drum_snare", "drum_cymbal",
 	"pickup_cd", "pickup_cartridge", "pickup_controller", "pickup_zodiac", "door_locked",
 	"skull_bonk", "root_rumble", "bone_crack", "crow_caw", "bell_clang", "bell_ding", "wind_gust", "level_clear"]
-const VARY := {"jump": 0.06, "flutter": 0.08, "headbutt": 0.08, "headbutt_hit": 0.06, "lasso": 0.05, "pickup_cd": 0.03, "plane_whistle": 0.08, "plane_crash": 0.06}
+const VARY := {"jump": 0.06, "flutter": 0.08, "stick": 0.08, "stick_hit": 0.06, "thunk": 0.06, "lasso": 0.05, "pickup_cd": 0.03, "plane_whistle": 0.08, "plane_crash": 0.06}
 const VOLUME_DB := -4.0
 const VOICES := 8
 

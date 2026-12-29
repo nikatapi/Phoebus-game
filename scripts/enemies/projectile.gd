@@ -1,7 +1,7 @@
 class_name Projectile
 extends Area2D
-## Drake fireball. Hurts Feebus, dies on walls, can be pecked out of the air.
-## Layer 4 (value 8) so the player's peck query can find it.
+## Drake fireball. Hurts Feebus, dies on walls, can be knocked out of the air with the drumstick.
+## Layer 4 (value 8) so the drumstick query can find it.
 
 const LIFETIME := 3.0
 const SHEET := preload("res://assets/sprites/fireball.png")

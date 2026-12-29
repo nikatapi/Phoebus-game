@@ -116,7 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_start()
 			State.PLAY:
 				# A press on a steering panel steers; launch with a tap
-				# in the middle of the screen (or jump / head-butt).
+				# in the middle of the screen (or jump / drumstick).
 				if held and not (tap and _pads.has_point(at)):
 					launch()
 			State.OVER:

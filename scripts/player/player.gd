@@ -41,15 +41,18 @@ const SQUASH_RETURN := 14.0   # how fast the sprite springs back to normal
 const LAND_MIN_SPEED := 140.0 # falls slower than this land without a squash
 const RUN_DUST_EVERY := 0.24
 
-const PECK_TIME := 0.12
-const PECK_COOLDOWN := 0.28
-## Tall enough to reach from head height down to the ground, so low
-## enemies (syringes, salamanders) are hit as well as tall ones.
-const PECK_RANGE := Vector2(24, 24)
+## Drumstick: a quick close-range swing in front. Faster than the old
+## head-butt it replaced; a hit also stuns the enemy briefly so swings chain, and pops
+## a cartoon "POW!" over the impact. The box reaches from head height down
+## to the ground, so low enemies (syringes, salamanders) are hit too.
+const SWING_TIME := 0.1
+const SWING_COOLDOWN := 0.2
+const SWING_RANGE := Vector2(26, 24)
+const SWING_STUN := 0.3
 
 ## Lasso: a rope thrown straight ahead at chest height. Reaches about three
 ## body lengths, stops at walls, lassoes the nearest enemy (1 damage) and
-## reels in any collectible it touches. Slower than the head-butt.
+## reels in any collectible it touches. Slower than the drumstick.
 const LASSO_RANGE := 76.0
 const LASSO_WINDUP := 0.12   # seconds the loop spins overhead before the throw
 const LASSO_OUT := 0.13      # seconds to full reach
@@ -97,8 +100,8 @@ var _dash_cooldown := 0.0
 var hearts := BASE_HEARTS
 var _invuln := 0.0
 var _hurt_lock := 0.0
-var _peck_time := 0.0
-var _peck_cooldown := 0.0
+var _swing_time := 0.0
+var _swing_cooldown := 0.0
 ## Set by scripted moments (the Concert Stage finale): input is ignored,
 ## Feebus can't be hurt, and anim_override (if set) picks the animation.
 var cutscene := false
@@ -135,12 +138,12 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
-	_peck_cooldown = maxf(_peck_cooldown - delta, 0.0)
+	_swing_cooldown = maxf(_swing_cooldown - delta, 0.0)
 	_lasso_cooldown = maxf(_lasso_cooldown - delta, 0.0)
 	_update_lasso(delta)
 	_hurt_lock = maxf(_hurt_lock - delta, 0.0)
-	if _peck_time > 0.0:
-		_peck_time -= delta
+	if _swing_time > 0.0:
+		_swing_time -= delta
 
 	if cutscene:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
@@ -161,7 +164,7 @@ func _physics_process(delta: float) -> void:
 				velocity.x = 0.0
 				interactable.interact(self)
 			else:
-				_peck()
+				_swing()
 
 	if _dash_time > 0.0:
 		_dash_time -= delta
@@ -299,14 +302,28 @@ func _break_walls_ahead() -> void:
 
 # --- Combat -----------------------------------------------------------------
 
-func _peck() -> void:
-	if _peck_cooldown > 0.0:
+func _swing() -> void:
+	if _swing_cooldown > 0.0:
 		return
-	_peck_cooldown = PECK_COOLDOWN
-	_peck_time = PECK_TIME
-	var hits := _hit_in_front(Vector2(facing * (6 + PECK_RANGE.x / 2.0), -PECK_RANGE.y / 2.0), PECK_RANGE,
-		MASK_ENEMY | MASK_ENEMY_SHOT, 1)
-	Sfx.play("headbutt_hit" if hits > 0 else "headbutt")
+	_swing_cooldown = SWING_COOLDOWN
+	_swing_time = SWING_TIME
+	var hits := 0
+	var reach := Vector2(facing * (6 + SWING_RANGE.x / 2.0), -SWING_RANGE.y / 2.0)
+	for target in _query(reach, SWING_RANGE, MASK_ENEMY | MASK_ENEMY_SHOT, true):
+		if not target.has_method("hurt"):
+			continue
+		target.call("hurt", 1, global_position)
+		if target.has_method("stun"):
+			target.call("stun", SWING_STUN)
+		hits += 1
+		# POW over the impact: between the stick tip and the target's middle.
+		var t := target as Node2D
+		var tip := global_position + Vector2(facing * 22.0, -12.0)
+		var spot := t.global_position + Vector2(0, -8) if t else tip
+		Pow.spawn(tip.lerp(spot, 0.5) + Vector2(0, -6))
+	if hits > 0:
+		Fx.shake(1.5, 0.08)
+	Sfx.play("stick_hit" if hits > 0 else "stick")
 
 func _throw_lasso() -> void:
 	if _lasso_cooldown > 0.0 or is_dashing():
@@ -344,7 +361,7 @@ func _update_lasso(delta: float) -> void:
 					nearest = target
 		if nearest:
 			nearest.call("hurt", 1, global_position)
-			Sfx.play("headbutt_hit")
+			Sfx.play("thunk")
 			_lasso_out = false
 		for c in get_tree().get_nodes_in_group("collectible"):
 			var n := c as Node2D
@@ -412,7 +429,7 @@ func stomp_bounce() -> void:
 	velocity.y = STOMP_BOUNCE
 	squash = JUMP_STRETCH
 	Fx.shake(2.5, 0.14)
-	Sfx.play("headbutt_hit")
+	Sfx.play("thunk")
 	_flutters = max_flutters # reward: stomping refreshes the flutter
 
 func _on_collected(kind: String, _id: String) -> void:
@@ -513,7 +530,7 @@ func _update_animation() -> void:
 		anim = anim_override
 	elif _hurt_lock > 0.0:
 		anim = "hurt"
-	elif _peck_time > 0.0:
+	elif _swing_time > 0.0:
 		anim = "attack"
 	elif lasso_windup > 0.0 or lasso_reach > 0.0:
 		anim = "lasso"

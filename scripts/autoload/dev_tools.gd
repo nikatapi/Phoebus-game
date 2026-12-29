@@ -187,12 +187,13 @@ func _selftest() -> void:
 				p.global_position = Vector2(enemy.global_position.x - 22.0, spot.y)
 				p.set("facing", 1)
 				await _physics_frames(1)
-			p.call("_peck")
+			p.call("_swing")
 			await _physics_frames(2)
-			await get_tree().create_timer(0.32).timeout # peck cooldown
-		_check(not is_instance_valid(enemy) or bool(enemy.get("_dead")), "head-butt kills %s" % e[0])
+			await get_tree().create_timer(0.32).timeout # swing cooldown
+		_check(not is_instance_valid(enemy) or bool(enemy.get("_dead")), "the drumstick beats a %s" % e[0])
 		_check(not get_tree().get_nodes_in_group("fx_confetti").is_empty(), "a defeated %s bursts into confetti" % e[0])
-		_check(_sfx_is("headbutt_hit"), "head-butt on a %s thunks" % e[0])
+		_check(_sfx_is("stick_hit"), "a drumstick hit on a %s cracks" % e[0])
+		_check(not get_tree().get_nodes_in_group("pow").is_empty(), "a drumstick hit on a %s pops a POW!" % e[0])
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 		await _physics_frames(2)
@@ -232,7 +233,7 @@ func _selftest() -> void:
 	await _press("lasso")
 	await _physics_frames(40)
 	_check(GameState.has_item("cd", "selftest_lasso_cd"), "lasso reels in a CD")
-	# Jump and a head-butt at thin air.
+	# Jump and a drumstick swing at thin air.
 	p.global_position = spot + Vector2(0, -1)
 	p.velocity = Vector2.ZERO
 	await _physics_frames(8)
@@ -240,8 +241,8 @@ func _selftest() -> void:
 	_check(_sfx_is("jump"), "jumping plays the jump sound")
 	await _physics_frames(30)
 	await get_tree().create_timer(0.35).timeout
-	p.call("_peck")
-	_check(_sfx_is("headbutt"), "a head-butt that misses whooshes")
+	p.call("_swing")
+	_check(_sfx_is("stick"), "a drumstick swing that misses swishes")
 	await _selftest_jump()
 	await _selftest_hub()
 	await _selftest_level_clear()

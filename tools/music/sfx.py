@@ -2,7 +2,8 @@
 Run: python3 tools/music/sfx.py    -> assets/sfx/<name>.wav (mono 32 kHz, 16-bit)
 
 jump, flutter            Feebus leaving the ground, and his mid-air wing flap
-headbutt, headbutt_hit   the swing (whoosh) and the thunk when it connects
+stick, stick_hit         the drumstick swing (a quick swish) and the rim-shot crack when it connects
+thunk                    the thunk of a stomp or a lasso hit
 lasso                    rope whirring out and cracking at full reach
 plane_whistle, plane_crash   the Concert Stage's falling planes
 drum_solo, cheer         the stage finale: a 3-bar solo ending on a crash, the crowd
@@ -58,13 +59,21 @@ def flutter():
     chirp = 0.35 * sweep_square(520, 780, 0.12, duty=0.5) * np.exp(-t / 0.05)
     return seq([flap(), flap(), chirp], 0.06)
 
-def headbutt():
-    # whoosh: band-limited noise swelling then falling
-    n = int(0.14 * SR)
-    noise = highpass(lowpass(RNG.uniform(-1, 1, n), 0.25), 0.6)
-    return noise * np.sin(np.linspace(0, np.pi, n)) ** 1.5 * 2.5
+def stick():
+    # swish: short, bright band of noise swelling then cut
+    n = int(0.09 * SR)
+    noise = highpass(lowpass(RNG.uniform(-1, 1, n), 0.5), 0.75)
+    return noise * np.sin(np.linspace(0, np.pi, n)) ** 1.2 * 2.5
 
-def headbutt_hit():
+def stick_hit():
+    # rim shot: a woody crack (two high partials) over a snare-like snap
+    t = t_axis(0.16)
+    wood = (np.sin(2 * np.pi * 1180 * t) + 0.6 * np.sin(2 * np.pi * 1730 * t)) * np.exp(-t / 0.018)
+    snap = highpass(RNG.uniform(-1, 1, len(t)), 0.45) * np.exp(-t / 0.035)
+    body = np.sin(2 * np.pi * 210 * t) * np.exp(-t / 0.05) * 0.6
+    return wood + 0.8 * snap + body
+
+def thunk():
     t = t_axis(0.18)
     f = 55 + 140 * np.exp(-t / 0.025)
     thunk = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.06)
@@ -253,7 +262,7 @@ def level_clear():
 # name: (generator, loudness). Frequent sounds sit lower so they never tire.
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
-    "headbutt": (headbutt, 0.40), "headbutt_hit": (headbutt_hit, 0.70), "lasso": (lasso, 0.45),
+    "stick": (stick, 0.38), "stick_hit": (stick_hit, 0.70), "thunk": (thunk, 0.70), "lasso": (lasso, 0.45),
     "plane_whistle": (plane_whistle, 0.30), "plane_crash": (plane_crash, 0.70),
     "drum_solo": (drum_solo, 0.85), "cheer": (cheer, 0.55),
     "drum_kick": (drum_kick, 0.75), "drum_snare": (drum_snare, 0.6), "drum_cymbal": (drum_cymbal, 0.4),

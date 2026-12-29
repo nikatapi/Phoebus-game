@@ -47,7 +47,7 @@ const ACTIONS := [
 	["move_right", "Move right"],
 	["move_down", "Down"],
 	["jump", "Jump / flutter / glide"],
-	["attack", "Head-butt / use"],
+	["attack", "Drumstick / use"],
 	["lasso", "Lasso"],
 	["power", "Zodiac power"],
 	["swap_power", "Swap power"],

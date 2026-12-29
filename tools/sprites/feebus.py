@@ -251,7 +251,10 @@ ANIMS = [  # name, frames, fps, loop  (row order = sheet row order)
     ("jump", [frame("tuck", wing="up", body_dy=-1)], 1, False),
     ("fall", [frame("dangle", wing="fold", wing_dy=-1)], 1, False),
     ("glide", [frame("tuck", wing="glide"), frame("tuck", wing="glide", wing_dy=1)], 6, True),
-    ("attack", [frame(head_dx=2, lean=1, flash=True), frame(head_dx=1)], 14, False),
+    # Drumstick: wind-up (stick raised back over the shoulder), then the
+    # strike (stick snapped forward at chest height, bright tip). Built
+    # after the drumstick helper below.
+    ("attack", None, 14, False),
     ("hurt", [frame("dangle", head=HEAD_HURT, head_dx=-2, wing="up")], 1, False),
     # Lasso: wing raised to swing the loop overhead, then the throw.
     ("lasso", [frame(wing="up", head_dy=0), frame(wing="up", wing_dy=1, lean=1)], 10, True),
@@ -305,6 +308,19 @@ def drum_frame(k):
     else:
         _stick(f, BODY_X + ox + 16, by + 8, 1, 0.5, 9)
     return f
+
+def swing_frames():
+    windup = frame(wing="up", lean=-1, head_dx=-1)
+    _stick(windup, BODY_X + 2, BODY_Y - 6, -0.6, -1, 7)
+    _stick(windup, BODY_X + 3, BODY_Y - 6, -0.6, -1, 7)    # two pixels thick
+    strike = frame(lean=1, head_dx=1)
+    _stick(strike, BODY_X + 16, BODY_Y + 3, 1, -0.3, 10)
+    _stick(strike, BODY_X + 16, BODY_Y + 4, 1, -0.3, 10)
+    for x, y in ((31, 21), (30, 20), (31, 25)):   # speed glints past the tip
+        strike.px[y][x] = "W"
+    return [windup, strike]
+
+ANIMS = [(n, swing_frames() if n == "attack" else f, fps, loop) for n, f, fps, loop in ANIMS]
 
 if __name__ == "__main__":
     root = os.path.join(os.path.dirname(__file__), "..", "..")

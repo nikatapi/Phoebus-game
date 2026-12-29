@@ -22,7 +22,7 @@ const LAYOUT := [
 	["move_left", "left", "bottom_left", Vector2(58, -62), 38, "", 3],
 	["move_right", "right", "bottom_left", Vector2(150, -62), 38, "", 3],
 	["jump", "jump", "bottom_right", Vector2(-54, -62), 32, "JUMP", 2],
-	["attack", "attack", "bottom_right", Vector2(-132, -44), 26, "HEAD-BUTT", 2],
+	["attack", "attack", "bottom_right", Vector2(-132, -44), 26, "DRUMSTICK", 2],
 	["power", "star", "bottom_right", Vector2(-110, -118), 26, "POWER", 2],
 	["lasso", "lasso", "bottom_right", Vector2(-196, -88), 26, "LASSO", 2],
 	["swap_power", "swap", "bottom_right", Vector2(-40, -170), 17, "SWAP", 1],
@@ -96,7 +96,7 @@ func _make_button(action: String, icon_name: String, radius: int, text: String, 
 	add_child(btn)
 	_buttons[action] = {"btn": btn, "art": art}
 
-## While Feebus stands at a door or the console, the head-butt button
+## While Feebus stands at a door or the console, the drumstick button
 ## becomes a context button showing what it will do.
 func _on_interactable_changed(obj: Node) -> void:
 	var art: _ButtonArt = _buttons["attack"]["art"]
@@ -106,7 +106,7 @@ func _on_interactable_changed(obj: Node) -> void:
 		art.highlight = true
 	else:
 		art.icon = load(UI + "icon_attack.png")
-		art.text = "HEAD-BUTT"
+		art.text = "DRUMSTICK"
 		art.highlight = false
 	art.queue_redraw()
 

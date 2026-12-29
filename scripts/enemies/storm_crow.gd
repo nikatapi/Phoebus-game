@@ -3,7 +3,7 @@ extends Enemy
 ## Storm Crow (Bell Spires): perches in mid-air on the wind. When Feebus
 ## passes beneath, it caws (0.5 s telegraph: beak open, red eye), then dives
 ## at the spot where he stood, and flaps back to its perch. One hit; a stomp
-## or a head-butt as it pulls out of the dive is the way to beat it.
+## or a drumstick hit as it pulls out of the dive is the way to beat it.
 
 const SHEET := preload("res://assets/sprites/storm_crow.png")
 const SENSE_X := 150.0

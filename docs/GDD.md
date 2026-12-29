@@ -19,7 +19,7 @@ A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird wit
 - Earlier levels contain sign-gated secrets (cracked walls for Aries, weak floors for Taurus, hook points for Scorpio, etc.). Revisiting with the right loadout is the main replay loop.
 - **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door per world, each under a hanging banner with that world's emblem (flame on crimson for the Burning Nave, a drop over waves on deep blue for the Drowned Crypt, crossed drumsticks over stage lights on purple for the Concert Stage). A new world's door gets a new banner in `nest.py`. Every level has a door back to the Nest at its start.
 - **Chained exits:** the levels form a route in element order: the Burning Nave's far-end door leads into the Root Catacombs, the Catacombs' into the Bell Spires, the Spires' into the Drowned Crypt, the Crypt's into the Concert Stage, and the Stage's finale ends in the Nest. Each level's Nest door is barred and padlocked ("LOCKED", a rattle and a toast saying where the way in is) until Feebus has reached that level through the chain; the next Nest visit announces "SHORTCUT OPEN". The Nave's door is always open. Saves from before the chain count a level as reached if anything was collected there. Saves from the three-level chain keep the Crypt and Stage open.
-- **Interacting** uses no extra button. Standing at a door or the console shows a prompt bubble, and the head-butt button turns into a context button ("PLAY", "ENTER") with a pulsing ring. Keys and pads use the attack button the same way.
+- **Interacting** uses no extra button. Standing at a door or the console shows a prompt bubble, and the drumstick button turns into a context button ("PLAY", "ENTER") with a pulsing ring. Keys and pads use the attack button the same way.
 
 ## 4. Character
 
@@ -35,8 +35,8 @@ Base moveset (no signs needed):
 | Jump | Variable height (release early to cut) |
 | Flutter | One mid-air jump. Birds can fly, so this is capped on purpose |
 | Glide | Hold jump while falling: slow descent |
-| Head-butt | Short melee in front; also knocks embers out of the air |
-| Lasso | A cowboy throw: the loop spins over Feebus's head for 0.12 s (wing raised), then the rope arcs out from behind him to an open hoop, which pulls shut as it reels back. Reaches about three body lengths, stopped by walls. Lassoes the nearest enemy or ember (1 damage) and reels in any collectible it passes. Slower than the head-butt (0.55 s cooldown): reach for safety, the head-butt for speed |
+| Drumstick | Quick close-range swing in front (0.2 s cooldown): 1 damage, stuns the enemy for 0.3 s so swings chain, knocks embers out of the air. Each hit pops a cartoon "POW!" burst over the impact and gives a small camera shake. Replaced the head-butt (owner direction) |
+| Lasso | A cowboy throw: the loop spins over Feebus's head for 0.12 s (wing raised), then the rope arcs out from behind him to an open hoop, which pulls shut as it reels back. Reaches about three body lengths, stopped by walls. Lassoes the nearest enemy or ember (1 damage) and reels in any collectible it passes. Slower than the drumstick (0.55 s cooldown): reach for safety, the head-butt for speed |
 | Stomp | Land on an enemy to hurt it; bounces and refreshes the flutter |
 
 Forgiveness: 0.12s coyote time, 0.15s jump buffer.
@@ -113,7 +113,7 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 |---|---|---|
 | Left / Right (left thumb, slide between) | Left stick / D-pad | A D / arrows |
 | Jump (largest button) | A | Space / Z |
-| Head-butt | X | X |
+| Drumstick | X | X |
 | Lasso | RB | F |
 | Power | B | C |
 | Swap power (small) | Y / LB | V |
@@ -123,7 +123,7 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 
 Touch hit areas are 25% larger than the drawn buttons. The movement pair is the largest (76 px medallions with big arrows): the thumb rests there all game. Their touch areas are tall rectangles (92 x 140 px) that meet in the middle, so a thumb that drifts between, above or below the medallions still steers, and sliding across switches direction.
 
-**Hints follow the device.** The game tracks whether the player last used touch, keys or a pad. The on-screen buttons show only while touch is in use; keyboard and pad players get a key legend along the bottom of the screen instead (a key cap and a label per control: Move, Jump, Head-butt, Lasso, then Power and Swap once they exist). It shows for 8 s when a room loads and whenever the device changes, and the help key pins or hides it; when hidden a faint "H Controls" reminder stays. Door and console prompts carry the use key's cap ("X ENTER: BURNING NAVE"), the zodiac toast names the power key, and microgames say "PRESS SPACE TO START" and how to steer.
+**Hints follow the device.** The game tracks whether the player last used touch, keys or a pad. The on-screen buttons show only while touch is in use; keyboard and pad players get a key legend along the bottom of the screen instead (a key cap and a label per control: Move, Jump, Drumstick, Lasso, then Power and Swap once they exist). It shows for 8 s when a room loads and whenever the device changes, and the help key pins or hides it; when hidden a faint "H Controls" reminder stays. Door and console prompts carry the use key's cap ("X ENTER: BURNING NAVE"), the zodiac toast names the power key, and microgames say "PRESS SPACE TO START" and how to steer.
 
 **Pause menu** (Nest and levels): Esc / P, the pad's Start, or a small pause medallion at the top right on touch. Pauses the game and offers Resume, Controls (not on phones), Return to the Nest (from a level, arriving at that world's door) and Title screen. Collected items are already saved, so leaving costs only the checkpoint. Microgames keep Esc / Start as "leave the cartridge".
 
@@ -154,7 +154,7 @@ The five stages play 80s synth-pop, one style each (owner direction): drum machi
 
 Loops are 27 to 50 seconds and matched for loudness. The stage mixes keep most of their energy above 120 Hz so they still carry on phone speakers.
 
-**Sound effects** are synthesized the same way (`tools/music/sfx.py`). Jump is a short rising chirp and the mid-air flutter two soft wing flaps; a head-butt whooshes, and thunks when it connects (stomps thunk too). Pickups rise in importance: a two-note chime for a CD, a quick major arpeggio for a cartridge, a run and swell for a controller, a bell chord with sparkles for a zodiac sign. Frequent sounds get a little random pitch so they never repeat identically. Moving between scenes crossfades; rooms that share a track keep playing it. The earth and air worlds add a skull bonk, a soil rumble (Root Snapper's telegraph), dry bone cracks (bridges), a crow's caw, a bell clang (Bell Mimic landing) and a rising wind whistle before each gust. Lava Blaster, Glass Half Full, Root Runner and Bell Bounce have no music (the last two play bell dings and bone cracks); Backbeat plays its own drumless backing track (`backbeat` in compose.py) and the player's pads (drum_kick, drum_snare, drum_cymbal).
+**Sound effects** are synthesized the same way (`tools/music/sfx.py`). Jump is a short rising chirp and the mid-air flutter two soft wing flaps; the drumstick swishes, and cracks like a rim shot when it connects; stomps and lasso hits thunk. Pickups rise in importance: a two-note chime for a CD, a quick major arpeggio for a cartridge, a run and swell for a controller, a bell chord with sparkles for a zodiac sign. Frequent sounds get a little random pitch so they never repeat identically. Moving between scenes crossfades; rooms that share a track keep playing it. The earth and air worlds add a skull bonk, a soil rumble (Root Snapper's telegraph), dry bone cracks (bridges), a crow's caw, a bell clang (Bell Mimic landing) and a rising wind whistle before each gust. Lava Blaster, Glass Half Full, Root Runner and Bell Bounce have no music (the last two play bell dings and bone cracks); Backbeat plays its own drumless backing track (`backbeat` in compose.py) and the player's pads (drum_kick, drum_snare, drum_cymbal).
 
 ## Title screen
 

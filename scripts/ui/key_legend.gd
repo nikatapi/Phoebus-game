@@ -1,7 +1,7 @@
 class_name KeyLegend
 extends Control
 ## A strip of key caps along the bottom of the screen telling keyboard and
-## gamepad players what each control does ("Space Jump  X Head-butt ...").
+## gamepad players what each control does ("Space Jump  X Drumstick ...").
 ## Shown for a few seconds when a level starts, and toggled with the help
 ## key (H / F1, pad Back). Never shown on touch, where the on-screen
 ## buttons carry their own labels. Centred on its position.
@@ -43,7 +43,7 @@ func entries() -> Array:
 	if InputSetup.device == "pad":
 		move = "Stick"
 	var out: Array = [[move, "Move"], [InputSetup.hint("jump"), "Jump"],
-		[InputSetup.hint("attack"), "Head-butt"], [InputSetup.hint("lasso"), "Lasso"]]
+		[InputSetup.hint("attack"), "Drumstick"], [InputSetup.hint("lasso"), "Lasso"]]
 	if GameState.equipped.any(func(s: String) -> bool: return s != ""):
 		out.append([InputSetup.hint("power"), "Power"])
 	if GameState.unlocked_signs.size() >= 2:
