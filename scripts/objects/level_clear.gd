@@ -6,7 +6,6 @@ extends CanvasLayer
 ## to a short fanfare. Then the exit carries on to the next scene.
 ##   await LevelClear.celebrate(player, "BELL SPIRES")
 
-const FONT_PATH := "res://assets/fonts/Jacquard12-Regular.ttf"
 const TEXT := "Rikse Lasso!"
 const DURATION := 2.6
 const POP := 0.25
@@ -25,7 +24,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	layer = 15
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_font = load(FONT_PATH)
+	_font = UiFont.head()
 	_art = _Art.new()
 	_art.owner_clear = self
 	add_child(_art)

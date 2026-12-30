@@ -136,7 +136,7 @@ Touch hit areas are 25% larger than the drawn buttons. The movement pair is the 
 
 The pause menu also holds **Music** and **Sound** volume sliders (0 to 100% in steps of 10; 0 mutes), saved to `user://settings.cfg` and applied to the Music and SFX buses at start.
 
-**Level clear.** Using a level's far-end exit plays a short celebration before the next level loads (2.6 s): Feebus stops, raises his wing and twirls the Lasso in a wide loop over his head like a cowboy, "Rikse Lasso!" pops up in gold blackletter with a ring of sparks and falling gold stars, the level's name and "CLEARED" underneath, to a whip crack and a galloping fanfare. The Concert Stage plays it after the drum solo, before returning to the Nest. Feebus can't be hurt and pause is unavailable while it plays.
+**Level clear.** Using a level's far-end exit plays a short celebration before the next level loads (2.6 s): Feebus stops, raises his wing and twirls the Lasso in a wide loop over his head like a cowboy, "Rikse Lasso!" pops up in gold Jersey 15 with a ring of sparks and falling gold stars, the level's name and "CLEARED" underneath, to a whip crack and a galloping fanfare. The Concert Stage plays it after the drum solo, before returning to the Nest. Feebus can't be hurt and pause is unavailable while it plays.
 
 **Rebinding.** The title screen has a Controls screen (not on phones) listing each action with its key and pad button. Choosing a key and pressing a new one rebinds it; taking a key another action uses swaps the two, so nothing is ever left unbound or doubled. Esc cancels. The arrow keys and IJKL stay as spare keys unless rebound to something else. Saved to `user://controls.cfg`; Reset keys restores the defaults. Pad buttons are fixed for now.
 
@@ -167,7 +167,7 @@ Loops are 27 to 50 seconds and matched for loudness. The stage mixes keep most o
 
 "Feebus Carderinius", subtitle "A tale of broken glasses and tons of retro games". Feebus stands on the left in a victory pose, a cartridge held high in his raised wing. Behind him stands a giant broken drinking glass, its rim bitten away and a star crack leaking water into a puddle, shards on the ground. Plague Motes drift across the scene at two depths. An abandoned drum kit lies on the right: a bass drum with a torn head, a knocked-over tom, a fallen cymbal, sticks on the ground. The backdrop is the Drowned Crypt's moonlit graveyard, scrolling slowly.
 
-The logo uses Jacquard (pixel blackletter, SIL Open Font License, `assets/fonts/`) in gold with a crimson shadow. Jacquard is for large text only: below 24 px, and in all capitals, it stops being readable.
+**Type** (owner direction, chosen for readability): Jersey by Sarah Cadigan-Fried (SIL Open Font License, `assets/fonts/`, licence shipped as `Jersey-OFL.txt`). The logo is Jersey 15 ("Feebus" at 4x, "Carderinius" at 3x) in gold with a dark outline and crimson shadow, the subtitle Jersey 10 at 2x. Every other piece of text (menus, buttons, HUD, toasts, key legend, microgames) is Jersey 10, set once as the default font by `UiFont.install()`. Both render unsmoothed and only at whole multiples of their pixel grid (requested sizes round to 10, 20, 30 px), so text is as crisp as the art. "Rikse Lasso!" uses Jersey 15. Replaced Jacquard, a pixel blackletter that was hard to read below 24 px.
 
 Buttons sit on the ground strip at the bottom: **Continue** and **New Game** when a save has progress (New Game asks before erasing), otherwise one **Start**. Touch, keys and pads all work; the Android back button quits.
 

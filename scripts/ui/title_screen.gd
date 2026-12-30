@@ -2,7 +2,7 @@ extends Node2D
 ## Launch screen: Feebus posing with a cartridge held high, a giant broken
 ## glass leaking water behind him, Plague Motes drifting about, and an
 ## abandoned drum kit off to the side, over the moonlit Crypt backdrop.
-## Art: tools/sprites/title.py and feebus.py. Logo font: Jacquard (OFL).
+## Art: tools/sprites/title.py and feebus.py. Fonts: Jersey 15 (logo) and Jersey 10 (OFL), see UiFont.
 ##
 ## CONTINUE (when a save has progress) goes to the Nest. NEW GAME asks
 ## before erasing a save. With no save there is a single START button.
@@ -15,7 +15,6 @@ const POSE := preload("res://assets/sprites/feebus_pose.png")
 const MOTE := preload("res://assets/sprites/mote.png")
 const EARTH := preload("res://assets/tiles/crypt/earth.png")
 const COBBLE := preload("res://assets/tiles/crypt/cobble_top.png")
-const FONT_PATH := "res://assets/fonts/Jacquard12-Regular.ttf"
 
 const ART_SCALE := 3.0        # glass, drums, Feebus; viruses use 2 or 3 for depth
 const GROUND_H := 48.0
@@ -45,10 +44,7 @@ var _leaving := false
 func _ready() -> void:
 	Music.play("title")
 	RenderingServer.set_default_clear_color(Color("0a1440"))
-	_font = load(FONT_PATH)
-	_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	_font.hinting = TextServer.HINTING_NONE
-	_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	_font = UiFont.body()
 
 	var bd := GothicBackdrop.new()
 	bd.folder = "res://assets/backdrop/crypt/"

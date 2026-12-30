@@ -26,6 +26,7 @@ var shortcuts_seen: Array[String] = []
 var entry := ""
 
 func _ready() -> void:
+	UiFont.install() # Jersey 10 for every bit of text in the game
 	load_game()
 
 ## True once the player has anything worth continuing.

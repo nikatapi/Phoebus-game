@@ -7,7 +7,6 @@ extends CanvasLayer
 ## (in a level: back at that world's door) and Title screen. Progress is
 ## saved as it is collected, so leaving loses only the checkpoint.
 
-const FONT_PATH := "res://assets/fonts/Jacquard12-Regular.ttf"
 const TITLE := "res://scenes/title.tscn"
 const NEST := "res://scenes/levels/nest.tscn"
 const GOLD := Color("c9a227")
@@ -27,7 +26,7 @@ func _ready() -> void:
 	add_to_group("pause_menu")
 	layer = 25
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_font = load(FONT_PATH)
+	_font = UiFont.body()
 	_root = Control.new()
 	_root.visible = false
 	add_child(_root)
