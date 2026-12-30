@@ -23,6 +23,10 @@ const KEYS := {
 	"lasso": [KEY_F, KEY_I],
 	"power": [KEY_C, KEY_K],
 	"swap_power": [KEY_V, KEY_L],
+	"power_1": [KEY_1], # pick a power directly, in swap order
+	"power_2": [KEY_2],
+	"power_3": [KEY_3],
+	"power_4": [KEY_4],
 	"help": [KEY_H, KEY_F1],
 	"pause": [KEY_ESCAPE, KEY_P],
 }

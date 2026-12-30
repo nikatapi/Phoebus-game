@@ -17,6 +17,7 @@ var _top_left: _TopLeft
 var _counter: _Counter
 var _toast: _Toast
 var _keys: KeyLegend
+var _strip: _PowerStrip
 
 func _ready() -> void:
 	layer = 5
@@ -30,12 +31,15 @@ func _ready() -> void:
 	add_child(_toast)
 	_keys = KeyLegend.new()
 	add_child(_keys)
+	_strip = _PowerStrip.new()
+	add_child(_strip)
 	add_child(PauseMenu.new())
 	_layout()
 	get_viewport().size_changed.connect(_layout)
 
 	GameState.collected.connect(_on_collected)
 	GameState.loadout_changed.connect(_refresh)
+	GameState.loadout_changed.connect(func() -> void: _strip.flash())
 	_player = get_tree().get_first_node_in_group("player") as Player
 	if _player:
 		_player.health_changed.connect(func(h, m): _top_left.set_health(h, m))
@@ -48,6 +52,7 @@ func _layout() -> void:
 	_top_left.position = safe.position
 	_counter.position = Vector2(safe.end.x - 160, safe.position.y + 8)
 	_toast.position = Vector2(round(safe.get_center().x), safe.position.y + 58)
+	_strip.position = safe.position + Vector2(6, 54)
 	_keys.position = Vector2(round(safe.get_center().x), safe.end.y - 14)
 
 func toast(title: String, line: String) -> void:
@@ -76,11 +81,10 @@ func _process(_delta: float) -> void:
 		_top_left.set_power(_player.power_ready_ratio())
 
 func _refresh() -> void:
-	var slots := PackedStringArray()
-	for i in GameState.LOADOUT_SLOTS:
-		var n := Zodiac.display_name(GameState.equipped[i])
-		slots.append("[%s]" % n if i == GameState.active_slot else n)
-	_top_left.sign_text = "  ".join(slots)
+	var list := GameState.powers()
+	var active := GameState.active_sign()
+	_top_left.sign_text = "" if active == "" else (Zodiac.display_name(active)
+		+ ("  %d/%d" % [list.find(active) + 1, list.size()] if list.size() > 1 else ""))
 	_top_left.queue_redraw()
 	_counter.counts = [GameState.cartridges.size(), GameState.cds.size(), GameState.controllers.size()]
 	_counter.season = Zodiac.display_name(Zodiac.current_season())
@@ -217,3 +221,52 @@ class _Toast extends Control:
 		Hud.gilded_frame(self, r)
 		draw_string(font, Vector2(r.position.x, 13), title, HORIZONTAL_ALIGNMENT_CENTER, w, 11, GOLD)
 		draw_string(font, Vector2(r.position.x, 25), line, HORIZONTAL_ALIGNMENT_CENTER, w, 8, Color("e8dcc0"))
+
+## Shown for a moment whenever the power changes: every unlocked sign's
+## glyph in swap order, the active one in a gold frame, its power named below.
+class _PowerStrip extends Node2D:
+	const SHOW := 1.6
+	const CELL := 19
+	var _t := 0.0
+	var _icons := {}
+
+	func flash() -> void:
+		if GameState.powers().size() == 0:
+			return
+		_t = SHOW
+		queue_redraw()
+
+	func is_showing() -> bool:
+		return _t > 0.0
+
+	func _process(delta: float) -> void:
+		if _t > 0.0:
+			_t -= delta
+			modulate.a = clampf(_t / 0.3, 0.0, 1.0)
+			queue_redraw()
+
+	func _icon(id: String) -> Texture2D:
+		if not _icons.has(id):
+			var path := "res://assets/ui/icon_%s.png" % id
+			_icons[id] = load(path) if ResourceLoader.exists(path) else load("res://assets/ui/icon_star.png")
+		return _icons[id]
+
+	func _draw() -> void:
+		if _t <= 0.0:
+			return
+		var list := GameState.powers()
+		var active := GameState.active_sign()
+		var font := ThemeDB.fallback_font
+		var label := String(Zodiac.SIGNS[active]["power"]).to_upper() if active != "" else ""
+		var w := maxf(list.size() * CELL + 2, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 6)
+		Hud.gilded_frame(self, Rect2(0, 0, w, CELL + 12))
+		for i in list.size():
+			var cell := Rect2(2 + i * CELL, 2, CELL - 2, CELL - 2)
+			var on := list[i] == active
+			if on:
+				draw_rect(cell, Color("3a2a10"))
+				draw_rect(cell, GOLD, false, 1.0)
+			var tex := _icon(list[i])
+			draw_texture(tex, (cell.get_center() - tex.get_size() / 2.0).round(),
+				Color.WHITE if on else Color(1, 1, 1, 0.35))
+		draw_string(font, Vector2(3, CELL + 9), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffe08a"))

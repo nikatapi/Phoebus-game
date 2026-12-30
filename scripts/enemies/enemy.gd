@@ -1,7 +1,7 @@
 class_name Enemy
 extends CharacterBody2D
 ## Base enemy: hit points, contact damage, stomp detection, hit flash,
-## stun (for Leo's Roar later). Subclasses implement _behave(delta).
+## stun, freeze (Aquarius Frost Pour). Subclasses implement _behave(delta).
 ##
 ## Physics layers: enemies sit on layer 3 (value 4) and collide only with
 ## the world, so Feebus passes through them; contact is detected by an
@@ -19,7 +19,12 @@ var hp := 1
 var facing := -1
 var _flash := 0.0
 var _stun := 0.0
+var _frozen := 0.0
 var _dead := false
+## Floating enemies (motes, crows, buried roots) stay put while stunned
+## instead of dropping.
+var hovers := false
+const ICE := Color(0.6, 0.85, 1.3)
 var _hurtbox: Area2D
 var _sprite: AnimatedSprite2D
 
@@ -59,12 +64,18 @@ func _physics_process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash -= delta
 		if _flash <= 0.0:
+			modulate = ICE if _frozen > 0.0 else Color.WHITE
+	if _frozen > 0.0:
+		_frozen -= delta
+		if _frozen <= 0.0 and _flash <= 0.0:
 			modulate = Color.WHITE
 	if _sprite:
 		_sprite.flip_h = facing < 0
 	if _stun > 0.0:
 		_stun -= delta
 		velocity.x = 0.0
+		if hovers:
+			velocity.y = 0.0
 		_apply_gravity(delta)
 		move_and_slide()
 	else:
@@ -88,7 +99,7 @@ func _check_contact() -> void:
 		elif p.velocity.y > 0.0 and p.global_position.y <= global_position.y - body_size.y + STOMP_MARGIN:
 			p.stomp_bounce()
 			hurt(1, p.global_position)
-		else:
+		elif _frozen <= 0.0: # a frozen enemy is harmless to touch
 			p.take_damage(contact_damage, global_position)
 
 func hurt(amount: int, _from: Vector2) -> void:
@@ -107,6 +118,16 @@ func hurt(amount: int, _from: Vector2) -> void:
 
 func stun(seconds: float) -> void:
 	_stun = maxf(_stun, seconds)
+
+## Frozen solid by Frost Pour: stunned, icy blue and harmless to touch.
+func freeze(seconds: float) -> void:
+	stun(seconds)
+	_frozen = maxf(_frozen, seconds)
+	if _flash <= 0.0:
+		modulate = ICE
+
+func is_frozen() -> bool:
+	return _frozen > 0.0
 
 func _die() -> void:
 	_dead = true

@@ -38,6 +38,7 @@ var door_art := "" # res:// path to this level's own door picture; "" = the goth
 	["cd", "cd_nave_03", Vector2(600, -95)],
 	["cd", "cd_nave_04", Vector2(820, -40)],
 	["controller", "pad_nave_01", Vector2(740, -160)],
+	["controller", "pad_nave_02", Vector2(332, -14)], # in the vault: Taurus's Ground Pound
 	["cartridge", "cart_lava_blaster", Vector2(1250, -30)],
 	["cd", "cd_nave_05", Vector2(1520, -20)],
 	["cd", "cd_nave_06", Vector2(1700, -40)],
@@ -61,6 +62,13 @@ var door_art := "" # res:// path to this level's own door picture; "" = the goth
 
 ## Breakable walls: top-left positions.
 @export var cracked_walls: Array[Vector2] = [Vector2(1100, -48)]
+
+## Ground Pound vaults: ground x of the left edge. Each is two brick
+## pillars under a cracked slab lid, 64 wide and 52 high, with room for a
+## pickup inside (put it at x + 32, y -14). Only Taurus's Ground Pound opens it.
+@export var vaults: Array[float] = [300.0]
+const VAULT_W := 64.0
+const VAULT_H := 52.0
 
 ## Doors: [tag, ground position, target scene, target door tag, prompt].
 ## The far-end door leads on to the next level (target tag "" = its start);
@@ -98,6 +106,14 @@ func _ready() -> void:
 			x1 = maxf(x1, r.end.x)
 		water.span = Vector2(x0 - 400.0, x1 + 400.0)
 		add_child(water)
+	for x in vaults:
+		_add_platform(Rect2(x, -(VAULT_H - 12.0), 16, VAULT_H - 12.0))
+		_add_platform(Rect2(x + VAULT_W - 16.0, -(VAULT_H - 12.0), 16, VAULT_H - 12.0))
+		var lid := CrackedFloor.new()
+		lid.art = _slab
+		lid.size = Vector2(VAULT_W, 12)
+		lid.position = Vector2(x, -VAULT_H)
+		add_child(lid)
 	for r in platforms:
 		_add_platform(r)
 	for w in cracked_walls:

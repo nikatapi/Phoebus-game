@@ -44,10 +44,13 @@ func entries() -> Array:
 		move = "Stick"
 	var out: Array = [[move, "Move"], [InputSetup.hint("jump"), "Jump"],
 		[InputSetup.hint("attack"), "Drumstick"], [InputSetup.hint("lasso"), "Lasso"]]
-	if GameState.equipped.any(func(s: String) -> bool: return s != ""):
+	if GameState.active_sign() != "":
 		out.append([InputSetup.hint("power"), "Power"])
-	if GameState.unlocked_signs.size() >= 2:
+	var n := GameState.powers().size()
+	if n >= 2:
 		out.append([InputSetup.hint("swap_power"), "Swap"])
+		if InputSetup.device == "keys":
+			out.append(["1-%d" % mini(n, 4), "Pick"])
 	out.append([InputSetup.hint("pause"), "Pause"])
 	out.append([InputSetup.hint("help"), "Hide" if _pinned else "Controls"])
 	return out

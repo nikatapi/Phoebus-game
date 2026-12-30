@@ -21,9 +21,27 @@ const JUMP_CUT := 0.45
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.15
 
+## Zodiac powers (one button; swap cycles through the unlocked ones).
+## Aries, Ram Dash: burst forward, smash cracked walls.
 const DASH_SPEED := 380.0
 const DASH_TIME := 0.16
 const DASH_COOLDOWN := 0.45
+## Taurus, Ground Pound: in the air, slam straight down, breaking cracked
+## floors on the way; the landing shockwave hurts and stuns what's near.
+## On the ground the shockwave goes off where he stands.
+const POUND_SPEED := 520.0
+const POUND_COOLDOWN := 0.6
+const POUND_WAVE := Vector2(96, 24)
+const POUND_STUN := 1.0
+## Aquarius, Frost Pour: throw icy water ahead in an arc. It freezes into
+## an ice slab on water, and freezes enemies solid for a moment.
+const FROST_VELOCITY := Vector2(170, -60)
+const FROST_COOLDOWN := 0.6
+## Cancer, Shell Guard: a shell that blocks the next hit and bounces
+## fireballs back at whoever threw them.
+const SHELL_TIME := 1.2
+const SHELL_COOLDOWN := 2.5
+const SHELL_REACH := 30.0
 
 const KILL_Y := 600.0
 
@@ -95,7 +113,10 @@ var _buffer := 0.0
 var _flutters := 0
 var _gliding := false
 var _dash_time := 0.0
-var _dash_cooldown := 0.0
+var _power_cooldown := 0.0
+var _power_cooldown_max := 1.0
+var _pounding := false
+var shell := 0.0             # seconds of Shell Guard left (drawn by _ShellFx)
 
 var hearts := BASE_HEARTS
 var _invuln := 0.0
@@ -137,7 +158,10 @@ func _process(delta: float) -> void:
 		modulate.a = 1.0
 
 func _physics_process(delta: float) -> void:
-	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
+	_power_cooldown = maxf(_power_cooldown - delta, 0.0)
+	if shell > 0.0:
+		shell -= delta
+		_reflect_shots()
 	_swing_cooldown = maxf(_swing_cooldown - delta, 0.0)
 	_lasso_cooldown = maxf(_lasso_cooldown - delta, 0.0)
 	_update_lasso(delta)
@@ -154,6 +178,9 @@ func _physics_process(delta: float) -> void:
 	if _hurt_lock <= 0.0:
 		if Input.is_action_just_pressed("swap_power"):
 			GameState.swap_active()
+		for i in 4:
+			if Input.is_action_just_pressed("power_%d" % (i + 1)):
+				GameState.select_power(i)
 		if Input.is_action_just_pressed("power"):
 			_use_power()
 		if Input.is_action_just_pressed("lasso"):
@@ -165,6 +192,10 @@ func _physics_process(delta: float) -> void:
 				interactable.interact(self)
 			else:
 				_swing()
+
+	if _pounding:
+		_pound_step()
+		return
 
 	if _dash_time > 0.0:
 		_dash_time -= delta
@@ -286,18 +317,88 @@ func _vertical(delta: float) -> void:
 		velocity.y = minf(velocity.y, GLIDE_FALL)
 
 func _use_power() -> void:
-	match GameState.active_sign():
+	var id := GameState.active_sign()
+	if id == "" or _power_cooldown > 0.0:
+		return
+	var boost := 1.3 if GameState.is_in_season(id) else 1.0
+	match id:
 		"aries":
-			if _dash_cooldown <= 0.0:
-				_dash_time = DASH_TIME * (1.3 if GameState.is_in_season("aries") else 1.0)
-				_dash_cooldown = DASH_COOLDOWN
-				_break_walls_ahead()
-		_:
-			pass # Other signs are implemented as their worlds are built.
+			_dash_time = DASH_TIME * boost
+			_cooldown(DASH_COOLDOWN)
+			_break_walls_ahead()
+		"taurus":
+			_cooldown(POUND_COOLDOWN)
+			if is_on_floor():
+				_pound_floor()
+				_pound_wave(boost)
+			else:
+				_pounding = true
+				_dash_time = 0.0
+				velocity = Vector2(0.0, POUND_SPEED)
+				squash = Vector2(0.78, 1.25)
+				Sfx.play("pound_dive")
+		"aquarius":
+			_cooldown(FROST_COOLDOWN)
+			var shot := FrostShot.new()
+			shot.velocity = Vector2(facing * FROST_VELOCITY.x, FROST_VELOCITY.y)
+			shot.slab_life = IceSlab.LIFE * boost
+			shot.position = global_position + Vector2(facing * 12.0, -16.0)
+			get_parent().add_child(shot)
+			Sfx.play("frost_pour")
+		"cancer":
+			_cooldown(SHELL_COOLDOWN)
+			shell = SHELL_TIME * boost
+			_reflect_shots()
+			Sfx.play("shell_up")
+
+func _cooldown(seconds: float) -> void:
+	_power_cooldown = seconds
+	_power_cooldown_max = seconds
+
+## Ground Pound fall: straight down, breaking cracked floors under him.
+func _pound_step() -> void:
+	_pound_floor()
+	velocity = Vector2(0.0, POUND_SPEED)
+	move_and_slide()
+	if is_on_floor():
+		_pounding = false
+		squash = LAND_SQUASH
+		_pound_wave(1.3 if GameState.is_in_season("taurus") else 1.0)
+	if global_position.y > KILL_Y:
+		_pounding = false
+		_fell_in_pit()
+
+func _pound_floor() -> void:
+	for body in _query(Vector2(0, 5), Vector2(22, 10), MASK_WORLD, false):
+		if body.has_method("pound"):
+			body.call("pound")
+
+func _pound_wave(boost: float) -> void:
+	var size := POUND_WAVE * Vector2(boost, 1.0)
+	for target in _query(Vector2(0, -size.y / 2.0), size, MASK_ENEMY, false):
+		if target.has_method("hurt"):
+			target.call("hurt", 1, global_position)
+		if target.has_method("stun"):
+			target.call("stun", POUND_STUN)
+	Fx.puff(global_position + Vector2(-10, 0), 4, 8.0)
+	Fx.puff(global_position + Vector2(10, 0), 4, 8.0)
+	Fx.shake(4.0, 0.18)
+	Sfx.play("pound_land")
+	var ring := PickupPop.new()
+	ring.text = ""
+	ring.color = Color("e8dcc0")
+	ring.position = global_position
+	get_parent().add_child(ring)
+
+## While the shell is up, fireballs that come close fly back.
+func _reflect_shots() -> void:
+	for shot in _query(Vector2(0, -14), Vector2(SHELL_REACH * 2.0, SHELL_REACH * 2.0), MASK_ENEMY_SHOT, true):
+		if shot.has_method("reflect"):
+			shot.call("reflect")
 
 func _break_walls_ahead() -> void:
 	for body in _query(Vector2(facing * 24, -8), Vector2(40, 16), MASK_WORLD, false):
-		if body.has_method("smash"):
+		if body.has_method("smash"): # cracked walls only; floors need the Ground Pound
 			body.call("smash")
 
 # --- Combat -----------------------------------------------------------------
@@ -404,7 +505,7 @@ func _query(offset: Vector2, size: Vector2, mask: int, areas: bool) -> Array[Obj
 func power_ready_ratio() -> float:
 	if GameState.active_sign() == "":
 		return 0.0
-	return 1.0 - clampf(_dash_cooldown / DASH_COOLDOWN, 0.0, 1.0)
+	return 1.0 - clampf(_power_cooldown / _power_cooldown_max, 0.0, 1.0)
 
 func is_dashing() -> bool:
 	return _dash_time > 0.0
@@ -412,6 +513,12 @@ func is_dashing() -> bool:
 ## Called by enemies on contact. Returns true if the hit landed.
 func take_damage(amount: int, from: Vector2) -> bool:
 	if _invuln > 0.0 or is_dashing() or hearts <= 0 or cutscene:
+		return false
+	if shell > 0.0: # Shell Guard takes the hit and is spent
+		shell = 0.0
+		_invuln = 0.4
+		Fx.puff(global_position + Vector2(0, -14), 6, 12.0)
+		Sfx.play("shell_block")
 		return false
 	hearts = maxi(hearts - amount, 0)
 	health_changed.emit(hearts, max_hearts())
@@ -426,6 +533,7 @@ func take_damage(amount: int, from: Vector2) -> bool:
 
 ## Called by enemies when Feebus lands on them.
 func stomp_bounce() -> void:
+	_pounding = false
 	velocity.y = STOMP_BOUNCE
 	squash = JUMP_STRETCH
 	Fx.shake(2.5, 0.14)
@@ -473,6 +581,7 @@ func _reset_to_checkpoint() -> void:
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	_dash_time = 0.0
+	_pounding = false
 	_hurt_lock = 0.0
 
 func respawn() -> void:
@@ -522,6 +631,9 @@ func _build_sprite() -> void:
 	_rope.z_index = -1 # behind Feebus: the rope leaves from behind his raised wing
 	_rope.player = self
 	add_child(_rope)
+	var sh := _ShellFx.new()
+	sh.player = self
+	add_child(sh)
 
 func _update_animation() -> void:
 	_sprite.flip_h = facing < 0
@@ -544,6 +656,8 @@ func _update_animation() -> void:
 		anim = "jump" if velocity.y < 0.0 else "fall"
 	if _sprite.animation != anim:
 		_sprite.play(anim)
+	if _pounding:
+		squash = Vector2(0.78, 1.25)
 	squash = squash.lerp(Vector2.ONE, clampf(SQUASH_RETURN * get_process_delta_time(), 0.0, 1.0))
 	_sprite.scale = squash
 	_sprite.speed_scale = 2.0 if is_dashing() else 1.0
@@ -627,3 +741,27 @@ class _Rope extends Node2D:
 	func _px(p: Vector2, col: Color) -> void:
 		_pts.append(p.round())
 		_cols.append(col)
+
+## Cancer's Shell Guard: a ring of pale coral shell plates around Feebus
+## while it's up, pulsing, flickering in its last moments.
+class _ShellFx extends Node2D:
+	const PLATE := Color("f4b8a8")
+	const RIM := Color("c0505a")
+	var player: Player
+
+	func _process(_delta: float) -> void:
+		visible = player.shell > 0.0
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() / 1000.0
+		if player.shell < 0.3 and fmod(t, 0.1) < 0.05:
+			return
+		var c := Vector2(0, -16)
+		var r := 19.0 + sin(t * 12.0) * 0.8
+		draw_circle(c, r, Color(PLATE, 0.12))
+		for i in 10: # plates, each a short thick arc with a dark rim
+			var a0 := TAU * i / 10.0 + t * 1.5
+			draw_arc(c, r, a0, a0 + TAU / 14.0, 4, Color(PLATE, 0.85), 3.0)
+			draw_arc(c, r + 2.0, a0, a0 + TAU / 14.0, 4, Color(RIM, 0.7), 1.0)

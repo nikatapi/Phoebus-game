@@ -1,17 +1,17 @@
 extends Node
-## Persistent progress: collections (cartridges, CDs, controllers), unlocked and equipped zodiac signs,
+## Persistent progress: collections (cartridges, CDs, controllers), unlocked zodiac signs and the active one,
 ## birth sign. Saved as JSON in user://.
 
 signal collected(kind: String, id: String)
 signal loadout_changed
 
 const SAVE_PATH := "user://save.json"
-const LOADOUT_SLOTS := 2
 
 var birth_sign := ""
 var unlocked_signs: Array[String] = []
-var equipped: Array[String] = ["", ""]
-var active_slot := 0
+## The zodiac power the power button uses ("" = none yet). Swap cycles
+## through every unlocked sign; number keys pick one directly.
+var active_power := ""
 var cartridges: Array[String] = []
 var cds: Array[String] = []
 var controllers: Array[String] = []
@@ -83,32 +83,41 @@ func collect(kind: String, id: String) -> void:
 	collected.emit(kind, id)
 	save_game()
 
-# --- Zodiac loadout ---------------------------------------------------------
+# --- Zodiac powers ------------------------------------------------------------
+
+## Unlocked signs in a fixed order (the zodiac table's), so the swap order
+## and the number keys stay the same however they were found.
+func powers() -> Array[String]:
+	var out: Array[String] = []
+	for id in Zodiac.SIGNS:
+		if id in unlocked_signs:
+			out.append(id)
+	return out
 
 func unlock_sign(id: String) -> void:
 	if id in unlocked_signs:
 		return
 	unlocked_signs.append(id)
-	# Auto-equip into the first empty slot so a new power is usable immediately.
-	for i in LOADOUT_SLOTS:
-		if equipped[i] == "":
-			equipped[i] = id
-			active_slot = i
-			break
+	active_power = id # a new power is ready to use at once
 	loadout_changed.emit()
-
-func equip(slot: int, id: String) -> void:
-	if id != "" and id not in unlocked_signs:
-		return
-	equipped[slot] = id
-	loadout_changed.emit()
-	save_game()
 
 func active_sign() -> String:
-	return equipped[active_slot]
+	return active_power
 
+## Next unlocked power, wrapping round.
 func swap_active() -> void:
-	active_slot = (active_slot + 1) % LOADOUT_SLOTS
+	var list := powers()
+	if list.size() < 2:
+		return
+	active_power = list[(list.find(active_power) + 1) % list.size()]
+	loadout_changed.emit()
+
+## Picks the power at `index` in powers() (number keys 1 to 4).
+func select_power(index: int) -> void:
+	var list := powers()
+	if index < 0 or index >= list.size() or list[index] == active_power:
+		return
+	active_power = list[index]
 	loadout_changed.emit()
 
 ## Season bonus: the real-world zodiac season boosts that sign's power.
@@ -126,7 +135,7 @@ func save_game() -> void:
 		"version": 4,
 		"birth_sign": birth_sign,
 		"unlocked_signs": unlocked_signs,
-		"equipped": equipped,
+		"active_power": active_power,
 		"cartridges": cartridges,
 		"cds": cds,
 		"controllers": controllers,
@@ -149,9 +158,14 @@ func load_game() -> void:
 		return
 	birth_sign = data.get("birth_sign", "")
 	unlocked_signs.assign(data.get("unlocked_signs", []))
-	equipped.assign(data.get("equipped", ["", ""]))
-	while equipped.size() < LOADOUT_SLOTS:
-		equipped.append("")
+	active_power = String(data.get("active_power", ""))
+	if active_power == "" and data.has("equipped"): # saves from the two-slot loadout
+		for id in data["equipped"]:
+			if String(id) != "":
+				active_power = String(id)
+				break
+	if active_power not in unlocked_signs:
+		active_power = unlocked_signs[0] if not unlocked_signs.is_empty() else ""
 	cartridges.assign(data.get("cartridges", []))
 	cds.assign(data.get("cds", []))
 	controllers.assign(data.get("controllers", []))
@@ -178,8 +192,7 @@ func load_game() -> void:
 func reset_progress() -> void:
 	birth_sign = ""
 	unlocked_signs.clear()
-	equipped.assign(["", ""])
-	active_slot = 0
+	active_power = ""
 	cartridges.clear()
 	cds.clear()
 	controllers.clear()

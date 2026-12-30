@@ -7,7 +7,7 @@ extends Node
 ##   --act-wait=3            seconds between the --act and its shot (default 1.6)
 ##   --swing                 the --act shot swings the drumstick at the nearest enemy
 ##   godot --headless ++ --selftest   prints SELFTEST PASS/FAIL lines, exit 1 on failure Does nothing unless user args ask:
-##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,leo]
+##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,taurus]
 ## Teleports Feebus to each x, waits for the camera and animations to settle,
 ## saves shot_<i>.png, then quits.
 
@@ -49,7 +49,7 @@ func _ready() -> void:
 			_controls = true
 		elif a == "--pause": # open the pause menu before the shots
 			_pause = true
-		elif a.begins_with("--unlock="): # preview UI states, e.g. --unlock=aries,leo
+		elif a.begins_with("--unlock="): # preview UI states, e.g. --unlock=aries,taurus
 			for id in a.substr(9).split(","):
 				GameState.unlock_sign(id)
 	if "--selftest" in OS.get_cmdline_user_args():
@@ -258,12 +258,121 @@ func _selftest() -> void:
 	p.call("_swing")
 	_check(_sfx_is("stick"), "a drumstick swing that misses swishes")
 	await _selftest_jump()
+	await _selftest_powers()
 	await _selftest_hub()
 	await _selftest_level_clear()
 	await _selftest_pause()
 	GameState.reset_progress() # leave a clean save for the screenshot runs
 	print("SELFTEST DONE fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+## Zodiac powers: swap order and number keys, Ground Pound, Frost Pour,
+## Shell Guard.
+func _selftest_powers() -> void:
+	GameState.reset_progress()
+	await _change_scene(NAVE)
+	var level := get_tree().current_scene
+	var p: Node2D = get_tree().get_first_node_in_group("player")
+	p.set("_invuln", 1000.0)
+	for id in ["cancer", "aries", "aquarius", "taurus"]:
+		GameState.unlock_sign(id)
+	_check(",".join(GameState.powers()) == "aries,taurus,aquarius,cancer", "powers list in zodiac order (got %s)" % [GameState.powers()])
+	_check(GameState.active_sign() == "taurus", "a newly found power becomes the active one")
+	var order: Array[String] = []
+	for i in 4:
+		await _press("swap_power")
+		order.append(GameState.active_sign())
+	_check(",".join(order) == "aquarius,cancer,aries,taurus", "swap cycles through every power and wraps (got %s)" % [order])
+	var strip = level.get_node("HUD").get("_strip")
+	_check(strip != null and bool(strip.call("is_showing")), "swapping shows the power strip")
+	_check(_triggers(KEY_3, "power_3"), "key 3 picks the third power")
+	await _press("power_3")
+	_check(GameState.active_sign() == "aquarius", "the number keys pick a power directly")
+	# Ground Pound: from the air onto the Nave vault's cracked lid.
+	GameState.select_power(1)
+	_check(GameState.active_sign() == "taurus", "select_power picks Taurus")
+	_check(get_tree().get_nodes_in_group("cracked_floor").size() == 1, "the Nave has a sealed vault")
+	p.global_position = Vector2(332, -120)
+	p.velocity = Vector2.ZERO
+	await _physics_frames(2)
+	await _press("power")
+	_check(bool(p.get("_pounding")), "Ground Pound in the air dives straight down")
+	await _physics_frames(30)
+	_check(get_tree().get_nodes_in_group("cracked_floor").is_empty(), "Ground Pound breaks the vault's cracked lid")
+	_check(p.global_position.y > -20.0, "Feebus drops into the vault (y %.0f)" % p.global_position.y)
+	_check(GameState.has_item("controller", "pad_nave_02"), "the vault's controller is collected")
+	# Shockwave on the ground: hurts and stuns a salamander beside him.
+	var spot := Vector2(-150, 0)
+	p.global_position = spot + Vector2(0, -1)
+	p.velocity = Vector2.ZERO
+	await get_tree().create_timer(0.7).timeout # past the cooldown
+	var sal: Node2D = (load("res://scripts/enemies/charger.gd") as GDScript).new()
+	level.add_child(sal)
+	sal.global_position = spot + Vector2(30, 0)
+	await _physics_frames(3)
+	await _press("power")
+	_check(_sfx_is("pound_land"), "Ground Pound on the ground booms")
+	_check(int(sal.get("hp")) < 2 and float(sal.get("_stun")) > 0.0, "the shockwave hurts and stuns a nearby salamander")
+	sal.queue_free()
+	# Frost Pour: ice on the Crypt's water, and a frozen enemy.
+	await _change_scene(CRYPT)
+	level = get_tree().current_scene
+	p = get_tree().get_first_node_in_group("player")
+	p.set("_invuln", 1000.0)
+	GameState.select_power(2)
+	_check(GameState.active_sign() == "aquarius", "select_power picks Aquarius")
+	p.global_position = Vector2(-190, -1)
+	p.velocity = Vector2.ZERO
+	p.set("facing", -1)
+	await _physics_frames(6)
+	await _press("power")
+	await _physics_frames(40)
+	var slabs := get_tree().get_nodes_in_group("ice_slab")
+	_check(not slabs.is_empty(), "Frost Pour freezes the water into an ice slab")
+	if not slabs.is_empty():
+		var slab := slabs[0] as Node2D
+		_check(slab.position.x < -200.0 and absf(slab.position.y - 22.0) < 3.0, "the slab sits on the water ahead (at %s)" % [slab.position])
+		p.global_position = slab.position + Vector2(0, -2)
+		p.velocity = Vector2.ZERO
+		await _physics_frames(10)
+		_check(p.is_on_floor() and p.global_position.y < 24.0, "Feebus can stand on the ice")
+	p.global_position = Vector2(40, -1)
+	p.velocity = Vector2.ZERO
+	p.set("facing", 1)
+	await get_tree().create_timer(0.7).timeout # past the cooldown
+	var glass: Node2D = (load("res://scripts/enemies/walker.gd") as GDScript).new()
+	level.add_child(glass)
+	glass.global_position = Vector2(105, 0)
+	await _physics_frames(2)
+	await _press("power")
+	await _physics_frames(30)
+	_check(is_instance_valid(glass) and bool(glass.call("is_frozen")), "Frost Pour freezes an enemy solid")
+	if is_instance_valid(glass):
+		glass.queue_free()
+	# Shell Guard: blocks one hit, bounces a fireball back.
+	GameState.select_power(3)
+	p.global_position = Vector2(40, -1)
+	p.set("_invuln", 0.0)
+	await get_tree().create_timer(0.7).timeout
+	await _press("power")
+	_check(float(p.get("shell")) > 0.0, "Shell Guard raises the shell")
+	var h := int(p.get("hearts"))
+	var took := bool(p.call("take_damage", 1, p.global_position + Vector2(10, 0)))
+	_check(not took and int(p.get("hearts")) == h, "the shell blocks a hit")
+	_check(float(p.get("shell")) <= 0.0 and _sfx_is("shell_block"), "the shell is spent on the hit, with a clack")
+	p.set("_invuln", 1000.0)
+	await get_tree().create_timer(2.6).timeout
+	await _press("power")
+	var fb: Area2D = (load("res://scripts/enemies/projectile.gd") as GDScript).new()
+	fb.set("velocity", Vector2(-120, 0))
+	level.add_child(fb)
+	fb.global_position = p.global_position + Vector2(40, -14)
+	await _physics_frames(12)
+	_check(is_instance_valid(fb) and bool(fb.get("reflected")) and (fb.get("velocity") as Vector2).x > 0.0,
+		"the shell bounces a fireball back")
+	if is_instance_valid(fb):
+		fb.queue_free()
+	GameState.reset_progress()
 
 const NEST := "res://scenes/levels/nest.tscn"
 const NAVE := "res://scenes/levels/test_level.tscn"

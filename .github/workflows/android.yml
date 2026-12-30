@@ -127,7 +127,7 @@ jobs:
           command -v xvfb-run || sudo apt-get install -y xvfb > /dev/null
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
-            ++ --scene=res://scenes/levels/test_level.tscn --shots=0,620,1000,1600 --shot-dir=$PWD/shots --unlock=aries,leo 2>&1 | grep -E "DevTools|ERROR" || true
+            ++ --scene=res://scenes/levels/test_level.tscn --shots=0,620,1000,1600 --shot-dir=$PWD/shots --unlock=aries,taurus 2>&1 | grep -E "DevTools|ERROR" || true
           # The Nest: room, standing at the console (context button), cartridge menu.
           timeout 90 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \
@@ -195,7 +195,7 @@ jobs:
           for res in 1600x720 1024x768; do
             timeout 60 xvfb-run -a -s "-screen 0 1600x900x24" ~/godot/godot \
               --rendering-driver opengl3 --rendering-method gl_compatibility --resolution $res \
-              ++ --scene=res://scenes/levels/test_level.tscn --shots=1000 --shot-dir=$PWD/shots/$res --unlock=aries,leo --device=touch 2>&1 | grep -E "DevTools" || true
+              ++ --scene=res://scenes/levels/test_level.tscn --shots=1000 --shot-dir=$PWD/shots/$res --unlock=aries,taurus --device=touch 2>&1 | grep -E "DevTools" || true
             mv shots/$res/shot_0.png shots/shot_$res.png 2>/dev/null || true
           done
           ls -la shots

@@ -4,7 +4,9 @@ extends "res://scripts/levels/data_level.gd"
 ## Shattered Tumblers patrol the stone; Plague Motes float over the water
 ## and drift toward Feebus, so the long crossings need timing.
 ## A controller sits behind a cracked wall past the exit: come back with
-## the Aries Ram Dash.
+## the Aries Ram Dash. Another waits on a lone ledge far out over the water
+## left of the start, too far to glide: freeze a path with Aquarius's Frost
+## Pour. Cancer's shrine (Shell Guard) is on the second island.
 
 func _init() -> void:
 	level_name = "THE DROWNED CRYPT"
@@ -18,6 +20,7 @@ func _init() -> void:
 	level_id = "crypt"
 
 	platforms = [
+		Rect2(-560, -30, 44, 12),    # far out over the water left of the start: Frost Pour across
 		Rect2(-200, 0, 520, 200),    # start; door to the Nest at -80
 		Rect2(400, 0, 200, 200),     # water gap 320..400
 		Rect2(670, -40, 70, 12),     # stepping slab over 600..800
@@ -41,6 +44,8 @@ func _init() -> void:
 		["cd", "cd_crypt_07", Vector2(1570, -85)],
 		["cd", "cd_crypt_08", Vector2(1800, -20)],
 		["controller", "pad_crypt_01", Vector2(2090, -20)],
+		["controller", "pad_crypt_02", Vector2(-538, -50)], # too far to glide: freeze a path with Frost Pour
+		["zodiac", "cancer", Vector2(860, -40)], # Shell Guard
 		["cartridge", "cart_glass_half_full", Vector2(1198, -140)], # glide over from the high CD trail
 	]
 	enemies = [
@@ -56,6 +61,7 @@ func _init() -> void:
 	]
 	checkpoints = [Vector2(820, 0), Vector2(1660, 0)]
 	cracked_walls = [Vector2(2020, -48)]
+	vaults = []
 	doors = [
 		["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "crypt_door"],
 		["crypt_end", Vector2(1960, 0), "res://scenes/levels/concert_stage.tscn", "", "ENTER: CONCERT STAGE"],

@@ -259,6 +259,52 @@ def level_clear():
     out[:len(crack)] += crack
     return fade(out, 0.1)
 
+# ---------------------------------------------------------------- zodiac powers
+def pound_dive():
+    # Taurus: a falling whoosh that drops in pitch
+    n = int(0.22 * SR)
+    noise = lowpass(RNG.uniform(-1, 1, n), np.linspace(0.35, 0.08, n).mean())
+    return noise * np.linspace(0.3, 1.0, n) ** 2 * 2.0 + sweep_square(420, 140, 0.22, 0.5) * 0.25
+
+def pound_land():
+    # a heavy boom and a rumble of grit
+    t = t_axis(0.45)
+    f = 90 * np.exp(-t / 0.08) + 38
+    boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.16)
+    grit = lowpass(RNG.uniform(-1, 1, len(t)), 0.08) * np.exp(-t / 0.12) * 2.5
+    return boom + grit
+
+def frost_pour():
+    # a short glassy splash: bright noise with a falling sparkle
+    t = t_axis(0.25)
+    splash = highpass(RNG.uniform(-1, 1, len(t)), 0.5) * np.exp(-t / 0.06)
+    sparkle = np.sin(2 * np.pi * (2600 - 1400 * t / 0.25) * t) * np.exp(-t / 0.1) * 0.4
+    return splash + sparkle
+
+def ice_form():
+    # crystals locking: three quick high glass pings
+    return seq([bell(hz(midi(n)), 0.25)[:int(0.25 * SR)] for n in ("E6", "B6", "E7")], 0.04)
+
+def ice_break():
+    t = t_axis(0.3)
+    shards = highpass(RNG.uniform(-1, 1, len(t)), 0.6) * np.exp(-t / 0.05)
+    tink = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, d in ((3100, 0.04), (4300, 0.03), (2400, 0.06)))
+    return shards + 0.4 * tink
+
+def shell_up():
+    # Cancer: a hollow rising "whomp" like a shell closing round him
+    t = t_axis(0.28)
+    f = 180 + 260 * (t / 0.28)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.28)
+    return body + 0.3 * np.sin(2 * np.pi * 2 * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.28)
+
+def shell_block():
+    # a hard clack on the shell
+    t = t_axis(0.2)
+    clack = (np.sin(2 * np.pi * 820 * t) + 0.7 * np.sin(2 * np.pi * 1340 * t)) * np.exp(-t / 0.025)
+    knock = np.sin(2 * np.pi * 260 * t) * np.exp(-t / 0.06)
+    return clack + knock + 0.5 * highpass(RNG.uniform(-1, 1, len(t)), 0.5) * np.exp(-t / 0.015)
+
 # name: (generator, loudness). Frequent sounds sit lower so they never tire.
 SOUNDS = {
     "jump": (jump, 0.26), "flutter": (flutter, 0.45),
@@ -273,6 +319,9 @@ SOUNDS = {
     "crow_caw": (crow_caw, 0.45), "bell_clang": (bell_clang, 0.4), "bell_ding": (bell_ding, 0.5),
     "wind_gust": (wind_gust, 0.4),
     "level_clear": (level_clear, 0.5),
+    "pound_dive": (pound_dive, 0.45), "pound_land": (pound_land, 0.8),
+    "frost_pour": (frost_pour, 0.4), "ice_form": (ice_form, 0.35), "ice_break": (ice_break, 0.4),
+    "shell_up": (shell_up, 0.45), "shell_block": (shell_block, 0.6),
 }
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ func _init() -> void:
 	body_size = Vector2(14, 10)
 
 func _ready() -> void:
+	hovers = true
 	super()
 	_home = global_position
 

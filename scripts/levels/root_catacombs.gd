@@ -6,6 +6,8 @@ extends "res://scripts/levels/data_level.gd"
 ## barrel along the ground and are dazed when they hit a wall. The Root
 ## Runner cartridge sits on a slab above the crumbling crossing. A controller
 ## waits behind a cracked skull wall past the exit (Aries Ram Dash).
+## Taurus's shrine (Ground Pound) is in the ossuary, and a second controller
+## sits in a sealed vault just after it: pound through its cracked lid.
 
 ## Crumbling bone bridges: Rect2(x, y, width, height).
 var crumbles: Array[Rect2] = [
@@ -49,6 +51,8 @@ func _init() -> void:
 		["cd", "cd_catacombs_08", Vector2(1812, -90)],
 		["cartridge", "cart_root_runner", Vector2(1520, -128)], # jump and flutter up off the middle bridge
 		["controller", "pad_catacombs_01", Vector2(2452, -20)],
+		["controller", "pad_catacombs_02", Vector2(2142, -14)], # in the vault: Ground Pound
+		["zodiac", "taurus", Vector2(1700, -30)], # Ground Pound
 	]
 	enemies = [
 		["snapper", Vector2(290, 0)],
@@ -61,6 +65,7 @@ func _init() -> void:
 	]
 	checkpoints = [Vector2(520, 0), Vector2(1680, 0)]
 	cracked_walls = [Vector2(2400, -48)]
+	vaults = [2110.0]
 	doors = [
 		["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "catacombs_door"],
 		["catacombs_end", Vector2(2300, 0), "res://scenes/levels/bell_spires.tscn", "", "ENTER: BELL SPIRES"],

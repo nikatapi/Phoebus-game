@@ -24,6 +24,7 @@ func _init() -> void:
 	body_size = Vector2(14, 26)
 
 func _ready() -> void:
+	hovers = true
 	super()
 	_shape = _hurtbox.get_child(0) as CollisionShape2D
 

@@ -48,6 +48,7 @@ func _init() -> void:
 		["cd", "cd_spires_06", Vector2(1110, -125)],
 		["cd", "cd_spires_07", Vector2(1210, -85)],
 		["cd", "cd_spires_08", Vector2(1460, -30)],
+		["zodiac", "aquarius", Vector2(1340, -40)], # Frost Pour
 		["cartridge", "cart_bell_bounce", Vector2(1960, -104)], # jump and flutter up off the middle plank
 		["controller", "pad_spires_01", Vector2(2512, -20)],
 	]
@@ -61,6 +62,7 @@ func _init() -> void:
 	]
 	checkpoints = [Vector2(680, 0), Vector2(1310, 0), Vector2(2130, 0)]
 	cracked_walls = [Vector2(2460, -48)]
+	vaults = []
 	doors = [
 		["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "spires_door"],
 		["spires_end", Vector2(2340, 0), "res://scenes/levels/drowned_crypt.tscn", "", "ENTER: DROWNED CRYPT"],

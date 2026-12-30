@@ -59,6 +59,7 @@ func _init() -> void:
 	enemies = []
 	checkpoints = [Vector2(580, 0), Vector2(1220, 0), Vector2(2000, 0)]
 	cracked_walls = [Vector2(2700, -48)]
+	vaults = []
 	doors = [
 		["nest_door", Vector2(-80, 0), "res://scenes/levels/nest.tscn", "stage_door"],
 	]

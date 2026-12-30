@@ -23,6 +23,7 @@ func _init() -> void:
 	body_size = Vector2(12, 12)
 
 func _ready() -> void:
+	hovers = true
 	super()
 	_home = global_position
 	_t = randf() * TAU
