@@ -155,6 +155,16 @@ jobs:
             --rendering-driver opengl3 --rendering-method gl_compatibility \
             ++ --scene=res://scenes/levels/test_level.tscn --swing --shots=-9999 --act=0 --act-wait=0.07 --shot-dir=$PWD/shots/pow 2>&1 | grep -E "DevTools|ERROR" || true
           mv shots/pow/shot_0.png shots/pow.png 2>/dev/null || true
+          # Zodiac powers: the shell and the power strip beside the Nave's vault;
+          # Frost Pour's ice on the Crypt's water.
+          timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            ++ --scene=res://scenes/levels/test_level.tscn --unlock=cancer,aries,taurus,aquarius --power=cancer --shots=270 --act=0 --act-wait=0.25 --shot-dir=$PWD/shots/shell 2>&1 | grep -E "DevTools|ERROR" || true
+          mv shots/shell/shot_0.png shots/power_shell.png 2>/dev/null || true
+          timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            ++ --scene=res://scenes/levels/drowned_crypt.tscn --unlock=aquarius --power=aquarius --face=-1 --shots=-190 --act=0 --act-wait=1.0 --shot-dir=$PWD/shots/frost 2>&1 | grep -E "DevTools|ERROR" || true
+          mv shots/frost/shot_0.png shots/power_frost.png 2>/dev/null || true
           # Pause menu in a level.
           timeout 60 xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot \
             --rendering-driver opengl3 --rendering-method gl_compatibility \

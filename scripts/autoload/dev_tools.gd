@@ -6,6 +6,8 @@ extends Node
 ##   --wait=3                seconds before the first shot (default 1)
 ##   --act-wait=3            seconds between the --act and its shot (default 1.6)
 ##   --swing                 the --act shot swings the drumstick at the nearest enemy
+##   --power=cancer          the --act shot switches to that power and uses it
+##   --face=-1               face left for the --act
 ##   godot --headless ++ --selftest   prints SELFTEST PASS/FAIL lines, exit 1 on failure Does nothing unless user args ask:
 ##   godot ... ++ --shots=0,1000,1600 --shot-dir=/abs/path [--unlock=aries,taurus]
 ## Teleports Feebus to each x, waits for the camera and animations to settle,
@@ -15,6 +17,8 @@ var _act := -1
 var _wait := 1.0
 var _act_wait := 1.6
 var _swing_shot := false
+var _power_shot := ""
+var _face := 1
 var _controls := false
 var _pause := false
 
@@ -36,6 +40,10 @@ func _ready() -> void:
 			_wait = float(a.substr(7))
 		elif a == "--swing":
 			_swing_shot = true
+		elif a.begins_with("--power="):
+			_power_shot = a.substr(8)
+		elif a.begins_with("--face="):
+			_face = int(a.substr(7))
 		elif a.begins_with("--act-wait="):
 			_act_wait = float(a.substr(11))
 		if a.begins_with("--shots="):
@@ -76,7 +84,11 @@ func _run(xs: Array[float], dir: String) -> void:
 		if i == _act and p:
 			await get_tree().create_timer(0.5).timeout
 			var obj = p.get("interactable")
-			if _swing_shot:
+			if _power_shot != "":
+				p.set("facing", _face)
+				GameState.select_power(GameState.powers().find(_power_shot))
+				p.call("_use_power")
+			elif _swing_shot:
 				var near: Node2D = null
 				for e in get_tree().get_nodes_in_group("enemy"):
 					if near == null or (e as Node2D).global_position.distance_to(p.global_position) < near.global_position.distance_to(p.global_position):
