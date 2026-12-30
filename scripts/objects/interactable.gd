@@ -58,8 +58,8 @@ class _Bubble extends Node2D:
 		var key := InputSetup.hint("attack")
 		var key_w := 0.0
 		if key != "":
-			key_w = maxf(10.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 6.0) + 4.0
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0 + key_w
+			key_w = maxf(10.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6.0) + 4.0
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10.0 + key_w
 		var bob := roundf(sin(_t * 4.0))
 		var r := Rect2(Vector2(round(-w / 2.0), -7 + bob), Vector2(round(w), 13))
 		draw_rect(r.grow(1), Color("6e5410"))
@@ -68,4 +68,4 @@ class _Bubble extends Node2D:
 		draw_colored_polygon(PackedVector2Array([Vector2(-3, r.end.y), Vector2(3, r.end.y), Vector2(0, r.end.y + 3)]), Color("6e5410"))
 		if key != "":
 			KeyCap.draw(self, Vector2(r.position.x + 3.0, r.get_center().y), key, 7)
-		draw_string(font, Vector2(r.position.x + key_w, r.position.y + 10), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - key_w, 8, Interactable.BUBBLE_INK)
+		draw_string(font, Vector2(r.position.x + key_w, r.position.y + 10), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - key_w, 10, Interactable.BUBBLE_INK)

@@ -261,12 +261,12 @@ func _draw() -> void:
 	for i in 3:
 		var lx4: float = LANE_X[i]
 		draw_string(font, Vector2(_origin.x + (lx4 - 20) * s, _origin.y + (PAD_Y + 16) * s), LANE_NAMES[i],
-			HORIZONTAL_ALIGNMENT_CENTER, 40 * s, 8, LANE_COLS[i])
+			HORIZONTAL_ALIGNMENT_CENTER, 40 * s, 10, LANE_COLS[i])
 	for p in pops:
 		var lx5: float = LANE_X[int(p[1])]
 		var a: float = 1.0 - float(p[2]) / 0.5
 		draw_string(font, Vector2(_origin.x + (lx5 - 20) * s, _origin.y + (PAD_Y - 14 - float(p[2]) * 30.0) * s),
-			String(p[0]), HORIZONTAL_ALIGNMENT_CENTER, 40 * s, 9, Color(INK, a) if p[0] != "MISS" else Color("ff3040", a))
+			String(p[0]), HORIZONTAL_ALIGNMENT_CENTER, 40 * s, 10, Color(INK, a) if p[0] != "MISS" else Color("ff3040", a))
 	match state:
 		State.READY:
 			_center("BACKBEAT", screen, -24, 16, INK)
@@ -283,10 +283,10 @@ func _draw() -> void:
 				_center(InputSetup.press_word() + " TO RETURN", screen, 38, 9, INK)
 
 func _text(t: String, at: Vector2, size: int, col: Color) -> void:
-	draw_string(ThemeDB.fallback_font, at.round(), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(ThemeDB.fallback_font, at.round(), t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.snap(size), col)
 
 func _center(t: String, r: Rect2, dy: float, size: int, col: Color) -> void:
 	var back := Rect2(r.position.x + 8, round(r.get_center().y + dy) - size, r.size.x - 16, size + 4)
 	draw_rect(back, Color(BG, 0.85))
 	draw_string(ThemeDB.fallback_font, Vector2(r.position.x, round(r.get_center().y + dy)), t,
-		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, col)
+		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.snap(size), col)

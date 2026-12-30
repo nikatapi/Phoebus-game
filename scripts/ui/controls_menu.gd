@@ -42,7 +42,7 @@ func _button(text: String, pos: Vector2, sz: Vector2) -> Button:
 	b.text = text
 	b.position = pos
 	b.size = sz
-	b.add_theme_font_size_override("font_size", 11)
+	b.add_theme_font_size_override("font_size", 10)
 	b.add_theme_color_override("font_color", INK)
 	for c in ["font_focus_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, Color("ffe08a"))
@@ -108,17 +108,17 @@ func _draw() -> void:
 	Hud.gilded_frame(self, Rect2(Vector2.ZERO, size))
 	var font := ThemeDB.fallback_font
 	if title_font:
-		draw_string(title_font, Vector2(0, 30), "Controls", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color("ffe08a"))
-	draw_string(font, Vector2(196, 42), "KEY", HORIZONTAL_ALIGNMENT_CENTER, 70, 8, DIM)
-	draw_string(font, Vector2(276, 42), "PAD", HORIZONTAL_ALIGNMENT_CENTER, 50, 8, DIM)
+		draw_string(title_font, Vector2(0, 30), "Controls", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color("ffe08a"))
+	draw_string(font, Vector2(196, 42), "KEY", HORIZONTAL_ALIGNMENT_CENTER, 70, 10, DIM)
+	draw_string(font, Vector2(276, 42), "PAD", HORIZONTAL_ALIGNMENT_CENTER, 50, 10, DIM)
 	var y := 46.0
 	for a in InputSetup.ACTIONS:
 		var id := String(a[0])
-		draw_string(font, Vector2(24, y + 13), String(a[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK)
+		draw_string(font, Vector2(24, y + 13), String(a[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, INK)
 		var pad := InputSetup.pad_for(id)
 		if pad != "":
-			var font_w := font.get_string_size(pad, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			var font_w := font.get_string_size(pad, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 			KeyCap.draw(self, Vector2(301 - roundf((font_w + 6.0) / 2.0), y + 9), pad, 9)
 		y += ROW_H
 	var note := "Esc cancels. Taking a key another action uses swaps them." if _waiting != "" else "Arrow keys always move and jump too."
-	draw_string(font, Vector2(0, y + 10), note, HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, DIM)
+	draw_string(font, Vector2(0, y + 10), note, HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, DIM)

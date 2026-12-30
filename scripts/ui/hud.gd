@@ -136,7 +136,7 @@ class _TopLeft extends Control:
 				o + Vector2(5, -5)]), c)
 			draw_line(o, o + Vector2(6, -11), c.darkened(0.4), 1.0)
 		draw_string(ThemeDB.fallback_font, Vector2(92, 36), sign_text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("e8dcc0"))
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("e8dcc0"))
 
 	func _bar(r: Rect2, ratio: float, col: Color) -> void:
 		draw_rect(r.grow(1), GOLD_DARK)
@@ -185,10 +185,10 @@ class _Counter extends Control:
 			var dest := Rect2(Vector2(x, 11 - cell.y * 0.375 - hop), cell * 0.75)
 			draw_texture_rect_region(tex, dest, Rect2(Vector2.ZERO, cell))
 			draw_string(font, Vector2(x + cell.x * 0.75 + 2, 16 - hop), str(counts[i]),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 11 + int(round(p * 4.0)), ink.lerp(Color("ffe08a"), p))
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink.lerp(Color("ffe08a"), p))
 			x += cell.x * 0.75 + 20
 		draw_string(font, Vector2(118, 15), season.substr(0, 3).to_upper(),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, GOLD)
 
 class _Toast extends Control:
 	const HOLD := 2.6
@@ -214,13 +214,13 @@ class _Toast extends Control:
 		var a := clampf(_t / FADE, 0.0, 1.0)
 		modulate.a = a
 		var font := ThemeDB.fallback_font
-		var w := maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x,
-			font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 20.0
+		var w := maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x,
+			font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) + 20.0
 		var r := Rect2(Vector2(-w / 2.0, 0), Vector2(w, 30)).abs()
 		r.position = r.position.round()
 		Hud.gilded_frame(self, r)
-		draw_string(font, Vector2(r.position.x, 13), title, HORIZONTAL_ALIGNMENT_CENTER, w, 11, GOLD)
-		draw_string(font, Vector2(r.position.x, 25), line, HORIZONTAL_ALIGNMENT_CENTER, w, 8, Color("e8dcc0"))
+		draw_string(font, Vector2(r.position.x, 13), title, HORIZONTAL_ALIGNMENT_CENTER, w, 10, GOLD)
+		draw_string(font, Vector2(r.position.x, 25), line, HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color("e8dcc0"))
 
 ## Shown for a moment whenever the power changes: every unlocked sign's
 ## glyph in swap order, the active one in a gold frame, its power named below.
@@ -258,7 +258,7 @@ class _PowerStrip extends Node2D:
 		var active := GameState.active_sign()
 		var font := ThemeDB.fallback_font
 		var label := String(Zodiac.SIGNS[active]["power"]).to_upper() if active != "" else ""
-		var w := maxf(list.size() * CELL + 2, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 6)
+		var w := maxf(list.size() * CELL + 2, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 6)
 		Hud.gilded_frame(self, Rect2(0, 0, w, CELL + 12))
 		for i in list.size():
 			var cell := Rect2(2 + i * CELL, 2, CELL - 2, CELL - 2)
@@ -269,4 +269,4 @@ class _PowerStrip extends Node2D:
 			var tex := _icon(list[i])
 			draw_texture(tex, (cell.get_center() - tex.get_size() / 2.0).round(),
 				Color.WHITE if on else Color(1, 1, 1, 0.35))
-		draw_string(font, Vector2(3, CELL + 9), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffe08a"))
+		draw_string(font, Vector2(3, CELL + 9), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("ffe08a"))

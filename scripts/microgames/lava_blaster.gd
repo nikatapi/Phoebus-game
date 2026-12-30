@@ -275,8 +275,8 @@ func _pattern_at_screen(rows: Array, at: Vector2, ink: Color) -> void:
 				draw_rect(Rect2(at + Vector2(x, y) * px, Vector2(px, px)), ink)
 
 func _text(t: String, at: Vector2, size: int, col: Color) -> void:
-	draw_string(ThemeDB.fallback_font, at.round(), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(ThemeDB.fallback_font, at.round(), t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.snap(size), col)
 
 func _center(t: String, r: Rect2, dy: float, size: int, col: Color) -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(r.position.x, round(r.get_center().y + dy)), t,
-		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, col)
+		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.snap(size), col)

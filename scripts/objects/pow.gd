@@ -6,8 +6,8 @@ extends Node2D
 
 const LIFE := 0.55
 const POINTS := 12
-const OUTER := 15.0
-const INNER := 9.0
+const OUTER := 19.0
+const INNER := 12.0
 const FILL := Color("ffe24a")
 const RIM := Color("e8402a")
 const INK := Color("2a1020")
@@ -57,7 +57,7 @@ func _draw() -> void:
 	draw_colored_polygon(rim, RIM)
 	draw_colored_polygon(star, FILL)
 	var font := ThemeDB.fallback_font
-	var size := 11
+	var size := 20
 	var w := font.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var at := Vector2(-w / 2.0, size / 2.0 - 1.0)
 	draw_string_outline(font, at, TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, INK)

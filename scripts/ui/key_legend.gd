@@ -8,7 +8,7 @@ extends Control
 
 const SHOW_FOR := 8.0
 const FADE := 1.0
-const FONT_SIZE := 8
+const FONT_SIZE := 10
 
 var _t := SHOW_FOR
 var _pinned := false

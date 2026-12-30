@@ -86,7 +86,7 @@ func _button(parent: Control, r: Rect2) -> Button:
 	b.position = r.position
 	b.size = r.size
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size", 9)
+	b.add_theme_font_size_override("font_size", 10)
 	b.add_theme_color_override("font_color", INK)
 	b.add_theme_color_override("font_focus_color", GOLD)
 	b.add_theme_color_override("font_hover_color", GOLD)
@@ -111,4 +111,4 @@ class _Panel extends Control:
 	func _draw() -> void:
 		Hud.gilded_frame(self, Rect2(Vector2.ZERO, size))
 		var font := ThemeDB.fallback_font
-		draw_string(font, Vector2(0, 24), "CARTRIDGE CONSOLE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, CartridgeMenu.GOLD)
+		draw_string(font, Vector2(0, 24), "CARTRIDGE CONSOLE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, CartridgeMenu.GOLD)

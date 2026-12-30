@@ -10,7 +10,7 @@ const INK := Color("efe3c6")
 
 ## Draws the cap with its left edge at `pos.x` and vertical centre at
 ## `pos.y`; returns its width so callers can lay out what follows.
-static func draw(ci: CanvasItem, pos: Vector2, text: String, font_size := 8) -> float:
+static func draw(ci: CanvasItem, pos: Vector2, text: String, font_size := 10) -> float:
 	var font := ThemeDB.fallback_font
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var h := float(font_size) + 4.0

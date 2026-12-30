@@ -22,7 +22,7 @@ func _draw() -> void:
 		var dir := Vector2.from_angle(TAU * i / 6.0 + 0.3)
 		draw_rect(Rect2((dir * (6.0 + 16.0 * k)).round(), Vector2(2, 2)), Color(1, 1, 1, a))
 	var font := ThemeDB.fallback_font
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	var at := Vector2(-w / 2.0, -14.0 - 16.0 * k).round()
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3, Color(0.1, 0.06, 0.07, a))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.95, 0.85, a))
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0.1, 0.06, 0.07, a))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.95, 0.85, a))

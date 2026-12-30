@@ -83,7 +83,8 @@ class _Art extends Control:
 				draw_rect(Rect2(p.round(), Vector2(3, 3)), Color(LevelClear.GOLD, 1.0 - t))
 		# the words pop in and settle
 		var k := clampf(t / LevelClear.POP, 0.0, 1.0)
-		var size := int(roundf(lerpf(20.0, 48.0, k) + sin(k * PI) * 10.0))
+		# Jersey 15 only at whole multiples of 15 px: pops 15, 30, 60, settles at 45
+		var size := 15 * clampi(int(roundf(lerpf(1.0, 3.0, k) + sin(k * PI) * 1.2)), 1, 4)
 		var fade := clampf((LevelClear.DURATION - t) / 0.3, 0.0, 1.0)
 		var font := c._font if c._font else ThemeDB.fallback_font
 		var at := Vector2(0, centre.y + size * 0.35)
@@ -91,7 +92,7 @@ class _Art extends Control:
 		draw_string(font, at, LevelClear.TEXT, HORIZONTAL_ALIGNMENT_CENTER, vis.x, size, Color(LevelClear.GOLD, fade))
 		if t > 0.35:
 			var a := clampf((t - 0.35) / 0.3, 0.0, 1.0) * fade
-			draw_string(ThemeDB.fallback_font, Vector2(0, centre.y + 40), c.subtitle, HORIZONTAL_ALIGNMENT_CENTER, vis.x, 12, Color(LevelClear.INK, a))
+			draw_string(ThemeDB.fallback_font, Vector2(0, centre.y + 40), c.subtitle, HORIZONTAL_ALIGNMENT_CENTER, vis.x, 10, Color(LevelClear.INK, a))
 
 	func _star(p: Vector2, s: int, col: Color) -> void:
 		draw_rect(Rect2(p - Vector2(s, 0), Vector2(s * 2 + 1, 1)), col)

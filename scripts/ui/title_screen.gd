@@ -156,7 +156,7 @@ func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_override("font", _font)
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", 20)
 	b.add_theme_color_override("font_color", INK)
 	for c in ["font_focus_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, Color("ffe08a"))
@@ -279,5 +279,5 @@ class _Panel extends Control:
 
 	func _draw() -> void:
 		Hud.gilded_frame(self, Rect2(Vector2.ZERO, size))
-		draw_string(font, Vector2(0, 30), "Start a new game?", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color("ffe08a"))
-		draw_string(font, Vector2(0, 54), "Your collection will be lost.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color("efe3c6"))
+		draw_string(font, Vector2(0, 30), "Start a new game?", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color("ffe08a"))
+		draw_string(font, Vector2(0, 54), "Your collection will be lost.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color("efe3c6"))

@@ -37,3 +37,10 @@ pointing/emulate_touch_from_mouse=true
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 textures/canvas_textures/default_texture_filter=0
+
+[gui]
+
+theme/custom_font="res://assets/fonts/Jersey10-Regular.ttf"
+theme/default_font_antialiasing=0
+theme/default_font_hinting=0
+fonts/dynamic_fonts/use_oversampling=false

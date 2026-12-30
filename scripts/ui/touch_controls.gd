@@ -159,7 +159,7 @@ class _ButtonArt extends Node2D:
 				Color(0.25, 0.56, 0.84, 0.95), 2.0)
 		if text != "":
 			var font := ThemeDB.fallback_font
-			var size := 8
+			var size := 10
 			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 			var at := Vector2(-w / 2.0, radius + 9).round()
 			draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, LABEL_OUTLINE)
