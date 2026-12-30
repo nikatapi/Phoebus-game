@@ -1,7 +1,7 @@
 """Title screen art. Run: python3 tools/sprites/title.py [preview.png]
 
 Writes assets/title/:
-  logo.png       "Feebus" / "Carderinius" in Jersey 15, subtitle in Jersey 10 (OFL, assets/fonts),
+  logo.png       "Feebus" / "Carderinius" in Jersey 15 (OFL, assets/fonts; the subtitle is live text),
                  gold with a dark outline and crimson drop shadow, 1:1 screen pixels
   glass.png      the giant broken drinking glass (shown at 3x)
   drums.png      the abandoned drum kit (shown at 3x)
@@ -61,14 +61,14 @@ def logo():
     # Jersey 15 at whole multiples of its 15 px grid, Jersey 10 at 2x for the subtitle
     a = styled(text_mask("Feebus", "Jersey15-Regular.ttf", 60), GOLD, 3)
     b = styled(text_mask("Carderinius", "Jersey15-Regular.ttf", 45), GOLD, 3)
-    c = styled(text_mask(SUBTITLE, "Jersey10-Regular.ttf", 20), [PARCH], 1, shadow=False)
-    W = max(a.width, b.width, c.width)
+    # The subtitle is live text (title_screen.gd), so it stays even when a
+    # browser window scales the screen by a fraction.
+    W = max(a.width, b.width)
     gap = -8
-    H = a.height + b.height + c.height + 2 * gap
+    H = a.height + b.height + gap
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     im.alpha_composite(a, ((W - a.width) // 2, 0))
     im.alpha_composite(b, ((W - b.width) // 2, a.height + gap))
-    im.alpha_composite(c, ((W - c.width) // 2, a.height + b.height + 2 * gap))
     return im
 
 # ------------------------------------------------------------------ giant broken glass

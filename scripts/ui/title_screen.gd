@@ -9,6 +9,7 @@ extends Node2D
 
 const NEST := "res://scenes/levels/nest.tscn"
 const LOGO := preload("res://assets/title/logo.png")
+const SUBTITLE := "A tale of broken glasses and tons of retro games"
 const GLASS := preload("res://assets/title/glass.png")
 const DRUMS := preload("res://assets/title/drums.png")
 const POSE := preload("res://assets/sprites/feebus_pose.png")
@@ -30,6 +31,7 @@ var _glass: Sprite2D
 var _drums: Sprite2D
 var _feebus: AnimatedSprite2D
 var _logo: Sprite2D
+var _subtitle: Label
 var _motes: Array = []   # [sprite, base: Vector2, phase, speed, amp, drift]
 var _drops: Array = []   # [y, speed] along the leak, in glass pixels
 var _drop_t := 0.0
@@ -64,6 +66,16 @@ func _ready() -> void:
 	for i in 3: # motes in front, kept below the logo so the title stays readable
 		_add_mote(3.0, Color.WHITE, i + 7, 0.42, 0.68)
 	_logo = _sprite(LOGO, 1.0)
+	# live text, so it stays even at fractional window scales (the logo is art)
+	_subtitle = Label.new()
+	_subtitle.text = SUBTITLE
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.add_theme_font_override("font", UiFont.body())
+	_subtitle.add_theme_font_size_override("font_size", 20)
+	_subtitle.add_theme_color_override("font_color", Color("efe3c6"))
+	_subtitle.add_theme_color_override("font_outline_color", Color("1a1012"))
+	_subtitle.add_theme_constant_override("outline_size", 3)
+	add_child(_subtitle)
 
 	_ui = CanvasLayer.new()
 	_ui.layer = 5
@@ -113,6 +125,8 @@ func _layout() -> void:
 	_drums.position = Vector2(safe.end.x - ds.x - 6, ground_top + 4 - ds.y)
 	_feebus.position = Vector2(safe.position.x + 96, ground_top + 4)
 	_logo.position = Vector2(round(vis.x / 2.0 - LOGO.get_width() / 2.0), safe.position.y + 6)
+	_subtitle.position = Vector2(0, _logo.position.y + LOGO.get_height() - 6)
+	_subtitle.size = Vector2(vis.x, 22)
 	_fade.size = vis
 	_layout_menu(vis)
 
