@@ -114,11 +114,11 @@ func _draw() -> void:
 	var y := 46.0
 	for a in InputSetup.ACTIONS:
 		var id := String(a[0])
-		draw_string(font, Vector2(24, y + 13), String(a[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, INK)
+		draw_string(UiFont.head(), Vector2(24, y + 14), String(a[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
 		var pad := InputSetup.pad_for(id)
 		if pad != "":
 			var font_w := font.get_string_size(pad, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			KeyCap.draw(self, Vector2(301 - roundf((font_w + 6.0) / 2.0), y + 9), pad, 9)
+			KeyCap.draw(self, Vector2(301 - roundf((font_w + 6.0) / 2.0), y + 9), pad, 10)
 		y += ROW_H
 	var note := "Esc cancels. Taking a key another action uses swaps them." if _waiting != "" else "Arrow keys always move and jump too."
 	draw_string(font, Vector2(0, y + 10), note, HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, DIM)

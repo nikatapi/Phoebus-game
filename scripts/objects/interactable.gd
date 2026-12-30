@@ -67,5 +67,5 @@ class _Bubble extends Node2D:
 		draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color("c9a227"))
 		draw_colored_polygon(PackedVector2Array([Vector2(-3, r.end.y), Vector2(3, r.end.y), Vector2(0, r.end.y + 3)]), Color("6e5410"))
 		if key != "":
-			KeyCap.draw(self, Vector2(r.position.x + 3.0, r.get_center().y), key, 7)
+			KeyCap.draw(self, Vector2(r.position.x + 3.0, r.get_center().y), key, 10)
 		draw_string(font, Vector2(r.position.x + key_w, r.position.y + 10), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - key_w, 10, Interactable.BUBBLE_INK)

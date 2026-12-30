@@ -214,13 +214,14 @@ class _Toast extends Control:
 		var a := clampf(_t / FADE, 0.0, 1.0)
 		modulate.a = a
 		var font := ThemeDB.fallback_font
-		var w := maxf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x,
+		var big := UiFont.head()
+		var w := maxf(big.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x,
 			font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) + 20.0
-		var r := Rect2(Vector2(-w / 2.0, 0), Vector2(w, 30)).abs()
+		var r := Rect2(Vector2(-w / 2.0, 0), Vector2(w, 32)).abs()
 		r.position = r.position.round()
 		Hud.gilded_frame(self, r)
-		draw_string(font, Vector2(r.position.x, 13), title, HORIZONTAL_ALIGNMENT_CENTER, w, 10, GOLD)
-		draw_string(font, Vector2(r.position.x, 25), line, HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color("e8dcc0"))
+		draw_string(big, Vector2(r.position.x, 15), title, HORIZONTAL_ALIGNMENT_CENTER, w, 15, GOLD)
+		draw_string(font, Vector2(r.position.x, 27), line, HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color("e8dcc0"))
 
 ## Shown for a moment whenever the power changes: every unlocked sign's
 ## glyph in swap order, the active one in a gold frame, its power named below.
