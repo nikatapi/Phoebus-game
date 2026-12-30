@@ -62,9 +62,10 @@
 - [x] Chained level exits: Nave → Catacombs → Spires → Crypt → Stage → Nest, Nest doors locked until reached
 - [x] Root Catacombs (earth): new backdrop, tiles, crumbling bone bridges, Skull Roller and Root Snapper, music, Root Runner cartridge, Nest door and banner
 - [x] Bell Spires (air): new backdrop, tiles, wind gusts over broken bridges, Storm Crow and Bell Mimic, music, Bell Bounce cartridge, Nest door and banner; Nest widened for five doors
-- [ ] Earth and air zodiac signs (Taurus, Virgo, Capricorn; Gemini, Libra, Aquarius) placed in their worlds
+- [x] Zodiac powers: Taurus Ground Pound (Catacombs, sealed vaults in the Nave and Catacombs), Aquarius Frost Pour (Spires, ice over the Crypt's water), Cancer Shell Guard (Crypt); swap cycles every found power, keys 1-4 pick, power strip on change
+- [ ] More zodiac signs: Leo, Sagittarius, Virgo, Capricorn, Gemini, Libra, Scorpio, Pisces
 - [ ] One cross-level key item (found in one level, opens a secret in another)
-- [ ] Nest: loadout altar, CD jukebox, controller rack
+- [ ] Nest: CD jukebox, controller rack (loadout altar dropped: swap cycles all powers)
 - [ ] Birth sign picker at first launch
 - [ ] Android export, test on a real phone, tune touch controls
 - [x] Web build: single-threaded export, Chrome smoke test in CI, GitHub Pages from `main`

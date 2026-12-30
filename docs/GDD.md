@@ -15,7 +15,7 @@ A 2D action platformer for Android, in dark gothic pixel art. Feebus, a bird wit
 ## 3. Structure (Locked: hybrid)
 
 - **Level-based**, chosen from a world map. Levels run 3 to 6 minutes.
-- **Zodiac powers are permanent unlocks.** The player equips **two** at a time and swaps the active one with a button. Loadouts change at the Nest.
+- **Zodiac powers are permanent unlocks.** One power button uses the active power; the swap button cycles through every power found, in zodiac-table order, and keys 1 to 4 pick one directly. Each change flashes a strip of the found glyphs under the portrait, the active one framed in gold and named. (Owner-approved change from the original two-slot loadout swapped at the Nest: with several powers, that rule meant a trip back to the hub whenever a secret needed one not equipped. If the list grows past about eight, add a hold-swap wheel rather than a loadout.)
 - Earlier levels contain sign-gated secrets (cracked walls for Aries, weak floors for Taurus, hook points for Scorpio, etc.). Revisiting with the right loadout is the main replay loop.
 - **The Nest** is the hub: a cartridge console for microgames, a CD jukebox, a controller rack, and the loadout altar. Built so far: a candle-lit tower loft with Feebus's straw nest (start point), the console (a CRT TV on a crate), a shelf that fills with found cartridges, and a door per world, each under a hanging banner with that world's emblem (flame on crimson for the Burning Nave, a drop over waves on deep blue for the Drowned Crypt, crossed drumsticks over stage lights on purple for the Concert Stage). A new world's door gets a new banner in `nest.py`. Every level has a door back to the Nest at its start.
 - **Chained exits:** the levels form a route in element order: the Burning Nave's far-end door leads into the Root Catacombs, the Catacombs' into the Bell Spires, the Spires' into the Drowned Crypt, the Crypt's into the Concert Stage, and the Stage's finale ends in the Nest. Each level's Nest door is barred and padlocked ("LOCKED", a rattle and a toast saying where the way in is) until Feebus has reached that level through the chain; the next Nest visit announces "SHORTCUT OPEN". The Nave's door is always open. Saves from before the chain count a level as reached if anything was collected there. Saves from the three-level chain keep the Crypt and Stage open.
@@ -60,8 +60,14 @@ Four worlds, one element each, three signs per world. The world's own signs are 
 | | Scorpio | Stinger Hook | Grapple to hook points |
 | | Pisces | Deep Dive | Free swimming |
 
+**Built so far** (shrine in brackets):
+- **Aries, Ram Dash** (Burning Nave): burst forward, invulnerable, smash cracked walls. Cooldown 0.45 s.
+- **Taurus, Ground Pound** (Root Catacombs, in the ossuary): in the air, slam straight down at 520 px/s, breaking cracked floor slabs on the way; the landing shockwave (96 px wide) hurts and stuns enemies for 1 s, with a boom and a camera shake. On the ground the shockwave goes off where he stands. Landing on an enemy still counts as a stomp. Cooldown 0.6 s. Gates **sealed vaults**: two brick pillars under a cracked slab lid (64x52, built by `DataLevel.vaults`), with a controller inside, in the Nave (at the start) and the Catacombs (after the shrine). Ram Dash cannot open them.
+- **Aquarius, Frost Pour** (Bell Spires, third tower): throw icy water ahead in an arc. On a water surface it freezes into an ice slab (48 px) that holds for 4.5 s, flickers and cracks in its last second, then shatters; slabs chain across open water. On an enemy it freezes it solid for 2 s: stunned, icy blue and harmless to touch (a stomp still works). Cooldown 0.6 s. Gates a controller on a lone ledge far out over the Drowned Crypt's water left of the start, past gliding range.
+- **Cancer, Shell Guard** (Drowned Crypt, second island): a ring of coral shell plates for 1.2 s that blocks the next hit (then is spent, with a clack) and bounces fireballs back faster, now hurting enemies. It soaks a plane blast on the Concert Stage. Cooldown 2.5 s. No gate: a safety power.
+
 **Birth sign:** chosen at first launch; grants a small passive (e.g. +1 heart, faster cooldown) tied to that sign.
-**Season bonus:** the real-world zodiac season boosts that sign's power (Aries in season: longer dash). Computed from device date, no network.
+**Season bonus:** the real-world zodiac season boosts that sign's power (30% more: Aries a longer dash, Taurus a wider shockwave, Aquarius longer-lasting ice, Cancer a longer shell). Computed from device date, no network.
 
 ## 6. Health and enemies (Locked: hearts + checkpoints)
 
@@ -117,6 +123,7 @@ Each world has its own enemy family: reptiles and syringes in the fire world, sk
 | Lasso | RB | F |
 | Power | B | C |
 | Swap power (small) | Y / LB | V |
+| Pick power 1 to 4 | | 1 to 4 |
 | Show controls | Back | H / F1 |
 
 **Jump reach.** A held jump plus a flutter tapped near the top rises about 92 to 97 px (was 78 to 83), so with the assist ledges up to about 105 px above the ground are reachable; letting go early shortens only the ground jump, never the flutter (a quick tap on touch gives the full flutter). A ledge assist lifts Feebus onto a ledge whose top is up to 12 px above his feet when he presses into its face in the air. Level design keeps required climbs under 90 px.
@@ -154,7 +161,7 @@ The five stages play 80s synth-pop, one style each (owner direction): drum machi
 
 Loops are 27 to 50 seconds and matched for loudness. The stage mixes keep most of their energy above 120 Hz so they still carry on phone speakers.
 
-**Sound effects** are synthesized the same way (`tools/music/sfx.py`). Jump is a short rising chirp and the mid-air flutter two soft wing flaps; the drumstick swishes, and cracks like a rim shot when it connects; stomps and lasso hits thunk. Pickups rise in importance: a two-note chime for a CD, a quick major arpeggio for a cartridge, a run and swell for a controller, a bell chord with sparkles for a zodiac sign. Frequent sounds get a little random pitch so they never repeat identically. Moving between scenes crossfades; rooms that share a track keep playing it. The earth and air worlds add a skull bonk, a soil rumble (Root Snapper's telegraph), dry bone cracks (bridges), a crow's caw, a bell clang (Bell Mimic landing) and a rising wind whistle before each gust. Lava Blaster, Glass Half Full, Root Runner and Bell Bounce have no music (the last two play bell dings and bone cracks); Backbeat plays its own drumless backing track (`backbeat` in compose.py) and the player's pads (drum_kick, drum_snare, drum_cymbal).
+**Sound effects** are synthesized the same way (`tools/music/sfx.py`). Powers: Ground Pound a falling whoosh and a heavy boom; Frost Pour a glassy splash, three pings as the ice forms, tinkling shards as it breaks; Shell Guard a hollow rising whomp and a hard clack when it blocks. Jump is a short rising chirp and the mid-air flutter two soft wing flaps; the drumstick swishes, and cracks like a rim shot when it connects; stomps and lasso hits thunk. Pickups rise in importance: a two-note chime for a CD, a quick major arpeggio for a cartridge, a run and swell for a controller, a bell chord with sparkles for a zodiac sign. Frequent sounds get a little random pitch so they never repeat identically. Moving between scenes crossfades; rooms that share a track keep playing it. The earth and air worlds add a skull bonk, a soil rumble (Root Snapper's telegraph), dry bone cracks (bridges), a crow's caw, a bell clang (Bell Mimic landing) and a rising wind whistle before each gust. Lava Blaster, Glass Half Full, Root Runner and Bell Bounce have no music (the last two play bell dings and bone cracks); Backbeat plays its own drumless backing track (`backbeat` in compose.py) and the player's pads (drum_kick, drum_snare, drum_cymbal).
 
 ## Title screen
 
