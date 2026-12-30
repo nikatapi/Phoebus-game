@@ -119,7 +119,7 @@ jobs:
           (cd build/web && python3 -m http.server 8060 > /dev/null 2>&1 &)
           npm install --no-save --silent playwright-core@1.47.2
           mkdir -p shots
-          timeout 180 node tools/web/smoke.mjs shots | tail -60
+          timeout 400 node tools/web/smoke.mjs shots | tail -60
 
       - name: In-game screenshots
         run: |

@@ -26,6 +26,23 @@ await page.mouse.click(640, 120); // a user gesture, so the browser lets audio s
 await page.keyboard.press("Space"); // jump = accept on the title
 await page.waitForTimeout(5000);
 await page.screenshot({ path: `${out}/web_nest.png` });
+
+// Laptop browsers: window sizes that scale the 640x360 view by a fraction,
+// at the common display densities, to check that text stays clean.
+for (const [w, h, dpr] of [[1366, 657, 1], [1536, 730, 1.25], [1440, 789, 2]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => log.push(`[pageerror] ${e.message}`));
+  await p.goto("http://localhost:8060/index.html");
+  await p.waitForFunction(() => !document.getElementById("status"), null, { timeout: 90000 });
+  await p.waitForTimeout(4000);
+  await p.screenshot({ path: `${out}/web_laptop_${w}x${h}@${dpr}_title.png` });
+  await p.mouse.click(w / 2, 100);
+  await p.keyboard.press("Space");
+  await p.waitForTimeout(4000);
+  await p.screenshot({ path: `${out}/web_laptop_${w}x${h}@${dpr}_nest.png` });
+  await ctx.close();
+}
 await browser.close();
 
 console.log(log.join("\n"));
